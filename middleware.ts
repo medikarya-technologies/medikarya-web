@@ -36,7 +36,6 @@ const isPublicPage = createRouteMatcher([
     "/terms(.*)",
     "/cookies(.*)",
     "/refund-policy(.*)",
-    "/medventure",
     "/verify(.*)",
 ]);
 
@@ -62,23 +61,9 @@ const withClerk = clerkMiddleware(async (auth, req) => {
         return;
     }
 
-    // The Medventure subdomain is one deployment with its own short routes. Keep /admin protected by Clerk before
-    // rewriting it to the scoped organiser workspace, so organisers sign in to their normal MediKarya account.
-    let eventResponse: NextResponse | undefined;
-    if (req.nextUrl.hostname === "medventure.medikarya.in") {
-        const eventUrl = req.nextUrl.clone();
-        if (req.nextUrl.pathname === "/") eventUrl.pathname = "/medventure";
-        else if (req.nextUrl.pathname === "/admin" || req.nextUrl.pathname.startsWith("/admin/")) eventUrl.pathname = `/medventure${req.nextUrl.pathname}`;
-        else if (req.nextUrl.pathname === "/join") eventUrl.pathname = "/medventure/join";
-        else if (req.nextUrl.pathname === "/challenge" || req.nextUrl.pathname.startsWith("/challenge/")) eventUrl.pathname = `/medventure${req.nextUrl.pathname}`;
-        else if (req.nextUrl.pathname === "/results") eventUrl.pathname = "/medventure/results";
-        else if (req.nextUrl.pathname === "/feedback") eventUrl.pathname = "/medventure/feedback";
-        if (eventUrl.pathname !== req.nextUrl.pathname) eventResponse = NextResponse.rewrite(eventUrl);
-    }
-
     // Public pages reached by POST (server actions) and the other public routes: Clerk has run, no sign-in needed
     if (isPublicPage(req) || isPublicRoute(req)) {
-        return eventResponse;
+        return;
     }
 
     const { userId } = await auth();
@@ -86,7 +71,7 @@ const withClerk = clerkMiddleware(async (auth, req) => {
     // Protect dashboard routes - redirect unauthenticated users to login
     if (isProtectedRoute(req)) {
         if (!userId) {
-            // Come back to this page after signing in (the event desk at medventure.medikarya.in/admin, a case link)
+            // Come back to this page after signing in (a case link, an admin page)
             return NextResponse.redirect(new URL(loginUrlFor(req.nextUrl.pathname + req.nextUrl.search), req.url));
         }
     }
@@ -97,7 +82,7 @@ const withClerk = clerkMiddleware(async (auth, req) => {
         return NextResponse.redirect(new URL(next, req.url));
     }
 
-    return eventResponse;
+    return;
 });
 
 export default function middleware(req: NextRequest, event: NextFetchEvent) {
@@ -108,14 +93,15 @@ export default function middleware(req: NextRequest, event: NextFetchEvent) {
         return NextResponse.redirect(canonicalUrl, 308);
     }
 
+    // Medventure was taken down on 2026-12-02 (the organisers stopped replying and the event never ran). Its
+    // subdomain now sends everyone to the main site. A temporary redirect, so the address can be reused later.
+    if (req.nextUrl.hostname === "medventure.medikarya.in") {
+        return NextResponse.redirect(`https://${CANONICAL_HOST}/`, 302);
+    }
+
     const read = req.method === "GET" || req.method === "HEAD";
     // A public page, or a file such as /llms.txt or /blog/<slug>.md: served without Clerk
     if (read && !req.nextUrl.pathname.startsWith("/api/") && (isPublicPage(req) || req.nextUrl.pathname.includes("."))) {
-        if (req.nextUrl.hostname === "medventure.medikarya.in" && req.nextUrl.pathname === "/") {
-            const eventUrl = req.nextUrl.clone();
-            eventUrl.pathname = "/medventure";
-            return NextResponse.rewrite(eventUrl);
-        }
         return NextResponse.next();
     }
 

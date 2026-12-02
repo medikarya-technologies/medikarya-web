@@ -5,7 +5,7 @@
 import { useMemo, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { Award, Check, Copy, Link2, Loader2, Plus, Power, QrCode, Ticket, Trash2, Trophy } from "lucide-react"
+import { Award, Check, Copy, FileText, Link2, Loader2, Plus, Power, QrCode, Ticket, Trash2, Trophy } from "lucide-react"
 import { PLAN_NAME, indiaDay } from "@/lib/plans/limits"
 import { JOIN_LIMITS, PASS_LIMITS, parseEmails, passWindow } from "@/lib/plans/passes"
 import type { PassBatch } from "@/lib/plans/pass-batches"
@@ -406,6 +406,9 @@ export function PassesAdmin({ batches, today, links, linksAvailable, origin }: P
                       </Link>
                       <Link href={`/admin/passes/certificates?${new URLSearchParams({ event: b.name })}`} className={quiet}>
                         <Award className="h-4 w-4" /> Certificates
+                      </Link>
+                      <Link href={`/admin/passes/report?${new URLSearchParams({ event: b.name })}`} className={quiet}>
+                        <FileText className="h-4 w-4" /> Pilot report
                       </Link>
                       <button type="button" className={`${quiet} text-red-700`} disabled={pending} onClick={() => remove(b)}>
                         {busy === b.reason ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />} Remove

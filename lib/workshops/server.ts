@@ -4,6 +4,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { getCases } from "@/data/cases";
 import type { PassBatch } from "@/lib/plans/pass-batches";
 import { mixedScoring, places, rankByCase, type AttemptRow, type Count, type Ranked } from "./rank";
+import { buildBatchReport, type BatchReport, type ReportRow } from "./batch-report";
 
 // Reading what a workshop's students did, for Admin → Top scores and the participation certificates.
 
@@ -56,6 +57,59 @@ export async function attemptsOf(userIds: readonly string[], from: Date, to: Dat
     );
   }
   return out;
+}
+
+/**
+ * What the college report needs from these students' attempts: the score and the parts of it, by JSON path (the
+ * full feedback also holds each attempt's event log, far heavier than these numbers).
+ */
+const REPORT_COLUMNS = [
+  "user_id",
+  "case_id",
+  "score",
+  "created_at",
+  "provisional:feedback_json->>provisional",
+  "historyScore:feedback_json->historyScore",
+  "historyVersion:feedback_json->scoringVersion->history",
+  "testingScore:feedback_json->testingScore",
+  "reasoningScore:feedback_json->reasoningScore",
+  "diagnosisScore:feedback_json->diagnosisScore",
+  "managementScore:feedback_json->managementScore",
+  "missedRedFlags:feedback_json->missedRedFlags",
+  "simDomains:feedback_json->simulation->domains",
+  "simGaps:feedback_json->simulation->knowledgeGaps",
+].join(", ");
+
+export async function reportRowsOf(userIds: readonly string[], from: Date, to: Date): Promise<ReportRow[]> {
+  const out: ReportRow[] = [];
+  for (let i = 0; i < userIds.length; i += 100) {
+    const ids = userIds.slice(i, i + 100);
+    out.push(
+      ...(await everyRow<ReportRow>((a, b) =>
+        supabaseServer
+          .from("case_attempts")
+          .select(REPORT_COLUMNS)
+          .in("user_id", ids)
+          .gte("created_at", from.toISOString())
+          .lt("created_at", to.toISOString())
+          .order("created_at")
+          .range(a, b) as unknown as PromiseLike<{ data: ReportRow[] | null; error: unknown }>
+      ))
+    );
+  }
+  return out;
+}
+
+/** The end-of-pilot report for a batch: its students' first attempts during the pass. */
+export async function batchReport(batch: PassBatch): Promise<{ report: BatchReport; members: number; signedUp: number }> {
+  const members = await membersOf(batch.emails);
+  const rows = await reportRowsOf(
+    members.map((m) => m.userId),
+    new Date(batch.startsAt),
+    new Date(batch.endsAt)
+  );
+  const titles = new Map((await getCases()).map((c) => [c.id, c.displayTitle]));
+  return { report: buildBatchReport(rows, titles), members: batch.emails.length, signedUp: members.length };
 }
 
 /** Everyone's finished attempts between two moments, without advisors' or visitors' (no account) or admins' (testing). */
