@@ -130,6 +130,9 @@ export default async function AdminFunnelPage({ searchParams }: { searchParams: 
   const fromAd = new Set(real.filter((r) => r.ad_source === "meta").map((r) => r.guest_id))
   const all = countFunnel(real)
   const ads = countFunnel(real.filter((r) => fromAd.has(r.guest_id)))
+  // Visits from a link in our emails to medical colleges (?ref=college)
+  const fromCollege = new Set(real.filter((r) => r.ad_source === "college").map((r) => r.guest_id))
+  const colleges = countFunnel(real.filter((r) => fromCollege.has(r.guest_id)))
   const testing = new Set(rows.filter((r) => r.internal).map((r) => r.guest_id)).size
 
   return (
@@ -144,7 +147,8 @@ export default async function AdminFunnelPage({ searchParams }: { searchParams: 
             <h1 className="text-3xl font-bold tracking-tight text-slate-900">Try funnel</h1>
             <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-slate-600">
               How far guests get through the free case on /try. Each person counts once per step. Our own testing (admins,
-              ?mk_internal=1, test mode) is left out. &ldquo;From Meta ads&rdquo; means the visit began with a Meta ad click.
+              ?mk_internal=1, test mode) is left out. &ldquo;From Meta ads&rdquo; means the visit began with a Meta ad click;
+              &ldquo;From college emails&rdquo;, with a link in our emails to medical colleges (?ref=college).
             </p>
           </div>
           <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-600 shadow-sm">
@@ -175,6 +179,7 @@ export default async function AdminFunnelPage({ searchParams }: { searchParams: 
           <>
             <Funnel title="All guests" note={`${all[0].guests} saw the briefing`} counts={all} />
             <Funnel title="From Meta ads" note={`${ads[0].guests} saw the briefing`} counts={ads} />
+            <Funnel title="From college emails" note={`${colleges[0].guests} saw the briefing`} counts={colleges} />
             <p className="text-xs text-slate-400">
               {testing} of our own test visit{testing === 1 ? "" : "s"} left out. Steps: {TRY_STEPS.length}. Someone can do a
               later step without an earlier one (order a test before asking anything), so counts need not shrink in order.

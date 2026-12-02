@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
-import { adSourceFromSearch, internalFlagFromSearch, rememberId } from "../traffic";
+import { adSourceFromSearch, internalFlagFromSearch, rememberId, visitSourceFromSearch } from "../traffic";
 
 describe("traffic: visitors from Meta ads", () => {
     it("counts an ad click (fbclid) or a Meta utm_source", () => {
@@ -29,5 +29,14 @@ describe("traffic: ids of events already sent", () => {
     it("moves a repeat to the end and keeps only the newest", () => {
         assert.deepEqual(rememberId(["a", "b"], "a"), ["b", "a"]);
         assert.deepEqual(rememberId(["a", "b", "c"], "d", 3), ["b", "c", "d"]);
+    });
+});
+
+describe("where a /try visit came from", () => {
+    it("tells a Meta ad from a link in our college emails, and leaves everything else unmarked", () => {
+        assert.equal(visitSourceFromSearch("?fbclid=IwAR1"), "meta");
+        assert.equal(visitSourceFromSearch("?ref=college"), "college");
+        assert.equal(visitSourceFromSearch("?ref=College&x=1"), "college");
+        for (const search of ["", "?ref=facebook", "?ref=colleges", "?utm_source=google"]) assert.equal(visitSourceFromSearch(search), null, search);
     });
 });

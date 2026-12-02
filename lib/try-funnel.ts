@@ -25,7 +25,8 @@ export interface TryStepRow {
   guest_id: string
   play_id: string
   step: TryStep
-  ad_source: "meta" | null
+  /** Where the visit began: a Meta ad, or a link in our emails to medical colleges (?ref=college). */
+  ad_source: "meta" | "college" | null
   internal: boolean
 }
 
@@ -49,7 +50,7 @@ export function parseTryStep(body: unknown): TryStepRow | null {
     guest_id: b.guestId.toLowerCase(),
     play_id: playId,
     step,
-    ad_source: b.adSource === "meta" ? "meta" : null,
+    ad_source: b.adSource === "meta" || b.adSource === "college" ? b.adSource : null,
     internal: b.internal === true,
   }
 }

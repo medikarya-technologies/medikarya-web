@@ -3,7 +3,7 @@
  * signed-in students' plays on the dashboard are left alone. Fire and forget: nothing here may slow or break the case.
  */
 import { type TryStep } from "./try-funnel"
-import { adSource, noteVisit, trafficType } from "./meta-pixel"
+import { noteVisit, trafficType, visitSource } from "./meta-pixel"
 
 /** The id /try already keeps for a guest's plays (app/try/TryClient.tsx), made here if the page has not yet. */
 export const GUEST_ID_KEY = "medikarya-guest-id"
@@ -35,6 +35,6 @@ export function recordTryStep(step: TryStep, playId = "", { anywhere = false } =
   const key = `${id}:${playId}:${step}`
   if (sent.has(key)) return
   sent.add(key)
-  const body = JSON.stringify({ guestId: id, step, playId, adSource: adSource(), internal: trafficType() === "internal" })
+  const body = JSON.stringify({ guestId: id, step, playId, adSource: visitSource(), internal: trafficType() === "internal" })
   void fetch("/api/try-funnel", { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true }).catch(() => {})
 }

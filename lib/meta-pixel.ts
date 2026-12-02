@@ -8,7 +8,7 @@
  * typed. Every event says whether it came from our own testing (traffic_type).
  */
 import { isProductionHost } from "./production-host"
-import { internalFlagFromSearch, rememberId, adSourceFromSearch, type TrafficType } from "./traffic"
+import { internalFlagFromSearch, rememberId, visitSourceFromSearch, type TrafficType } from "./traffic"
 
 export const META_PIXEL_ID = "2130210390921009"
 
@@ -58,13 +58,20 @@ export function noteVisit() {
   if (typeof window === "undefined") return
   const flag = internalFlagFromSearch(window.location.search)
   if (flag !== null) setInternalTraffic(flag)
-  if (adSourceFromSearch(window.location.search) === "meta") write("session", AD_SOURCE_KEY, "meta")
+  const source = visitSourceFromSearch(window.location.search)
+  if (source) write("session", AD_SOURCE_KEY, source)
 }
 
 /** "meta" when this session began with a Meta ad click. */
 export function adSource(): "meta" | null {
+  return visitSource() === "meta" ? "meta" : null
+}
+
+/** Where this session began: a Meta ad, or a link in our emails to medical colleges. For the /try funnel. */
+export function visitSource(): "meta" | "college" | null {
   if (typeof window === "undefined") return null
-  return read("session", AD_SOURCE_KEY) === "meta" ? "meta" : null
+  const s = read("session", AD_SOURCE_KEY)
+  return s === "meta" || s === "college" ? s : null
 }
 
 /**

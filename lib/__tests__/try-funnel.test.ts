@@ -24,7 +24,11 @@ describe("try funnel: what the browser may record", () => {
         assert.equal(parseTryStep("viewed"), null);
     });
 
-    it("only says ad_source meta or nothing, and internal only when exactly true", () => {
+    it("keeps a college-email visit's source", () => {
+        assert.equal(parseTryStep({ guestId, step: "viewed", adSource: "college" })?.ad_source, "college");
+    });
+
+    it("only says ad_source meta, college or nothing, and internal only when exactly true", () => {
         const row = parseTryStep({ guestId, step: "viewed", adSource: "<script>", internal: "yes" });
         assert.equal(row?.ad_source, null);
         assert.equal(row?.internal, false);

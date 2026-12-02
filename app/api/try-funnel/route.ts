@@ -18,9 +18,10 @@ export async function POST(request: Request) {
     // Anything not on the real site (localhost, test mode, a preview) is our own testing.
     const host = new URL(request.url).hostname
     if (!isProductionHost(host)) row.internal = true
-    const { error } = await supabaseServer
-      .from("try_funnel")
-      .upsert(row, { onConflict: "guest_id,play_id,step", ignoreDuplicates: true })
+    const save = (r: typeof row) => supabaseServer.from("try_funnel").upsert(r, { onConflict: "guest_id,play_id,step", ignoreDuplicates: true })
+    let { error } = await save(row)
+    // Until scripts/allow_college_source_try_funnel.sql is run, the table only accepts "meta": keep the step, drop the source.
+    if (error?.code === "23514" && row.ad_source === "college") ({ error } = await save({ ...row, ad_source: null }))
     if (error) console.error("Could not save a /try step:", error.message)
   } catch {
     /* not JSON: ignore */

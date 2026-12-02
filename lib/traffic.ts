@@ -20,6 +20,15 @@ export function adSourceFromSearch(search: string): "meta" | null {
 }
 
 /**
+ * Where a visit came from, for the /try funnel: a Meta ad, or a link in our emails to medical colleges (?ref=college,
+ * on the outreach emails' links), so we can see whether deans and faculty open the free case. null otherwise.
+ */
+export function visitSourceFromSearch(search: string): "meta" | "college" | null {
+  if (adSourceFromSearch(search) === "meta") return "meta"
+  return new URLSearchParams(search).get("ref")?.trim().toLowerCase() === "college" ? "college" : null
+}
+
+/**
  * The founder's switch for a browser: ?mk_internal=1 marks it as ours (its events say traffic_type=internal from then
  * on), ?mk_internal=0 clears that. null when the URL says neither.
  */
