@@ -28,20 +28,24 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = path.join(root, "node_modules", ".cache", "sim-tests");
 const SEARCH_DIRS = ["lib", "engine", "data"];
 
-function findTests(dir) {
+function findTests(dir, suffix = ".test.ts") {
     const found = [];
     if (!existsSync(dir)) return found;
     for (const name of readdirSync(dir)) {
         if (name === "node_modules" || name === ".next") continue;
         const full = path.join(dir, name);
         const stat = statSync(full);
-        if (stat.isDirectory()) found.push(...findTests(full));
-        else if (name.endsWith(".test.ts")) found.push(full);
+        if (stat.isDirectory()) found.push(...findTests(full, suffix));
+        else if (name.endsWith(suffix)) found.push(full);
     }
     return found;
 }
 
 const tests = SEARCH_DIRS.flatMap((d) => findTests(path.join(root, d)));
+// Plain-JS tests for the tooling in scripts/ need no compiling; they run alongside the compiled ones.
+const scriptTests = readdirSync(path.join(root, "scripts"))
+    .filter((n) => n.endsWith(".test.mjs"))
+    .map((n) => path.join(root, "scripts", n));
 if (tests.length === 0) {
     console.error("No *.test.ts files found under", SEARCH_DIRS.join(", "));
     process.exit(1);
@@ -88,7 +92,7 @@ const compiled = tests.map((t) =>
 );
 const run = spawnSync(
     process.execPath,
-    ["--test", ...(grep ? ["--test-name-pattern", grep] : []), ...compiled],
+    ["--test", ...(grep ? ["--test-name-pattern", grep] : []), ...compiled, ...scriptTests],
     { cwd: root, stdio: "inherit" }
 );
 process.exit(run.status ?? 1);

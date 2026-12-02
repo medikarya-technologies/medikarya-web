@@ -34,8 +34,12 @@ on the user. Detailed notes per feature live in the auto-memory folder (index `M
   Sign in as one with `/dev/as?user=dev_admin&next=/admin`. **It writes the real database**: always run `clean`
   afterwards, snapshot and restore any real case you change, and `git checkout -- tsconfig.json` (Next rewrites
   it). The studio has the same thing on port 3100 (`studio-test`).
-- The browser pane is often hidden, and then pages do not hydrate. Use headless Edge screenshots, or puppeteer-core
-  installed in the scratchpad.
+- The browser pane is often hidden, and then pages do not hydrate. Take screenshots with a bundled headless Chromium:
+  `scripts/headless-chromium.mjs` (`launchOptions()` / `findBundledChromium()` for puppeteer-core) or
+  `scripts/headless_chromium.py` (one shared browser, a few tabs, and a guard that stops on a rising bad-password
+  count). **Never launch system Edge (`msedge.exe`) or Chrome**: on this machine every new Edge process can make a
+  failed Windows logon, and repeated runs have locked the owner's account (WebView2Feedback#5722). Reuse one browser
+  for many pages instead of starting one per screenshot.
 
 ## Where things are
 
