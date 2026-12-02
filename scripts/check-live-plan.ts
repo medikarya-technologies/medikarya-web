@@ -27,6 +27,14 @@ console.log(`CHECK: ${check.errors.length} errors, ${check.warnings.length} warn
 for (const e of check.errors) console.log("  ERROR:", e);
 for (const w of check.warnings) console.log("  warning:", w);
 for (const n of unmodelledCourse(plan)) console.log("  not modelled:", n);
+// A treatment whose id is on the shared tray is shown with the tray's own label and dose (written for an adult), and
+// normalising drops the plan's wording without a word: a newborn's oxygen target became "SpO2 94-98%" this way.
+for (const t of (raw.plan ?? raw).treatments ?? []) {
+  const shared = plan.treatments.find((p: { id: string }) => p.id === t.id);
+  if (!shared || t.fluid) continue;
+  if ((t.label && t.label !== shared.label) || (t.detail && t.detail !== shared.detail))
+    console.log(`  WORDING REPLACED: "${t.id}" is on the shared tray, so students see "${shared.label}: ${shared.detail}", not "${t.label}: ${t.detail}". Give it an id of its own if the wording matters.`);
+}
 if (check.errors.length) process.exit(1);
 
 const c = compileLivePlan(base, plan);

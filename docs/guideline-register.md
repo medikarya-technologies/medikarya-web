@@ -368,6 +368,19 @@ correct care on time: stabilised; harmful choices flagged) and was played at the
 | Exertional heatstroke | [NCDC/NPCCHH Emergency Cooling for Severe Heat-Related Illnesses (2024)](https://ncdc.mohfw.gov.in/uploads/pdf/heat11.pdf), still named in NCDC's 2026 advisory; NCDC heat action plan | Cool first (immersion if feasible), rectal temperature, stop below 39 °C without going below 38 °C, IV fluids judiciously. No adult fluid volume in NCDC, so none named. Harmful: antipyretics as the cooling treatment, CT before cooling. |
 | Ruptured tubal ectopic with haemorrhagic shock | NICE NG126 (updated June 2026); ACOG PB 193 (reaffirmed 2025); Irish national guideline (2024); MoHFW STG | Two lines with cross-match, fluids and blood, prompt surgery (laparoscopy if possible). No fluid volume or tranexamic acid. Harmful: methotrexate, CT out of resus, waiting for hCG. |
 
+### Live plans, second batch (2026-12-03)
+
+Same process: drafted, rewritten from each case's management and the local guideline PDF, then four separate
+current-guideline reviews (quoted sources in the working notes), engine checks, and a bedside play-through each.
+Russell's viper envenomation was left static: its clotting problem develops over hours, not a 20-minute encounter.
+
+| Diagnosis | Current sources checked | Notes |
+|---|---|---|
+| Severe pneumonia with hypoxaemia, toddler | MoHFW Childhood Pneumonia Management Guidelines (2019, pp. 35–37); SAANS (2025); MoHFW STG (2016); ICMR STW (2019); WHO Pocket Book (2013); WHO ETAT (2016) | Oxygen 1–2 L/min by prongs to SpO2 above 90%, ampicillin 50 mg/kg 6-hourly + gentamicin 7.5 mg/kg daily, maintenance fluid only (100 mL/kg/day), paracetamol 15 mg/kg. Harmful: sending home, cough syrups/antihistamines, a fluid bolus without shock. Case text updated: 7 days in all (10 if slow), second line ceftriaxone/cefotaxime with gentamicin. |
+| 21% TBSA partial-thickness flame burn | DGHS/MoHFW burns guidance (2025, pp. 13–46); NCDC/ICMR antimicrobial guidelines (2025) | RL 2 mL/kg/% TBSA in 24 h (Modified Parkland 3 mL also listed), half in the first 8 h, plus maintenance DNS; urine 0.5–1 mL/kg/h; IV opioid with no dose (DGHS gives none); Td/TT 0.5 mL. Harmful: ice, prophylactic antibiotics. |
+| Severe falciparum malaria, cerebral, hypoglycaemia | NVBDCP severe malaria guideline (2009); NCVBDC treatment guidelines (2014, 6.4); WHO guidelines for malaria (Sept 2026); WHO severe malaria handbook (2012) | Dextrose 25 g (50 mL of 50% in 100 mL over 3–5 min) then 10% infusion, artesunate 2.4 mg/kg at 0, 12, 24 h (IM if no IV), diazepam 10 mg for a further fit then phenytoin 18 mg/kg. Harmful: quinine bolus, rapid fluid bolus, oral ACT while drowsy, waiting for a repeat test, preventive anticonvulsant, steroids or mannitol. |
+| Early-onset neonatal sepsis with compensated shock | IAP-NNF shock guide (2026); IAP STG Neonatal Sepsis (2022); FBNC; NCDC/ICMR (2025); WHO (2024) | Warm to 36.5–37.5 °C, oxygen to SpO2 91–95%, 10% dextrose 2 mL/kg then 6 mg/kg/min, saline 10 mL/kg over 10–20 min then reassess, ampicillin 50 mg/kg 12-hourly + gentamicin 4–5 mg/kg 24-hourly, vasoactive if shock persists after 20 mL/kg. Harmful: feeds in shock, repeated blind boluses, LP before antibiotics. |
+
 ## Needs a download (blocked here by the publisher's bot check)
 
 Nothing outstanding. Received 2026-10-29 from the user and filed: Baveno VIII (from the whole November 2026 Journal of
