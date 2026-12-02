@@ -83,6 +83,18 @@ describe("certificate wording", () => {
     assert.equal(workshopDetail("  ", "2026-10-24", 1), "held on 24 October 2026, working through 1 simulated patient case on MediKarya");
   });
 
+  it("gives a pilot over weeks its first and last day", () => {
+    assert.equal(
+      workshopDetail("Sharda University", "2027-01-04", 8, "2027-01-24"),
+      "held at Sharda University from 4 January 2027 to 24 January 2027, working through 8 simulated patient cases on MediKarya"
+    );
+    // the same day twice, or no last day, is a one-day event
+    assert.equal(workshopDetail("", "2027-01-04", 1, "2027-01-04"), "held on 4 January 2027, working through 1 simulated patient case on MediKarya");
+    const ok = { title: "Clinical Reasoning Pilot", venue: "", day: "2027-01-04", cases: ["a"] };
+    assert.equal(certificateProblem({ ...ok, lastDay: "2027-01-24" }), null);
+    assert.ok(certificateProblem({ ...ok, lastDay: "2027-01-01" }));
+  });
+
   it("refuses a missing title, day or case", () => {
     const ok = { title: "Clinical Reasoning Workshop", venue: "MAMC", day: "2026-10-24", cases: ["a"] };
     assert.equal(certificateProblem(ok), null);

@@ -45,6 +45,8 @@ export interface CertificateRequest {
   title: string
   venue: string
   day: string
+  /** For a pilot over several weeks: its last day, so the certificate says "from … to …". */
+  lastDay?: string
   /** The cases a student must have finished while their pass ran. */
   cases: string[]
   people: Array<{ email: string; name: string }>
@@ -75,7 +77,7 @@ export async function issueCertificatesAction(
     const finished = finishedAll(rows, r.cases)
     const byEmail = new Map(members.map((m) => [m.email, m]))
     const title = r.title.trim().replace(/\s+/g, " ")
-    const detail = workshopDetail(r.venue, r.day, r.cases.length)
+    const detail = workshopDetail(r.venue, r.day, r.cases.length, r.lastDay ?? "")
 
     const issued: Array<{ email: string; credentialId: string; existed: boolean }> = []
     const skipped: Array<{ email: string; why: string }> = []

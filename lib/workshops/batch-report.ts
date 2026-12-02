@@ -105,3 +105,31 @@ export function buildBatchReport(rows: readonly ReportRow[], titles: ReadonlyMap
         missed: all.gaps,
     };
 }
+
+export interface BatchHighlights {
+    /** Mean score over every counted attempt, 0-100. */
+    average: number;
+    /** The weakest part of a case across the batch, when one was scored. */
+    weakest: SkillRow | null;
+    /** The case with the lowest average, when the batch worked more than one. */
+    hardest: CaseReport | null;
+    /** The red flag or knowledge gap missed most often, with how many attempts missed it. */
+    topMissed: Gap | null;
+}
+
+/**
+ * The few lines a dean reads first ("What stands out"), taken straight from the report: the batch's average, its
+ * weakest part, its hardest case and its most-missed red flag. null when no case has been finished.
+ */
+export function batchHighlights(report: BatchReport): BatchHighlights | null {
+    if (report.attempts === 0) return null;
+    const total = report.cases.reduce((sum, c) => sum + c.average * c.students, 0);
+    const counted = report.cases.reduce((sum, c) => sum + c.students, 0);
+    const hardest = report.cases.length > 1 ? [...report.cases].sort((a, b) => a.average - b.average || a.title.localeCompare(b.title))[0] : null;
+    return {
+        average: pct(total / counted),
+        weakest: report.skills[0] ?? null,
+        hardest,
+        topMissed: report.missed[0] ?? null,
+    };
+}

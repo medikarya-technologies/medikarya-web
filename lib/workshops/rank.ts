@@ -100,12 +100,14 @@ const longDate = (day: string) =>
 
 /**
  * The line under the event's name on a participation certificate: "…has taken part in the <title> held at <venue>
- * on 24 October 2026, working through 2 simulated patient cases on MediKarya."
+ * on 24 October 2026, working through 2 simulated patient cases on MediKarya." A college pilot runs for weeks, so with
+ * a later last day it reads "held at <venue> from 4 January 2027 to 24 January 2027, …".
  */
-export function workshopDetail(venue: string, day: string, cases: number): string {
+export function workshopDetail(venue: string, day: string, cases: number, lastDay = ""): string {
   const where = venue.trim().replace(/\s+/g, " ");
   const n = cases === 1 ? "1 simulated patient case" : `${cases} simulated patient cases`;
-  return `held ${where ? `at ${where} ` : ""}on ${longDate(day)}, working through ${n} on MediKarya`;
+  const when = lastDay && lastDay > day ? `from ${longDate(day)} to ${longDate(lastDay)}` : `on ${longDate(day)}`;
+  return `held ${where ? `at ${where} ` : ""}${when}, working through ${n} on MediKarya`;
 }
 
 export const CERTIFICATE_LIMITS = {
@@ -117,11 +119,13 @@ export const CERTIFICATE_LIMITS = {
 } as const;
 
 /** What is wrong with a certificate's wording, in words, or null. */
-export function certificateProblem(f: { title: string; venue: string; day: string; cases: readonly string[] }): string | null {
+export function certificateProblem(f: { title: string; venue: string; day: string; lastDay?: string; cases: readonly string[] }): string | null {
   if (f.title.trim().length < 5) return "Give the certificate a title, for example “Clinical Reasoning Workshop”.";
   if (f.title.length > CERTIFICATE_LIMITS.titleChars) return `Keep the title under ${CERTIFICATE_LIMITS.titleChars} characters.`;
   if (f.venue.length > CERTIFICATE_LIMITS.venueChars) return `Keep the place under ${CERTIFICATE_LIMITS.venueChars} characters.`;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(f.day) || Number.isNaN(Date.parse(`${f.day}T00:00:00+05:30`))) return "Choose the day of the workshop.";
+  if (f.lastDay && (!/^\d{4}-\d{2}-\d{2}$/.test(f.lastDay) || Number.isNaN(Date.parse(`${f.lastDay}T00:00:00+05:30`)) || f.lastDay < f.day))
+    return "The last day must be on or after the first day.";
   if (f.cases.length === 0) return "Tick the cases a student must finish to get a certificate.";
   return null;
 }

@@ -35,7 +35,7 @@ interface Props {
   notSignedUp: number
   cases: Array<{ id: string; title: string; players: number }>
   issued: Record<string, { credentialId: string; name: string; revoked: boolean }>
-  defaults: { title: string; day: string }
+  defaults: { title: string; day: string; lastDay?: string }
   /** Event workspaces can offer a small set of award titles. */
   titleOptions?: readonly string[]
   studioUrl: string
@@ -54,6 +54,7 @@ export function CertificatesAdmin({ event, students, notSignedUp, cases, issued,
   const [title, setTitle] = useState(availableTitles?.[0] ?? defaults.title)
   const [venue, setVenue] = useState("")
   const [day, setDay] = useState(defaults.day)
+  const [lastDay, setLastDay] = useState(defaults.lastDay ?? "")
   // the cases most of the room played are ticked to begin with
   const [required, setRequired] = useState<string[]>(() => cases.filter((c) => c.players * 2 >= (cases[0]?.players ?? 0)).map((c) => c.id))
   const [names, setNames] = useState<Record<string, string>>(() => Object.fromEntries(students.map((s) => [s.email, s.name])))
@@ -63,7 +64,7 @@ export function CertificatesAdmin({ event, students, notSignedUp, cases, issued,
   const waiting = students.filter((s) => !finished.includes(s))
   const toIssue = finished.filter((s) => !issued[s.email] && !left[s.email])
   const badNames = toIssue.filter((s) => !printableName(names[s.email] ?? ""))
-  const problem = certificateProblem({ title, venue, day, cases: required })
+  const problem = certificateProblem({ title, venue, day, lastDay, cases: required })
   const caseTitle = (id: string) => cases.find((c) => c.id === id)?.title ?? id
   const link = (credentialId: string) => `${studioUrl}/certificate/${credentialId}`
 
@@ -79,7 +80,7 @@ export function CertificatesAdmin({ event, students, notSignedUp, cases, issued,
       for (let i = 0; i < toIssue.length; i += CERTIFICATE_LIMITS.perCall) {
         const part = toIssue.slice(i, i + CERTIFICATE_LIMITS.perCall)
         setProgress(`Issuing… ${done} of ${toIssue.length}`)
-        const r = await issueAction({ event, title, venue, day, cases: required, people: part.map((s) => ({ email: s.email, name: names[s.email] ?? "" })) })
+        const r = await issueAction({ event, title, venue, day, lastDay, cases: required, people: part.map((s) => ({ email: s.email, name: names[s.email] ?? "" })) })
         if (!r.ok) {
           setProgress(null)
           setError(`${r.error}${done ? ` (${plural(done, "certificate")} were issued before this.)` : ""}`)
@@ -132,8 +133,12 @@ export function CertificatesAdmin({ event, students, notSignedUp, cases, issued,
               )}
             </label>
             <label className="block text-[14px] font-medium text-slate-700">
-              Day of the workshop
+              {lastDay ? "First day" : "Day of the workshop"}
               <input type="date" className={field} value={day} onChange={(e) => setDay(e.target.value)} />
+            </label>
+            <label className="block text-[14px] font-medium text-slate-700">
+              Last day <span className="font-normal text-slate-500">(a pilot over weeks)</span>
+              <input type="date" className={field} value={lastDay} min={day} onChange={(e) => setLastDay(e.target.value)} />
             </label>
           </div>
           <label className="block text-[14px] font-medium text-slate-700">
@@ -167,7 +172,7 @@ export function CertificatesAdmin({ event, students, notSignedUp, cases, issued,
             <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-[14.5px] leading-relaxed text-slate-700">
               <p className={LABEL}>Reads</p>
               <p className="mt-1">
-                This is to certify that <strong>[name]</strong> has taken part in the <strong>{title.trim()}</strong> {workshopDetail(venue, day, required.length)}.
+                This is to certify that <strong>[name]</strong> has taken part in the <strong>{title.trim()}</strong> {workshopDetail(venue, day, required.length, lastDay)}.
               </p>
             </div>
           )}

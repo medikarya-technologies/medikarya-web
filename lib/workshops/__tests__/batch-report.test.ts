@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
-import { buildBatchReport, firstAttempts, lostMostLine, type ReportRow } from "../batch-report";
+import { batchHighlights, buildBatchReport, firstAttempts, lostMostLine, type ReportRow } from "../batch-report";
 
 const at = (day: number, hour = 10) => new Date(Date.UTC(2026, 11, day, hour)).toISOString();
 const row = (user: string, caseId: string, day: number, score: number, over: Partial<ReportRow> = {}): ReportRow => ({
@@ -100,5 +100,20 @@ describe("batch report: whole batch", () => {
 
     it("says so when an attempt recorded no detail", () => {
         assert.equal(lostMostLine([], []), "Not enough detail recorded");
+    });
+});
+
+describe("batch report: what stands out", () => {
+    it("weights the average by students and names the hardest case and weakest part", () => {
+        const r = buildBatchReport([row("a", "stemi", 1, 80), row("b", "stemi", 1, 60), row("a", "dengue", 2, 40, { historyScore: 5 })], titles);
+        const h = batchHighlights(r);
+        assert.equal(h?.average, 60); // (80 + 60 + 40) / 3
+        assert.equal(h?.hardest?.caseId, "dengue");
+        assert.equal(h?.weakest?.id, r.skills[0].id);
+    });
+
+    it("has no hardest case with only one case, and nothing at all before anyone plays", () => {
+        assert.equal(batchHighlights(buildBatchReport([row("a", "stemi", 1, 80)], titles))?.hardest, null);
+        assert.equal(batchHighlights(buildBatchReport([], titles)), null);
     });
 });

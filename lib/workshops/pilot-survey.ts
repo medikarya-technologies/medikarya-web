@@ -31,6 +31,12 @@ export interface PilotSummary extends FeedbackSummary {
   improve: string[]
   /** How many answers came from each year of study, most first. */
   years: Array<{ year: string; count: number }>
+  /**
+   * "Would you recommend it to a classmate?" (0 to 10) in words a college reads at a glance: how many gave 9 or 10,
+   * and the average. The promoters-minus-detractors score (recommendScore) reads as failure to a dean when it is 0.
+   */
+  recommendHigh: number
+  recommendAverage: number | null
 }
 
 export function summarisePilot(rows: readonly PilotAnswer[], limit = 6): PilotSummary {
@@ -43,8 +49,11 @@ export function summarisePilot(rows: readonly PilotAnswer[], limit = 6): PilotSu
       .slice(0, limit)
   const years = new Map<string, number>()
   for (const r of rows) if (r.studyYear) years.set(r.studyYear, (years.get(r.studyYear) ?? 0) + 1)
+  const recommends = rows.map((r) => r.recommend).filter((n): n is number => typeof n === "number")
   return {
     ...summariseFeedback(rows),
+    recommendHigh: recommends.filter((n) => n >= 9).length,
+    recommendAverage: recommends.length ? Math.round((recommends.reduce((a, n) => a + n, 0) / recommends.length) * 10) / 10 : null,
     liked: words((r) => r.liked),
     improve: words((r) => r.improve),
     years: [...years].map(([year, count]) => ({ year, count })).sort((a, b) => b.count - a.count || a.year.localeCompare(b.year)),

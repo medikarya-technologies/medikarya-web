@@ -49,6 +49,9 @@ describe("pilot survey", () => {
     const s = summarisePilot([answer({ recommend: 10 }), answer({ recommend: 9 }), answer({ recommend: 3 }), answer({ recommend: 8 })]);
     assert.equal(s.recommendScore, 25);
     assert.equal(s.recommendCount, 4);
+    // what the report shows the college: how many gave 9 or 10, and the average out of 10
+    assert.equal(s.recommendHigh, 2);
+    assert.equal(s.recommendAverage, 7.5);
   });
 
   it("quotes students' own words newest first, skipping blanks, up to the limit", () => {

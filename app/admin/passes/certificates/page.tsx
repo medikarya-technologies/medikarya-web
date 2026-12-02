@@ -71,6 +71,8 @@ async function Body({ batch }: { batch: NonNullable<Awaited<ReturnType<typeof ge
     .map((m) => ({ email: m.email, name: m.name ?? "", done: [...(done.get(m.userId) ?? [])] }))
     .sort((a, b) => a.name.localeCompare(b.name))
   const first = [...issued.values()][0]
+  // a batch named as a pilot ("Sharda pilot, Jan 2027") is a college pilot over weeks, not a one-day workshop
+  const isPilot = /\bpilot\b/i.test(batch.name)
 
   return (
     <>
@@ -88,7 +90,12 @@ async function Body({ batch }: { batch: NonNullable<Awaited<ReturnType<typeof ge
           notSignedUp={batch.emails.length - members.length}
           cases={played}
           issued={Object.fromEntries([...issued.entries()].map(([email, c]) => [email, { credentialId: c.credentialId, name: c.name, revoked: c.revoked }]))}
-          defaults={{ title: first?.title ?? "Clinical Reasoning Workshop", day: indiaDay(new Date(batch.startsAt)) }}
+          defaults={
+            // a college pilot runs for the whole pass, so its certificate says "from … to …"; a workshop is one day
+            isPilot
+              ? { title: first?.title ?? "Clinical Reasoning Pilot", day: indiaDay(new Date(batch.startsAt)), lastDay: indiaDay(new Date(Date.parse(batch.endsAt) - 1)) }
+              : { title: first?.title ?? "Clinical Reasoning Workshop", day: indiaDay(new Date(batch.startsAt)) }
+          }
           studioUrl={CASE_STUDIO_URL}
         />
       )}
