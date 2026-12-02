@@ -355,6 +355,19 @@ The 13 cases from batches 12 and 13 were rechecked against current Indian primar
 
 Database verified after publication of batches 12 and 13: **100 published + 6 drafts = 106 database cases; 101 visible including built-in STEMI**.
 
+### Live plans for four obstetric and environmental emergencies (2026-12-02)
+
+Drafted, then every step, dose and threshold rechecked against current guidance by four separate reviews (quoted
+sources in the working notes). Each plan passes the plan checker, plays through the real engine (untreated: collapse;
+correct care on time: stabilised; harmful choices flagged) and was played at the bedside in test mode.
+
+| Diagnosis | Current sources checked | Notes |
+|---|---|---|
+| Atonic postpartum haemorrhage with shock | ICMR STW PPH (Dec 2025); WHO/FIGO/ICM consolidated PPH guidelines (2025); MoHFW SBA (2010) | Oxytocin 20 IU in 500 mL RL/NS at 40–60 drops/min (LaQshya's 20 IU in 1 L at 60 drops/min also named), 1 L crystalloid in 15–20 min, tranexamic acid 1 g IV over 10 min within 3 h. Bimanual compression, help and oxygen added. Harmful: oxytocin as a rapid IV bolus, dextrose for resuscitation. |
+| Eclampsia at term | FOGSI-GESTOSIS-ICOG GCPR Hypertensive Disorders in Pregnancy, 3rd ed. (2026), pp. 19–26 (PDF supplied by the user, filed in guidelines/fogsi-2026/); WHO MCPC (2017); NICE NG133 | SpO2 at least 94%, fluids 80 mL/h, Pritchard magnesium sulphate (4 g IV as 20 mL of 20% + 5 g of 50% IM each buttock), rescue 2 g slow IV over 10 min if a fit is not controlled after 15 min, labetalol 20 mg slow IV doubled every 20–30 min to 80 mg (max 300 mg) or oral nifedipine 10–30 mg, within an hour. The case's rescue-dose line was corrected from 'over about 5 minutes' to FOGSI 2026's 10 minutes. Harmful: diazepam instead of magnesium, sublingual nifedipine, fluid boluses or pre-loading. |
+| Exertional heatstroke | [NCDC/NPCCHH Emergency Cooling for Severe Heat-Related Illnesses (2024)](https://ncdc.mohfw.gov.in/uploads/pdf/heat11.pdf), still named in NCDC's 2026 advisory; NCDC heat action plan | Cool first (immersion if feasible), rectal temperature, stop below 39 °C without going below 38 °C, IV fluids judiciously. No adult fluid volume in NCDC, so none named. Harmful: antipyretics as the cooling treatment, CT before cooling. |
+| Ruptured tubal ectopic with haemorrhagic shock | NICE NG126 (updated June 2026); ACOG PB 193 (reaffirmed 2025); Irish national guideline (2024); MoHFW STG | Two lines with cross-match, fluids and blood, prompt surgery (laparoscopy if possible). No fluid volume or tranexamic acid. Harmful: methotrexate, CT out of resus, waiting for hCG. |
+
 ## Needs a download (blocked here by the publisher's bot check)
 
 Nothing outstanding. Received 2026-10-29 from the user and filed: Baveno VIII (from the whole November 2026 Journal of

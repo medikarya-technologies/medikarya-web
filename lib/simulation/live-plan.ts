@@ -1080,6 +1080,10 @@ export function checkLivePlan(plan: LivePlan, measured: LiveVitals = {}, ageYear
         if (!t.label) errors.push(`${where}: needs a label.`);
         if (!isSharedTreatment(t.id) && !t.detail) errors.push(`${where}: needs the dose and route (detail), since it is not on the shared tray.`);
         if (t.says.length < 10) errors.push(`${where}: says is what the student sees when they give it; write a sentence.`);
+        // Only nurse alerts fill in {hr}, {bp} and the rest from the monitor; a treatment's own text is shown as written,
+        // so a placeholder there reaches the student as "{spo2}" (an AI draft did this, 2026-12-02).
+        if (/\{\w+\}/.test(t.says) || (t.requires ?? []).some((r) => /\{\w+\}/.test(r.says)))
+            errors.push(`${where}: says is shown exactly as written, so {hr}, {bp} and the like are not filled in here; write the words.`);
         if (t.role === "essential") {
             if (t.within_minutes === undefined || t.within_minutes <= 0) errors.push(`${where}: an essential treatment needs within_minutes.`);
             else if (whole(plan.time_limit_minutes) && t.within_minutes > plan.time_limit_minutes) errors.push(`${where}: within_minutes (${t.within_minutes}) is after the encounter ends.`);

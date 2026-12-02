@@ -157,6 +157,14 @@ describe("live plan: the check a clinician's plan has to pass", () => {
         assert.match(late.errors.join("\n"), /after the encounter ends/);
     });
 
+    it("refuses a monitor placeholder in a treatment's own text, which is shown as written", () => {
+        const treatments = (rawPlan().treatments as any[]).map((t) => ({ ...t }));
+        treatments[0].says = "Oxygen goes on. SpO2 improves to {spo2}%.";
+        assert.match(checkLivePlan(plan({ treatments }), measured).errors.join("\n"), /says is shown exactly as written/);
+        // nurse alerts do fill them in, so the stages may keep theirs
+        assert.deepEqual(checkLivePlan(plan(), measured).errors, []);
+    });
+
     it("refuses impossible vitals and a target written as an effect", () => {
         const stages = (rawPlan().stages as any[]).map((s) => ({ ...s }));
         stages[0].vitals = { hr: 400, sbp: 50, dbp: 70 };
