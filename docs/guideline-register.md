@@ -412,16 +412,16 @@ correct care 100 at the bedside) and are still switched on.
 | Septic shock | Surviving Sepsis Campaign 2026 (Crit Care Med, April 2026), `guidelines/sepsis` | Citations moved from 2021 to 2026 where 2026 states the point: noradrenaline first (rec. 53, strong), MAP 65 (13), peripheral start (12, conditional), antimicrobials within 1 h (16), balanced crystalloids (44) and dynamic measures (49), both now conditional, starches (46), procalcitonin (22), insulin at 180 mg/dL or more (92). Steroids: 2026 suggests IV corticosteroids in septic shock (rec. 79, conditional) and sets no noradrenaline threshold, so "0.25 micrograms/kg/min for 4 hours" was removed; most of the panel give hydrocortisone 200 mg a day. Two Gram-negative agents stay cited to 2021 (no 2026 statement found). |
 | Checked, no change | UKKA hyperkalaemia (July 2026); DGHS burns (2025); FOGSI HDP (2026); NCVBDC malaria and WHO malaria guidelines; ICMR STW PPH (December 2025) | The harmful options and their reasons match. |
 
-Not yet verified: the PPH case's question explanation says "the SBA guideline... says not to use dextrose
-solutions unless nothing else is available". The copy supplied (`guidelines/pph/mohfw-sba-guidelines-2005.pdf`) is the 2005
-edition. It has the "1 L in 15-20 minutes" but no dextrose line, so the claim is probably from the 2010 edition (below).
-Left unchanged until it is read.
+PPH case, checked, no change: its question explanation says the SBA guideline asks for rapid NS/RL (1 L in 15-20
+minutes), blood for grouping and crossmatch, and no dextrose solutions unless nothing else is available. All three are
+in MoHFW's Guidelines for Antenatal Care and Skilled Attendance at Birth by ANMs/LHVs/SNs (April 2010), pp. 76-77
+("Do not use dextrose solutions unless others are unavailable"), filed as `guidelines/pph/mohfw-sba-guidelines-2010.pdf`
+([nhm.gov.in](https://nhm.gov.in/images/pdf/programmes/maternal-health/guidelines/sba_guidelines_for_skilled_attendance_at_birth.pdf)).
+The 2005 edition (`mohfw-sba-guidelines-2005.pdf`) has the rate but not the dextrose line.
 
 ## Needs a download (blocked here by the publisher's bot check)
 
-- MoHFW, Guidelines for Antenatal Care and Skilled Attendance at Birth by ANMs/LHVs/SNs (2010), to check the PPH
-  dextrose line: https://nhmodisha.gov.in/writereaddata/Upload/Guidelines/Guidelines%20for%20ANC%20and%20SAB%20by%20ANMs,LHVs,SNs.pdf
-
+Nothing outstanding. Downloaded 2026-12-04 from nhm.gov.in: MoHFW SBA guidelines (April 2010).
 Received 2026-12-04 from the user: UKKA hyperkalaemia, NCDC heat 2024, NCVBDC malaria, WHO malaria, ICMR STW PPH
 2025, IPHS PHC 2012, MoHFW SBA 2005, GINA 2026, SIGN 158 (2024), SAANS 2025, MoHFW childhood pneumonia 2019, SSC 2026.
 Received 2026-12-03 from the user: JBDS 02 DKA (March 2023) and its one-page pathway (abcd.care
