@@ -281,12 +281,13 @@ describe("DKA: saline on a pump at the JBDS rates, and a bolus only when the sys
     const care: Array<[string, number]> = [["iv_access", 1], [`${NS}@r1000`, 2], ["insulin_infusion", 3], ["potassium_plan", 4], ["iv_antibiotics", 5]];
 
     // The plan in the DB now runs for hours (time_limit_minutes 840, was 25 when this block was written) and every
-    // step-down has a hold_minutes window, so stepping the saline down is scored. The step times below are read from
-    // the plan, not written here, so a change to the clinical timings is tested without editing this file.
-    const steps = (pick: "at_least" | "at_most") => {
+    // step-down has a hold_minutes window, so stepping the saline down is scored. These step times are read from the
+    // plan (the earliest each window allows), so a change to the windows is tested without editing this file. The
+    // latest edges are not chained: added up they run past the end of the encounter.
+    const steps = () => {
         const levels = load(DKA).plan.treatments.find((t) => t.id === NS)!.fluid!.levels;
         let at = 2;
-        return levels.slice(1).map((next, i): [string, number] => [`${NS}@${next.id}`, (at += levels[i].hold_minutes![pick])]);
+        return levels.slice(1).map((next, i): [string, number] => [`${NS}@${next.id}`, (at += levels[i].hold_minutes!.at_least)]);
     };
 
     it("is live (switched on 2026-11-04), and passes the check", () => {
@@ -302,12 +303,18 @@ describe("DKA: saline on a pump at the JBDS rates, and a bolus only when the sys
         assert.equal(item(score, `${NS}:rate`).fluid_steps?.[1].status, "not_due");
     });
 
-    it("correct care over the hours: each step-down at either edge of its window is on time", () => {
-        for (const pick of ["at_least", "at_most"] as const) {
-            const { score } = run(DKA, [...care, ...steps(pick)]);
-            assert.equal(score.score, 100, pick);
-            assert.ok(item(score, `${NS}:rate`).fluid_steps?.every((s) => s.status === "on_time"), pick);
-        }
+    it("correct care over the hours: each step-down as early as its window allows is on time", () => {
+        const { score } = run(DKA, [...care, ...steps()]);
+        assert.equal(score.score, 100);
+        assert.ok(item(score, `${NS}:rate`).fluid_steps?.every((s) => s.status === "on_time"));
+    });
+
+    // JBDS's own table (March 2023 revision p.26; 'an illustrative guide only'): 1 L over 1 h, then over 2, 2, 4, 4 and 6 h.
+    // Until 2026-12-03 the 250 mL/h window closed at 6 h and this timetable lost marks on its last step.
+    it("correct care over the hours: the JBDS timetable to the minute is on time", () => {
+        const { score } = run(DKA, [...care, [`${NS}@r500`, 62], [`${NS}@r250`, 302], [`${NS}@r167`, 782]]);
+        assert.equal(score.score, 100);
+        assert.ok(item(score, `${NS}:rate`).fluid_steps?.every((s) => s.status === "on_time"));
     });
 
     it("left at 1 L an hour for the whole encounter, the missed step-down is scored", () => {

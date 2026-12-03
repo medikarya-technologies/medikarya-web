@@ -395,10 +395,12 @@ were in the cases too, so the cases were corrected (live plans re-checked: corre
 | Stevens-Johnson syndrome | ICMR STW | Key point no longer calls penicillin his only new drug (he also took paracetamol). |
 | First-episode schizophrenia | IPS CPG (2026) | Key point keeps to what IPS says about the untreated period (stigma, magico-religious beliefs). |
 | Acute rheumatic fever | [ICMR STW (2024)](https://www.icmr.gov.in/icmrobject/uploads/STWs/1726651147_1_acute_rheumatic_fever.pdf), filed in guidelines/icmr-2026-11 | Checked, no change: secondary prophylaxis 5 years or to 21 without carditis, 10 years or to 25 with carditis and no RHD, at least to 40 after valve surgery. |
+| Diabetic ketoacidosis (live plan, saline step-downs) | JBDS 02 DKA, revised March 2023: fluid table p. 26 (same as the June 2021 revision, p. 9), potassium at 60 min, 2 h and 2-hourly pp. 9 and 29, bicarbonate "not indicated" p. 19 (filed in guidelines/jbds-dka, with the one-page pathway); ICMR STW DKA (July 2022, in guidelines/icmr-2026-11/1733214641_endocrinology.txt); [ADA/EASD/JBDS consensus 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11343900), fluid therapy | The plan now runs for hours and scores each step-down. Its 250 mL/h window closed at 6 h, but JBDS gives two litres over 4 h each (8 h), so its own timetable lost marks on the last step. Window now 4 to 8 h; JBDS calls the table "an illustrative guide only", ICMR gives 250-500 mL/h after the first litre and the consensus 500-1000 mL/h for 2-4 h then by hydration, so the wider window fits all three. Plan text that still described a 25-minute encounter updated. Bicarbonate (a harmful option) now says JBDS finds it "not indicated" (p. 19), not "not routinely". |
 
 ## Needs a download (blocked here by the publisher's bot check)
 
-Nothing outstanding. Received 2026-10-29 from the user and filed: Baveno VIII (from the whole November 2026 Journal of
+Nothing outstanding. Received 2026-12-03 from the user: JBDS 02 DKA (March 2023) and its one-page pathway (abcd.care
+refuses automated download). Received 2026-10-29 from the user and filed: Baveno VIII (from the whole November 2026 Journal of
 Hepatology issue; the other 41 items are research papers, not guidelines), AHA 2025 Part 9, ESC 2023 ACS, ESC 2026
 HF full text, ESGE 2026.
 
