@@ -40,6 +40,7 @@ import {
 import { cn } from "@/lib/utils"
 import { trackEvent } from "@/lib/clarity"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
+import { InstallAppCard } from "./install-app-card"
 import { AssistanceAudit, EncounterReview, InfoAccordion, type InfoAccordionItem } from "./debrief-parts"
 import { Celebration, DiagnosisCompare, Kicker, Nav, ProgressHeader, ScoreRow, Section, SubHeading, WalkthroughMarkdown } from "./feedback-steps"
 
@@ -405,6 +406,9 @@ export function SimulationDebrief({ feedback, caseData, onExit, onReset, onQuizS
             </Section>
           </motion.div>
         </AnimatePresence>
+
+        {/* Right after a finished case, before the closing actions; not on replays or for /try guests (no account to come back to). */}
+        {mode === "live" && !guestMode && step === totalSteps - 1 && <InstallAppCard />}
 
         <Nav
           onPrev={prev}

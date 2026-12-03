@@ -23,17 +23,18 @@ function load(id: string) {
     return { base, plan: c.live_plan as LivePlan };
 }
 
-function run(id: string, steps: Array<[string, number]>) {
+// `endAt`: the minute the student submits. By default the encounter runs to its last minute.
+function run(id: string, steps: Array<[string, number]>, endAt?: number) {
     const { base, plan } = load(id);
     const c = compileLivePlan(base, plan);
     const engine = new EncounterEngine(c);
     const results = steps.map(([a, m]) => engine.giveIntervention(a, m * MIN));
-    const end = plan.time_limit_minutes - 1;
+    const end = endAt ?? plan.time_limit_minutes - 1;
     engine.advanceTo(end * MIN);
     const score = scoreBedside(c, plan, engine.events, end);
     // The server's replay must score exactly the same.
     const replayed = replayStudentEvents(c, engine.events.filter((e) => e.type === "INTERVENTION_GIVEN"));
-    replayed.advanceTo((plan.time_limit_minutes - 1) * MIN);
+    replayed.advanceTo(end * MIN);
     assert.deepEqual(scoreBedside(c, plan, replayed.events, end), score, "browser and server must agree");
     return { engine, results, score, plan };
 }
@@ -279,19 +280,40 @@ describe("DKA: saline on a pump at the JBDS rates, and a bolus only when the sys
     const NS = "normal_saline_first_litre";
     const care: Array<[string, number]> = [["iv_access", 1], [`${NS}@r1000`, 2], ["insulin_infusion", 3], ["potassium_plan", 4], ["iv_antibiotics", 5]];
 
-    it("is live (switched on 2026-11-04), and passes the check (the step-downs fall after the encounter, so they are not scored)", () => {
+    // The plan in the DB now runs for hours (time_limit_minutes 840, was 25 when this block was written) and every
+    // step-down has a hold_minutes window, so stepping the saline down is scored. The step times below are read from
+    // the plan, not written here, so a change to the clinical timings is tested without editing this file.
+    const steps = (pick: "at_least" | "at_most") => {
+        const levels = load(DKA).plan.treatments.find((t) => t.id === NS)!.fluid!.levels;
+        let at = 2;
+        return levels.slice(1).map((next, i): [string, number] => [`${NS}@${next.id}`, (at += levels[i].hold_minutes![pick])]);
+    };
+
+    it("is live (switched on 2026-11-04), and passes the check", () => {
         const { base, plan } = load(DKA);
         assert.equal(plan.status, "approved");
-        const check = checkLivePlan(plan, measuredOnArrival(base));
-        assert.deepEqual(check.errors, []);
-        assert.ok(check.warnings.every((w) => /no hold_minutes, so when it is stepped down is not scored/.test(w)), check.warnings.join(" | "));
+        assert.deepEqual(checkLivePlan(plan, measuredOnArrival(base)), { errors: [], warnings: [] });
     });
 
     it("correct care: 1 L over the first hour; the bolus is never needed while the systolic stays 90 or more", () => {
-        const { score } = run(DKA, care);
-        assert.equal(score.score, 100);
+        const { score } = run(DKA, care, 20);
+        assert.equal(score.score, 100, "a student who submits before the first step-down is due is not marked down for it");
         assert.equal(item(score, "saline_bolus_500").status, "not_needed");
-        assert.equal(item(score, `${NS}:rate`).status, "on_time");
+        assert.equal(item(score, `${NS}:rate`).fluid_steps?.[1].status, "not_due");
+    });
+
+    it("correct care over the hours: each step-down at either edge of its window is on time", () => {
+        for (const pick of ["at_least", "at_most"] as const) {
+            const { score } = run(DKA, [...care, ...steps(pick)]);
+            assert.equal(score.score, 100, pick);
+            assert.ok(item(score, `${NS}:rate`).fluid_steps?.every((s) => s.status === "on_time"), pick);
+        }
+    });
+
+    it("left at 1 L an hour for the whole encounter, the missed step-down is scored", () => {
+        const { score } = run(DKA, care);
+        assert.ok(score.score < 100);
+        assert.equal(item(score, `${NS}:rate`).fluid_steps?.[1].status, "missed");
     });
 
     it("a slow drip does not stop the decline and its starting rate is wrong; restarted at 1 L over an hour, it does", () => {

@@ -5,7 +5,10 @@ export default function manifest(): MetadataRoute.Manifest {
         name: 'MediKarya',
         short_name: 'MediKarya',
         description: 'Clinical case practice for MBBS students',
-        start_url: '/',
+        // The installed app opens on the student's dashboard (sign-in first if needed), not the marketing page.
+        // id stays '/', the old start_url, so phones that already installed it see the same app, not a second one.
+        id: '/',
+        start_url: '/dashboard',
         display: 'standalone',
         background_color: '#0f172a',
         theme_color: '#0f172a',

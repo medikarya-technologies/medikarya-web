@@ -37,6 +37,7 @@ const isPublicPage = createRouteMatcher([
     "/cookies(.*)",
     "/refund-policy(.*)",
     "/verify(.*)",
+    "/unsubscribe(.*)",
 ]);
 
 // Routes that go through Clerk but need no sign-in check here (token links, webhooks, and API routes that check the
