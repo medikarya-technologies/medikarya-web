@@ -397,9 +397,34 @@ were in the cases too, so the cases were corrected (live plans re-checked: corre
 | Acute rheumatic fever | [ICMR STW (2024)](https://www.icmr.gov.in/icmrobject/uploads/STWs/1726651147_1_acute_rheumatic_fever.pdf), filed in guidelines/icmr-2026-11 | Checked, no change: secondary prophylaxis 5 years or to 21 without carditis, 10 years or to 25 with carditis and no RHD, at least to 40 after valve surgery. |
 | Diabetic ketoacidosis (live plan, saline step-downs) | JBDS 02 DKA, revised March 2023: fluid table p. 26 (same as the June 2021 revision, p. 9), potassium at 60 min, 2 h and 2-hourly pp. 9 and 29, bicarbonate "not indicated" p. 19 (filed in guidelines/jbds-dka, with the one-page pathway); ICMR STW DKA (July 2022, in guidelines/icmr-2026-11/1733214641_endocrinology.txt); [ADA/EASD/JBDS consensus 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11343900), fluid therapy | The plan now runs for hours and scores each step-down. Its 250 mL/h window closed at 6 h, but JBDS gives two litres over 4 h each (8 h), so its own timetable lost marks on the last step. Window now 4 to 8 h; JBDS calls the table "an illustrative guide only", ICMR gives 250-500 mL/h after the first litre and the consensus 500-1000 mL/h for 2-4 h then by hydration, so the wider window fits all three. Plan text that still described a 25-minute encounter updated. Bicarbonate (a harmful option) now says JBDS finds it "not indicated" (p. 19), not "not routinely". |
 
+### Live plans read against the newest editions (2026-12-04)
+
+The owner supplied the current PDFs (filed in `guidelines/`), and every live plan's harmful options and citations were
+read against them. Fixes were saved to the main database. The live plans were re-checked (0 errors, 0 warnings,
+correct care 100 at the bedside) and are still switched on.
+
+| Diagnosis | Source | Fix |
+|---|---|---|
+| 13 cases (sickle cell crisis, visceral leishmaniasis, eclampsia, bipolar mania, hyperemesis, severe malaria, neonatal sepsis, leptospirosis, meningitis, heatstroke, diphtheria, Japanese encephalitis, acute nephritic syndrome) | Each case's own management | The walkthrough's "Safety points" were written as plain actions ("Give diazepam instead of magnesium..."), so a student could read them as advice. Every one now starts "Do not". |
+| Exertional heatstroke | NCDC/NPCCHH emergency cooling (2024), `guidelines/ncdc-heat-2024` | The paracetamol option now uses the guideline's own words: antipyretics are not effective and dantrolene is not recommended. |
+| Severe pneumonia, toddler | MoHFW Childhood Pneumonia Management Guidelines (2019), p. 32 "Avoid cough syrups", `guidelines/pneumonia-child` | The cough-syrup option credited SAANS, which does not say this. It now credits MoHFW 2019. Doses checked, no change: ampicillin 50 mg/kg 6-hourly with gentamicin 7.5 mg/kg daily (pp. 35-37). |
+| Acute severe asthma | SIGN 158, revised edition November 2024, `guidelines/asthma` | Cited as 2019. The 2024 revision keeps the acute sections (PEF 33-50%, salbutamol 5 mg, ipratropium 0.5 mg 4-6 hourly, magnesium 1.2-2 g over 20 min, SpO2 94-98%, no sedation) and supersedes the chronic parts with SIGN 245. Labels and reference updated; no clinical change. GINA 2026 also read, no change. |
+| Septic shock | Surviving Sepsis Campaign 2026 (Crit Care Med, April 2026), `guidelines/sepsis` | Citations moved from 2021 to 2026 where 2026 states the point: noradrenaline first (rec. 53, strong), MAP 65 (13), peripheral start (12, conditional), antimicrobials within 1 h (16), balanced crystalloids (44) and dynamic measures (49), both now conditional, starches (46), procalcitonin (22), insulin at 180 mg/dL or more (92). Steroids: 2026 suggests IV corticosteroids in septic shock (rec. 79, conditional) and sets no noradrenaline threshold, so "0.25 micrograms/kg/min for 4 hours" was removed; most of the panel give hydrocortisone 200 mg a day. Two Gram-negative agents stay cited to 2021 (no 2026 statement found). |
+| Checked, no change | UKKA hyperkalaemia (July 2026); DGHS burns (2025); FOGSI HDP (2026); NCVBDC malaria and WHO malaria guidelines; ICMR STW PPH (December 2025) | The harmful options and their reasons match. |
+
+Not yet verified: the PPH case's question explanation says "the SBA guideline... says not to use dextrose
+solutions unless nothing else is available". The copy supplied (`guidelines/pph/mohfw-sba-guidelines-2005.pdf`) is the 2005
+edition. It has the "1 L in 15-20 minutes" but no dextrose line, so the claim is probably from the 2010 edition (below).
+Left unchanged until it is read.
+
 ## Needs a download (blocked here by the publisher's bot check)
 
-Nothing outstanding. Received 2026-12-03 from the user: JBDS 02 DKA (March 2023) and its one-page pathway (abcd.care
+- MoHFW, Guidelines for Antenatal Care and Skilled Attendance at Birth by ANMs/LHVs/SNs (2010), to check the PPH
+  dextrose line: https://nhmodisha.gov.in/writereaddata/Upload/Guidelines/Guidelines%20for%20ANC%20and%20SAB%20by%20ANMs,LHVs,SNs.pdf
+
+Received 2026-12-04 from the user: UKKA hyperkalaemia, NCDC heat 2024, NCVBDC malaria, WHO malaria, ICMR STW PPH
+2025, IPHS PHC 2012, MoHFW SBA 2005, GINA 2026, SIGN 158 (2024), SAANS 2025, MoHFW childhood pneumonia 2019, SSC 2026.
+Received 2026-12-03 from the user: JBDS 02 DKA (March 2023) and its one-page pathway (abcd.care
 refuses automated download). Received 2026-10-29 from the user and filed: Baveno VIII (from the whole November 2026 Journal of
 Hepatology issue; the other 41 items are research papers, not guidelines), AHA 2025 Part 9, ESC 2023 ACS, ESC 2026
 HF full text, ESGE 2026.
