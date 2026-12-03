@@ -381,6 +381,21 @@ Russell's viper envenomation was left static: its clotting problem develops over
 | Severe falciparum malaria, cerebral, hypoglycaemia | NVBDCP severe malaria guideline (2009); NCVBDC treatment guidelines (2014, 6.4); WHO guidelines for malaria (Sept 2026); WHO severe malaria handbook (2012) | Dextrose 25 g (50 mL of 50% in 100 mL over 3–5 min) then 10% infusion, artesunate 2.4 mg/kg at 0, 12, 24 h (IM if no IV), diazepam 10 mg for a further fit then phenytoin 18 mg/kg. Harmful: quinine bolus, rapid fluid bolus, oral ACT while drowsy, waiting for a repeat test, preventive anticonvulsant, steroids or mannitol. |
 | Early-onset neonatal sepsis with compensated shock | IAP-NNF shock guide (2026); IAP STG Neonatal Sepsis (2022); FBNC; NCDC/ICMR (2025); WHO (2024) | Warm to 36.5–37.5 °C, oxygen to SpO2 91–95%, 10% dextrose 2 mL/kg then 6 mg/kg/min, saline 10 mL/kg over 10–20 min then reassess, ampicillin 50 mg/kg 12-hourly + gentamicin 4–5 mg/kg 24-hourly, vasoactive if shock persists after 20 mL/kg. Harmful: feeds in shock, repeated blind boluses, LP before antibiotics. |
 
+### Fixes found while writing teaching posts (2026-12-03)
+
+Two separate reviews read the posts written from these cases against the current guidelines; the slips they found
+were in the cases too, so the cases were corrected (live plans re-checked: correct care still 100 at the bedside).
+
+| Diagnosis | Source | Fix |
+|---|---|---|
+| Uncomplicated enteric fever | [NCDC/ICMR National Treatment Guidelines for Antimicrobial Use v2.0 (Nov 2025), 3.2, p. 28](guidelines/icmr-2026-11/ncdc-antimicrobial-guidelines-v2-nov-2025.txt) | Azithromycin 20 mg/kg/day for 7 days (max 1 g a day); ceftriaxone 2 g for 10–14 days only when it is needed. The case had 10–14 days for every option (ICMR 2019). The 69% quinolone resistance figure is now credited to ICMR 2019. |
+| Diabetic ketoacidosis | JBDS DKA (2023); ADA/EASD/JBDS consensus, Diabetes Care 2024 | Potassium checked at 60 minutes, 2 hours, then 2-hourly (the case skipped the 2-hour check). Bicarbonate: considered only below pH 7.0 (the case cited ADA 2009, below 6.9). Both added as the case's references (it had none). |
+| Convulsive status epilepticus | ESETT, NEJM 2019 | The trial compared levetiracetam, fosphenytoin and valproate (the case said phenytoin). |
+| Guillain-Barré syndrome | EAN/PNS 2023 | Corticosteroids are advised against altogether (the case's dangerous step said "steroids alone"). |
+| Stevens-Johnson syndrome | ICMR STW | Key point no longer calls penicillin his only new drug (he also took paracetamol). |
+| First-episode schizophrenia | IPS CPG (2026) | Key point keeps to what IPS says about the untreated period (stigma, magico-religious beliefs). |
+| Acute rheumatic fever | [ICMR STW (2024)](https://www.icmr.gov.in/icmrobject/uploads/STWs/1726651147_1_acute_rheumatic_fever.pdf), filed in guidelines/icmr-2026-11 | Checked, no change: secondary prophylaxis 5 years or to 21 without carditis, 10 years or to 25 with carditis and no RHD, at least to 40 after valve surgery. |
+
 ## Needs a download (blocked here by the publisher's bot check)
 
 Nothing outstanding. Received 2026-10-29 from the user and filed: Baveno VIII (from the whole November 2026 Journal of
