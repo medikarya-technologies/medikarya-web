@@ -10,7 +10,7 @@ import { ASSESS_SETS, NURSING_CASES, assessRoleOf, isTrainingCaseId, playedAsNur
 import { decideTrainingStart } from "../limits";
 import { buildReport, readReportToken, reportToken } from "../report";
 import { afterRound, cleanName, cleanRegistration, freshOpens, gateRound, nextRound, restartNote, scorecardPath } from "../flow";
-import { asTrainingCase, nursingOverlayFor } from "../overlays";
+import { alertForNurse, asTrainingCase, nursingOverlayFor } from "../overlays";
 import { batchCsv, batchResultsToken, batchRow, batchState, batchSummary, checkBatchRequest, csvCell, endOfIndiaDay, indiaStamp, places, readBatchResultsToken, sortRows, type MemberIn } from "../batches";
 import { handoverPercent, nursingTotal, scopeIssues, type NursingRubric } from "../../scoring/nursing";
 import { parseHandoverVerdicts } from "../../../engine/evaluation/handoverJudge";
@@ -152,6 +152,33 @@ for (const c of NURSING_CASES) {
         });
     });
 }
+
+describe("bedside alerts in a nursing case", () => {
+    it("drops a greeting to the doctor and keeps the rest word for word", () => {
+        assert.equal(alertForNurse("Doctor, she is convulsing again! Sats {spo2}%!"), "She is convulsing again! Sats {spo2}%!");
+        assert.equal(alertForNurse("Doctor! Her BP is {bp}."), "Her BP is {bp}.");
+        assert.equal(alertForNurse("We need help now, doctor!"), "We need help now!");
+        assert.equal(alertForNurse("Call the doctor to the bedside."), "Call the doctor to the bedside.");
+        assert.equal(alertForNurse(undefined), undefined);
+    });
+
+    const raw = () => ({
+        title: "x",
+        live_plan: {
+            treatments: [],
+            stages: [{ id: "s1", at_minutes: 4, nurse_says: "Doctor, her headache is getting worse. BP {bp}." }],
+            recovery: { after_minutes: 4, nurse_says: "Doctor, her BP has settled." },
+        },
+    });
+
+    it("rewords the stages and the recovery for a nurse, not for the junior doctor's round", () => {
+        const nurse = asTrainingCase(raw(), NURSING_CASES[1]);
+        assert.equal(nurse.live_plan.stages[0].nurse_says, "Her headache is getting worse. BP {bp}.");
+        assert.equal(nurse.live_plan.recovery.nurse_says, "Her BP has settled.");
+        const doctor = asTrainingCase(raw(), ASSESS_SETS.doctor.cases[0]);
+        assert.equal(doctor.live_plan.stages[0].nurse_says, "Doctor, her headache is getting worse. BP {bp}.");
+    });
+});
 
 describe("nursing PPH at the bedside", { skip: !has(NURSING_CASES[0].baseId) && "the PPH case is not on this machine" }, () => {
     const t = NURSING_CASES[0];

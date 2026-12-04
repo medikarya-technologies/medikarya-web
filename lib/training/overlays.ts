@@ -195,6 +195,19 @@ function toNurse(text: unknown): unknown {
 }
 
 /**
+ * A bedside alert is spoken to whoever stands at the bed. In the MBBS case that is the doctor ("Doctor, she is
+ * convulsing again!"); here it is the nurse, who is the one waiting for the doctor, so a greeting to the doctor goes
+ * and the rest of the line stays word for word.
+ */
+export function alertForNurse(text: unknown): unknown {
+  if (typeof text !== "string") return text
+  const out = text
+    .replace(/^\s*(?:doctor|doc|sir|madam)\s*[,!:.–—-]+\s*/i, "")
+    .replace(/,\s*(?:doctor|doc|sir|madam)(?=\s*[!.?])/gi, "")
+  return out === text ? text : out.charAt(0).toUpperCase() + out.slice(1)
+}
+
+/**
  * The raw MBBS case (as stored, before the live plan is compiled) turned into the training case `t`. A nurse case
  * gets the nursing overlay; a junior doctor's assessment case is the MBBS case as it is. Either way it carries the
  * training id, its track, and (for the assessment) a flag that keeps the debrief back until the report.
@@ -229,7 +242,12 @@ export function asTrainingCase(raw: Json, t: TrainingCase): Json {
     objective: overlay.brief,
     ai_listener: "nurse",
     ai_examples: Array.isArray(raw.ai_examples) ? raw.ai_examples.map((ex: Json) => ({ ...ex, patient: toNurse(ex.patient) })) : raw.ai_examples,
-    live_plan: { ...plan, treatments },
+    live_plan: {
+      ...plan,
+      treatments,
+      ...(Array.isArray(plan.stages) ? { stages: plan.stages.map((s: Json) => ({ ...s, nurse_says: alertForNurse(s.nurse_says) })) } : {}),
+      ...(plan.recovery ? { recovery: { ...plan.recovery, nurse_says: alertForNurse(plan.recovery.nurse_says) } } : {}),
+    },
     // The bedside's "Call the doctor" button gives this treatment (components/training/call-doctor.tsx). Not an
     // answer: the brief already tells the nurse to call; when they do is what is marked.
     nurse_call: overlay.doctorCalledBy[0],

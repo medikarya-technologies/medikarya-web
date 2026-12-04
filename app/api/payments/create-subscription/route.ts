@@ -3,10 +3,11 @@ import { auth } from "@clerk/nextjs/server";
 import { getRazorpay } from "@/lib/razorpay";
 import { TOTAL_COUNT, currentSubscription, isPaidTier, planIdFor, type BillingPeriod } from "@/lib/payments/subscriptions";
 import { recordCheckoutStarted } from "@/lib/payments/checkout-attempts";
+import { FIRST_PLAN_OFFER, offerOpen } from "@/lib/plans/offer";
 
-// Limited time UPI subscription offer created in Razorpay Dashboard (expires 14 Nov 2026).
-const SUBSCRIPTION_COUPON_CODE = "MEDIKARYA10";
-const SUBSCRIPTION_OFFER_ID = "offer_Twbq5iwNC8NqBp";
+// Limited time UPI subscription offer created in Razorpay Dashboard (lib/plans/offer.ts has its code and last day).
+const SUBSCRIPTION_COUPON_CODE = FIRST_PLAN_OFFER.code;
+const SUBSCRIPTION_OFFER_ID = FIRST_PLAN_OFFER.razorpayOfferId;
 
 export async function POST(request: NextRequest) {
   const razorpay = getRazorpay();
@@ -27,6 +28,10 @@ export async function POST(request: NextRequest) {
 
     if (couponCode && couponCode !== SUBSCRIPTION_COUPON_CODE) {
       return NextResponse.json({ error: "That coupon code is not valid." }, { status: 400 });
+    }
+    // an ended offer would be refused by Razorpay mid-checkout; say so here instead
+    if (couponCode && !offerOpen()) {
+      return NextResponse.json({ error: `That offer ended on ${FIRST_PLAN_OFFER.endsLabel}. You can still subscribe without a code.` }, { status: 400 });
     }
 
     if (!isPaidTier(tier)) {
