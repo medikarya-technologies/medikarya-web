@@ -29,7 +29,8 @@ const TAG: Record<TrainingTheme, { text: string; className: string }> = {
   report: { text: "Scorecard", className: "bg-enc-console text-enc-ink-2" },
 }
 
-export function TrainingShell({ children, theme = "home", active, wide }: { children: ReactNode; theme?: TrainingTheme; active?: TrainingSection; wide?: boolean }) {
+// `tag` replaces the theme's word in the header, for a page that shares a look but is not what the word says
+export function TrainingShell({ children, theme = "home", active, wide, tag }: { children: ReactNode; theme?: TrainingTheme; active?: TrainingSection; wide?: boolean; tag?: string }) {
   const bare = theme === "report"
   // the nursing pages are one calm column; the others have cards side by side
   const width = wide ? "max-w-6xl" : theme === "nursing" ? "max-w-3xl" : "max-w-5xl"
@@ -54,7 +55,7 @@ export function TrainingShell({ children, theme = "home", active, wide }: { chil
               <img src="/medikarya.svg" alt="" className="h-7 w-7" />
               <span className="text-[16px] font-bold tracking-tight">MediKarya</span>
               {/* on a phone the lit menu pill already says where you are, so the tag gives its room to the menu */}
-              <span className={cn("rounded-md px-1.5 py-0.5 text-[11px] leading-4 font-semibold tracking-[0.04em] uppercase", !bare && "hidden sm:inline", TAG[theme].className)}>{TAG[theme].text}</span>
+              <span className={cn("rounded-md px-1.5 py-0.5 text-[11px] leading-4 font-semibold tracking-[0.04em] uppercase", !bare && "hidden sm:inline", TAG[theme].className)}>{tag ?? TAG[theme].text}</span>
             </Link>
             {!bare && (
               <nav className="flex items-center gap-1" aria-label="Training">
@@ -68,7 +69,7 @@ export function TrainingShell({ children, theme = "home", active, wide }: { chil
                       active === n.id
                         ? n.id === "nursing"
                           ? "bg-teal-600 text-white"
-                          : "bg-amber-400 text-slate-950"
+                          : "bg-amber-400 text-amber-950"
                         : "text-enc-ink-2 hover:bg-enc-console hover:text-enc-ink"
                     )}
                   >
@@ -126,6 +127,6 @@ export const BUTTON_QUIET = cn(
 export const NURSE_BUTTON = cn("inline-flex h-12 items-center justify-center gap-2 rounded-full bg-teal-600 px-7 text-[15px] font-semibold text-white shadow-md shadow-teal-600/20 transition-colors hover:bg-teal-700 focus-visible:ring-teal-300 disabled:opacity-60", FOCUS)
 /** The assessment: amber on dark, square-shouldered, like the start of a timed paper. */
 export const ASSESS_BUTTON = cn(
-  "inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-amber-400 px-6 text-[15px] font-bold tracking-tight text-slate-950 shadow-lg shadow-amber-400/10 transition-colors hover:bg-amber-300 focus-visible:ring-amber-300 disabled:opacity-60",
+  "inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-amber-400 px-6 text-[15px] font-bold tracking-tight text-amber-950 shadow-lg shadow-amber-400/10 transition-colors hover:bg-amber-300 focus-visible:ring-amber-300 disabled:opacity-60",
   FOCUS
 )

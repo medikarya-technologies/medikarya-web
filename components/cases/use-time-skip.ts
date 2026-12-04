@@ -10,7 +10,8 @@ import { describeSkip, type SkipSummary } from "@/lib/simulation/time-skip"
 import { useClinicalEvents } from "./clinical-event-manager"
 
 export function useTimeSkip(): (seconds: number) => SkipSummary | null {
-  const { config, engine, actions, isExpired } = useClinicalEvents()
+  const { config, caseData, engine, actions, isExpired } = useClinicalEvents()
+  const asNurse = caseData?.track === "nursing"
 
   return useCallback(
     (seconds: number) => {
@@ -30,8 +31,9 @@ export function useTimeSkip(): (seconds: number) => SkipSummary | null {
         after: engine.state.snapshot(),
         resultsBack,
         unmeasured: config.initial_state?.unmeasured,
+        asNurse,
       })
     },
-    [config, engine, actions, isExpired]
+    [config, engine, actions, isExpired, asNurse]
   )
 }

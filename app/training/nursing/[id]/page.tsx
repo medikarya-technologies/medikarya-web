@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 const NURSE_STEPS = [
   "Talk to the patient, check them and watch the monitor. Without help they will get worse.",
   "Use Intervene for what is in your role.",
-  "Call the doctor. Anything marked \"as ordered\" waits for the order.",
+  "Press Call the doctor at the top. Anything marked \"as ordered\" waits for the order.",
   "Open Handover and tell the doctor what is happening, in SBAR order.",
   "You are marked on what you did and when, on staying within your role, and on your handover.",
 ]

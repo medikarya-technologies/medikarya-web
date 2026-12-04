@@ -9,7 +9,9 @@ import path from "path";
 import { ASSESS_SETS, NURSING_CASES, assessRoleOf, isTrainingCaseId, playedAsNurse, trackOf, trainingCase } from "../catalog";
 import { decideTrainingStart } from "../limits";
 import { buildReport, readReportToken, reportToken } from "../report";
+import { afterRound, cleanName, cleanRegistration, freshOpens, gateRound, nextRound, restartNote, scorecardPath } from "../flow";
 import { asTrainingCase, nursingOverlayFor } from "../overlays";
+import { batchCsv, batchResultsToken, batchRow, batchState, batchSummary, checkBatchRequest, csvCell, endOfIndiaDay, indiaStamp, places, readBatchResultsToken, sortRows, type MemberIn } from "../batches";
 import { handoverPercent, nursingTotal, scopeIssues, type NursingRubric } from "../../scoring/nursing";
 import { parseHandoverVerdicts } from "../../../engine/evaluation/handoverJudge";
 import { playView } from "../../cases/views";
@@ -144,6 +146,9 @@ for (const c of NURSING_CASES) {
             assert.equal(view.training_rubric, undefined);
             assert.equal(view.training_debrief, undefined);
             assert.equal(view.track, "nursing");
+            // the bedside's Call the doctor button: a treatment the plan has, that counts as telling the doctor
+            assert.equal(view.nurse_call, overlay.doctorCalledBy[0]);
+            assert.ok((raw(c.baseId).live_plan.treatments as Array<{ id: string }>).some((t) => t.id === view.nurse_call));
         });
     });
 }
@@ -223,5 +228,157 @@ describe("skills report", () => {
         assert.equal(full.cases[0].score, 70);
         assert.equal(full.overall, 75);
         assert.deepEqual(full.cases[0].notes, ["Late: Call", "Handover left out 1 of 2 points"]);
+    });
+});
+
+describe("assessment flow", () => {
+    const [r1, r2] = ASSESS_SETS.nurse.cases;
+    const none = new Set<string>();
+    const first = new Set([r1.id]);
+
+    it("plays the rounds in order and ends on the scorecard", () => {
+        assert.equal(nextRound("nurse", none)?.id, r1.id);
+        assert.equal(nextRound("nurse", first)?.id, r2.id);
+        assert.equal(nextRound("nurse", new Set([r1.id, r2.id])), null);
+        assert.deepEqual(afterRound(r1.id), { href: `/training/assess/play/${r2.id}`, label: "Go to round 2", last: false });
+        assert.deepEqual(afterRound(r2.id), { href: scorecardPath("nurse"), label: "See your scorecard", last: true });
+        assert.equal(afterRound("nursing-bleeding-after-birth"), null);
+    });
+
+    it("opens only the next round, and only after Begin", () => {
+        assert.deepEqual(gateRound("nurse", r1.id, none, true), { ok: true });
+        assert.deepEqual(gateRound("nurse", r1.id, none, false), { redirect: "/training/assess/nurse" });
+        assert.deepEqual(gateRound("nurse", r2.id, none, true), { redirect: `/training/assess/play/${r1.id}` });
+        assert.deepEqual(gateRound("nurse", r1.id, first, true), { redirect: `/training/assess/play/${r2.id}` });
+        // a round already done before Begin existed still lets the candidate go on
+        assert.deepEqual(gateRound("nurse", r2.id, first, false), { ok: true });
+        assert.deepEqual(gateRound("nurse", r2.id, new Set([r1.id, r2.id]), true), { redirect: scorecardPath("nurse") });
+    });
+
+    it("counts fresh openings, not carrying on, and says when a round was started again", () => {
+        const opens = freshOpens([
+            { case_id: r1.id, resumed: false },
+            { case_id: r1.id, resumed: true },
+            { case_id: r2.id, resumed: false },
+            { case_id: r2.id, resumed: false },
+            { case_id: r2.id, resumed: false },
+        ]);
+        assert.equal(opens.get(r1.id), 1);
+        assert.equal(restartNote(opens.get(r1.id)), null);
+        assert.equal(restartNote(undefined), null);
+        assert.match(restartNote(opens.get(r2.id)) ?? "", /^Started again 2 times/);
+        assert.match(restartNote(2) ?? "", /^Started again once/);
+    });
+
+    it("tidies the name and registration number typed on the scorecard", () => {
+        assert.equal(cleanName("  Priya   Sharma "), "Priya Sharma");
+        assert.equal(cleanName("प्रिया शर्मा"), "प्रिया शर्मा");
+        assert.equal(cleanName("A"), null);
+        assert.equal(cleanName("12345"), null);
+        assert.equal(cleanName("x".repeat(81)), null);
+        assert.equal(cleanRegistration(""), null);
+        assert.equal(cleanRegistration(undefined), null);
+        assert.equal(cleanRegistration(" DL-12345/2021 "), "DL-12345/2021");
+        assert.equal(cleanRegistration("<script>"), false);
+    });
+});
+
+describe("hiring batches", () => {
+    const secret = "test-secret";
+    const ID = "3f2b8c1e-9a4d-4c2b-8e7f-1a2b3c4d5e6f";
+
+    it("checks a new batch", () => {
+        const ok = checkBatchRequest({ org: "  St  Mary's Hospital ", role: "nurse", closesOn: "2026-12-20", maxCandidates: 50 }, "2026-12-04");
+        assert.ok(ok.ok);
+        if (ok.ok) {
+            assert.equal(ok.org, "St Mary's Hospital");
+            assert.equal(ok.closesAt.toISOString(), "2026-12-20T18:30:00.000Z"); // midnight after the 20th, India time
+        }
+        assert.equal(checkBatchRequest({ org: "A", role: "nurse", closesOn: "2026-12-20", maxCandidates: 5 }, "2026-12-04").ok, false);
+        assert.equal(checkBatchRequest({ org: "Apollo", role: "surgeon", closesOn: "2026-12-20", maxCandidates: 5 }, "2026-12-04").ok, false);
+        assert.equal(checkBatchRequest({ org: "Apollo", role: "doctor", closesOn: "2026-12-03", maxCandidates: 5 }, "2026-12-04").ok, false);
+        assert.equal(checkBatchRequest({ org: "Apollo", role: "doctor", closesOn: "2027-12-03", maxCandidates: 5 }, "2026-12-04").ok, false);
+        assert.equal(checkBatchRequest({ org: "Apollo", role: "doctor", closesOn: "2026-12-04", maxCandidates: 0 }, "2026-12-04").ok, false);
+        assert.equal(checkBatchRequest({ org: "Apollo", role: "doctor", closesOn: "2026-12-04", maxCandidates: 1 }, "2026-12-04").ok, true);
+        assert.equal(endOfIndiaDay("2026-12-04").toISOString(), "2026-12-04T18:30:00.000Z");
+    });
+
+    it("says whether someone can join now", () => {
+        const b = { active: true, closesAt: "2026-12-20T18:30:00.000Z", maxCandidates: 2 };
+        const now = new Date("2026-12-10T10:00:00Z");
+        assert.equal(batchState(b, 1, now), "open");
+        assert.equal(batchState(b, 2, now), "full");
+        assert.equal(batchState({ ...b, active: false }, 0, now), "off");
+        assert.equal(batchState(b, 0, new Date("2026-12-20T18:30:00.000Z")), "closed");
+    });
+
+    it("signs the hospital's link, apart from a scorecard link", () => {
+        const token = batchResultsToken(ID, secret);
+        assert.equal(readBatchResultsToken(token, secret), ID);
+        assert.equal(readBatchResultsToken(token, "other"), null);
+        const [, sig] = token.split(".");
+        assert.equal(readBatchResultsToken(`${Buffer.from("3f2b8c1e-9a4d-4c2b-8e7f-1a2b3c4d5e60").toString("base64url")}.${sig}`, secret), null);
+        // a scorecard's signature never opens a batch
+        assert.equal(readBatchResultsToken(reportToken("user_abc", "nurse", secret), secret), null);
+    });
+
+    const [a, b] = ASSESS_SETS.nurse.cases;
+    const attempt = (caseId: string, score: number, at: string) => ({
+        caseId,
+        score,
+        provisional: false,
+        completedAt: at,
+        feedback: { nursing: { bedside: { score, items: [], outcome: { stabilised: score >= 60 } }, handover: { percent: 80, points: [] }, scope: [] } },
+    });
+    const member = (userId: string, attempts: ReturnType<typeof attempt>[], extra: Partial<MemberIn> = {}): MemberIn => ({
+        userId,
+        joinedAt: "2026-12-05T04:00:00Z",
+        name: userId,
+        registration: null,
+        email: `${userId}@example.invalid`,
+        report: buildReport("nurse", attempts),
+        fresh: new Map(),
+        ...extra,
+    });
+
+    it("builds, orders and places the rows", () => {
+        const rows = sortRows(
+            [
+                member("idle", []),
+                member("half", [attempt(a.id, 90, "2026-12-05T05:00:00Z")]),
+                member("late80", [attempt(a.id, 70, "2026-12-05T05:00:00Z"), attempt(b.id, 90, "2026-12-06T05:00:00Z")]),
+                member("early80", [attempt(a.id, 90, "2026-12-05T05:00:00Z"), attempt(b.id, 70, "2026-12-05T06:00:00Z")], { fresh: new Map([[a.id, 3], [b.id, 1]]) }),
+                member("top", [attempt(a.id, 95, "2026-12-05T05:00:00Z"), attempt(b.id, 55, "2026-12-05T06:00:00Z")], { fresh: null }),
+            ].map(batchRow)
+        );
+        assert.deepEqual(rows.map((r) => r.userId), ["early80", "late80", "top", "half", "idle"]);
+        assert.deepEqual(rows.map((r) => r.status), ["finished", "finished", "finished", "in_progress", "not_started"]);
+        assert.equal(rows[0].restarts, 2);
+        assert.equal(rows[2].restarts, null);
+        assert.equal(rows[0].finishedAt, "2026-12-05T06:00:00Z");
+        assert.equal(rows[2].allStabilised, false);
+        assert.equal(rows[0].allStabilised, true);
+        assert.deepEqual(rows[3].rounds, [90, null]);
+        const place = places(rows);
+        assert.deepEqual([...place.entries()], [["early80", 1], ["late80", 1], ["top", 3]]);
+        assert.deepEqual(batchSummary(rows), { joined: 5, finished: 3, inProgress: 1, notStarted: 1, average: 78 });
+    });
+
+    it("writes a CSV a spreadsheet cannot be tricked by", () => {
+        assert.equal(csvCell("=HYPERLINK(1)"), "'=HYPERLINK(1)");
+        assert.equal(csvCell("+91 98"), "'+91 98");
+        assert.equal(csvCell('Rao, "Anu"'), '"Rao, ""Anu"""');
+        assert.equal(csvCell(null), "");
+        assert.equal(indiaStamp("2026-12-04T08:35:00Z"), "2026-12-04 14:05");
+        const rows = sortRows([member("=cmd", [attempt(a.id, 80, "2026-12-05T05:00:00Z"), attempt(b.id, 80, "2026-12-05T06:00:00Z")]), member("idle", [])].map(batchRow));
+        const csv = batchCsv(rows, ASSESS_SETS.nurse.cases.map((c) => c.title), (u) => `https://x/${u}`);
+        assert.equal(csv.charCodeAt(0), 0xfeff);
+        const lines = csv.slice(1).trim().split(String.fromCharCode(13, 10));
+        assert.equal(lines.length, 3);
+        assert.match(lines[0], /^Place,Name,/);
+        assert.equal(lines[1].split(",")[0], "1");
+        assert.equal(lines[1].split(",")[1], "'=cmd");
+        assert.match(lines[1], /,80,80,80,0,/);
+        assert.ok(lines[2].endsWith(","), "no scorecard link for someone who has not played");
     });
 });

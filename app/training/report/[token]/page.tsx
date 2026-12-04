@@ -1,20 +1,40 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
-import { CircleAlert, CircleCheck, Info, Minus, TriangleAlert } from "lucide-react"
+import { auth } from "@clerk/nextjs/server"
+import { CircleAlert, CircleCheck, Info, Minus, RotateCcw, TriangleAlert } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { scoreBand } from "@/lib/library/case-library"
 import { Card, Eyebrow, Score, TrainingShell } from "@/components/training/training-shell"
 import { PatientAvatar } from "@/components/cases/patient-avatar"
-import { supabaseServer } from "@/lib/supabase/server"
-import { assessCaseIds, trainingAttempts } from "@/lib/training/server"
-import { buildReport, readReportToken, type ReportCase, type ReportPart } from "@/lib/training/report"
+import { ScorecardActions } from "@/components/training/scorecard-actions"
+import { readScorecard } from "@/lib/training/server"
+import { readReportToken, type ReportCase, type ReportPart } from "@/lib/training/report"
+import { restartNote } from "@/lib/training/flow"
 
 // A candidate's skills report: public to anyone with the link (lib/training/report.ts says why that is safe). It
 // shows the first attempt at each case, what went well and what did not, and says plainly how it was taken. Drawn as
 // a document an employer can read in a minute or print: the overall score first, then one section per emergency.
+// Sent on WhatsApp or by email, the link shows a preview card (opengraph-image.tsx) with the name and the score.
 
 export const dynamic = "force-dynamic"
-export const metadata: Metadata = { title: "Scorecard", robots: { index: false, follow: false } }
+
+type Props = { params: Promise<{ token: string }> }
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const robots = { index: false, follow: false }
+  const who = readReportToken((await params).token, process.env.SUPABASE_SECRET_KEY)
+  if (!who) return { title: "Scorecard", robots }
+  try {
+    const { report, name } = await readScorecard(who.userId, who.role)
+    const title = `${name}: ${report.title} scorecard`
+    const description = report.complete
+      ? `${report.overall}/100 across ${report.cases.length} live emergencies, each played once on MediKarya. Taken online, unsupervised.`
+      : `A ${report.title.toLowerCase()} assessment on MediKarya, not finished yet.`
+    return { title, description, robots, openGraph: { title, description, type: "article", siteName: "MediKarya" }, twitter: { card: "summary_large_image", title, description } }
+  } catch {
+    return { title: "Scorecard", robots }
+  }
+}
 
 const longDate = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" })
 
@@ -79,22 +99,25 @@ function Outcome({ rc }: { rc: ReportCase }) {
   )
 }
 
-export default async function SkillsReportPage({ params }: { params: Promise<{ token: string }> }) {
-  const who = readReportToken((await params).token, process.env.SUPABASE_SECRET_KEY)
+export default async function SkillsReportPage({ params }: Props) {
+  const { token } = await params
+  const who = readReportToken(token, process.env.SUPABASE_SECRET_KEY)
   if (!who) notFound()
 
-  const [attempts, profile] = await Promise.all([
-    trainingAttempts(who.userId, assessCaseIds(who.role)),
-    supabaseServer.from("user_profiles").select("full_name").eq("clerk_user_id", who.userId).maybeSingle(),
-  ])
-  const report = buildReport(who.role, attempts)
-  const name = (profile.data?.full_name as string | null)?.trim() || "Candidate"
+  let viewer: string | null = null
+  try {
+    viewer = (await auth()).userId
+  } catch {
+    // read signed out, as an employer usually does
+  }
+  const { report, name, registration, opens } = await readScorecard(who.userId, who.role)
   const lastDone = report.cases.map((c) => c.completedAt).filter((d): d is string => !!d).sort().pop()
 
   return (
     <TrainingShell theme="report">
+      <ScorecardActions path={`/training/report/${token}`} mine={viewer === who.userId} />
       {/* the scorecard's head: dark, as the hall the rounds were played in, with the result in the middle of it */}
-      <div className="dark overflow-hidden rounded-2xl">
+      <div className="dark overflow-hidden rounded-2xl [-webkit-print-color-adjust:exact] [print-color-adjust:exact]">
         <div className="relative bg-enc-desk text-enc-ink">
           <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_120%_at_85%_0%,rgba(251,191,36,0.16),transparent)]" />
           <div className="relative flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
@@ -104,6 +127,11 @@ export default async function SkillsReportPage({ params }: { params: Promise<{ t
               <p className="mt-1.5 text-[15px] text-enc-ink-2">
                 {report.title} assessment{lastDone ? ` · completed ${longDate(lastDone)}` : ""}
               </p>
+              {registration && (
+                <p className="mt-1 text-[13.5px] text-enc-ink-3">
+                  Registration no. <span className="font-mono text-enc-ink-2">{registration}</span> (as given by the candidate, not checked)
+                </p>
+              )}
               <p className="mt-4 max-w-md text-[14px] leading-relaxed text-enc-ink-3">
                 {report.complete
                   ? `The average of ${report.cases.length} rounds, each a live emergency played once, where the patient gets worse until the right things are done in time.`
@@ -128,7 +156,7 @@ export default async function SkillsReportPage({ params }: { params: Promise<{ t
 
       <div className="mt-5 space-y-5">
         {report.cases.map((rc, i) => (
-          <Card key={rc.case.id} className="p-6 sm:p-7">
+          <Card key={rc.case.id} className="break-inside-avoid p-6 sm:p-7">
             <div className="flex items-start gap-4">
               <PatientAvatar age={rc.case.patient.age} gender={rc.case.patient.gender} seed={rc.case.id} className="h-14 w-14" />
               <div className="min-w-0 flex-1">
@@ -149,6 +177,11 @@ export default async function SkillsReportPage({ params }: { params: Promise<{ t
             ) : (
               <>
                 <Outcome rc={rc} />
+                {restartNote(opens?.get(rc.case.id)) && (
+                  <p className="mt-2 flex gap-1.5 rounded-md bg-enc-warn-soft px-2.5 py-1.5 text-[13px] leading-snug font-medium text-enc-warn">
+                    <RotateCcw className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {restartNote(opens?.get(rc.case.id))}
+                  </p>
+                )}
                 <dl className="mt-4 grid gap-2.5 sm:grid-cols-3">
                   {rc.parts.map((p) => (
                     <Part key={p.label} part={p} />
@@ -176,7 +209,7 @@ export default async function SkillsReportPage({ params }: { params: Promise<{ t
       <div className="mt-6 flex gap-3 rounded-xl border border-dashed border-enc-line-strong p-5">
         <Info className="h-5 w-5 shrink-0 text-enc-ink-3" />
         <p className="text-[13px] leading-relaxed text-enc-ink-2">
-          How this was taken: online, unsupervised, on the candidate&apos;s own account. Each case counts the first attempt only. Steps and timings are marked against current Indian and international guidelines; the written handover or assessment is marked by an AI examiner. Read it as a picture of how the candidate works under pressure, alongside your own interview.
+          How this was taken: online, unsupervised, on the candidate&apos;s own account. The rounds are played in order, and each counts its first finished attempt only; a round opened afresh more than once is marked above. Steps and timings are marked against current Indian and international guidelines; the written handover or assessment is marked by an AI examiner. Read it as a picture of how the candidate works under pressure, alongside your own interview.
         </p>
       </div>
     </TrainingShell>

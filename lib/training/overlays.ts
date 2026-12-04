@@ -230,6 +230,9 @@ export function asTrainingCase(raw: Json, t: TrainingCase): Json {
     ai_listener: "nurse",
     ai_examples: Array.isArray(raw.ai_examples) ? raw.ai_examples.map((ex: Json) => ({ ...ex, patient: toNurse(ex.patient) })) : raw.ai_examples,
     live_plan: { ...plan, treatments },
+    // The bedside's "Call the doctor" button gives this treatment (components/training/call-doctor.tsx). Not an
+    // answer: the brief already tells the nurse to call; when they do is what is marked.
+    nurse_call: overlay.doctorCalledBy[0],
     training_rubric: {
       doctorCalledBy: overlay.doctorCalledBy,
       scopes: Object.fromEntries(Object.entries(overlay.treatments).map(([id, o]) => [id, o.scope])),

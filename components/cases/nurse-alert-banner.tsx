@@ -11,8 +11,11 @@ import { Button } from "@/components/ui/button"
 import { formatClock } from "@/lib/simulation/encounter-events"
 import { useClinicalEvents } from "./clinical-event-manager"
 
+/** What the alert is called. Played as the nurse (lib/training), the student is the nurse, so it is the bedside's alert. */
+export const alertTitle = (asNurse: boolean) => (asNurse ? "Bedside alert" : "Nurse alert")
+
 export function NurseAlertBanner({ onIntervene }: { onIntervene?: () => void }) {
-  const { alert, dismissAlert, isExpired } = useClinicalEvents()
+  const { alert, dismissAlert, isExpired, caseData } = useClinicalEvents()
   if (!alert) return null
 
   return (
@@ -23,7 +26,7 @@ export function NurseAlertBanner({ onIntervene }: { onIntervene?: () => void }) 
       <Siren className="mt-0.5 h-5 w-5 shrink-0 text-enc-crit" />
       <div className="min-w-0 flex-1">
         <p className="text-[11px] font-semibold tracking-[0.09em] text-enc-crit uppercase">
-          Nurse alert <span className="ml-1.5 font-mono font-normal tracking-normal opacity-80">{formatClock(alert.timestamp)}</span>
+          {alertTitle(caseData?.track === "nursing")} <span className="ml-1.5 font-mono font-normal tracking-normal opacity-80">{formatClock(alert.timestamp)}</span>
         </p>
         <p className="mt-0.5 text-[14px] leading-snug text-enc-ink">{alert.narrative}</p>
       </div>

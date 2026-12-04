@@ -60,6 +60,18 @@ const loadHandover = () => import("@/components/training/nursing-handover-form")
 const NursingHandoverForm = dynamic(() => loadHandover().then((m) => m.NursingHandoverForm), { ssr: false })
 const NursingDebrief = dynamic(() => import("@/components/training/nursing-debrief").then((m) => m.NursingDebrief), { ssr: false })
 const AssessmentCaseDone = dynamic(() => import("@/components/training/nursing-debrief").then((m) => m.AssessmentCaseDone), { ssr: false })
+const CallDoctorButton = dynamic(() => import("@/components/training/call-doctor").then((m) => m.CallDoctorButton), { ssr: false })
+
+// A nurse at the bedside (lib/training): no investigations to order (a nurse's marks are what was done and when, and the
+// handover), the tabs in nursing words, and a nurse's first words to the patient rather than a doctor's history.
+const NURSE_TABS: Partial<Record<TabId, { label: string; short?: string }>> = {
+  history: { label: "Talk" },
+  exam: { label: "Check" },
+  diagnose: { label: "Handover" },
+}
+const NURSE_OPENERS = ["I'm the nurse looking after you. How are you feeling right now?", "When did this start?"]
+// when a relative answers for a patient who cannot (speaksForSelf below)
+const NURSE_OPENERS_RELATIVE = ["I'm the nurse. Tell me what happened.", "When did this start?"]
 
 type Tab = TabId
 
@@ -228,8 +240,8 @@ function Encounter({ caseData, onExit, guestId, ui, setUi, uiKey, speed, onTour,
   const hasTray = useMemo(() => interventionsForCase(config).length > 0, [config])
   const tabs = useMemo(
     () =>
-      TABS.filter((t) => t.id !== "exam" || (config.examination?.length ?? 0) > 0).map((t) =>
-        nursing && t.id === "diagnose" ? { ...t, label: "Handover", icon: ClipboardList } : t
+      TABS.filter((t) => (t.id !== "exam" || (config.examination?.length ?? 0) > 0) && !(nursing && t.id === "tests")).map((t) =>
+        nursing ? { ...t, ...NURSE_TABS[t.id], ...(t.id === "diagnose" ? { icon: ClipboardList } : {}) } : t
       ),
     [config, nursing]
   )
@@ -553,7 +565,7 @@ function Encounter({ caseData, onExit, guestId, ui, setUi, uiKey, speed, onTour,
   if (feedback && assessment) {
     return (
       <>
-        <AssessmentCaseDone feedback={feedback} onExit={onExit} onRetry={clearAndReload} />
+        <AssessmentCaseDone caseId={caseData.id} feedback={feedback} onExit={onExit} onRetry={clearAndReload} />
         {reportDialog}
       </>
     )
@@ -606,7 +618,7 @@ function Encounter({ caseData, onExit, guestId, ui, setUi, uiKey, speed, onTour,
     <div className="flex h-[100dvh] flex-col overflow-hidden bg-enc-desk font-sans text-enc-ink">
       <EncounterTopBar
         title={caseData.displayTitle || caseData.title}
-        subtitle={[caseData.category, caseData.setting].filter(Boolean).join(" · ")}
+        subtitle={[nursing ? "You are the nurse" : caseData.category, caseData.setting].filter(Boolean).join(" · ")}
         portrait={
           <PatientPortrait
             persona={appearance.persona}
@@ -623,6 +635,7 @@ function Encounter({ caseData, onExit, guestId, ui, setUi, uiKey, speed, onTour,
         onExit={onExit}
         onTour={onTour}
         onReport={() => onReportOpenChange(true)}
+        beforeIntervene={nursing && typeof caseData.nurse_call === "string" ? <CallDoctorButton action={caseData.nurse_call} disabled={isExpired} place="top" /> : undefined}
       />
 
       <NurseAlertBanner onIntervene={hasTray ? () => setInterveneOpen(true) : undefined} />
@@ -658,6 +671,7 @@ function Encounter({ caseData, onExit, guestId, ui, setUi, uiKey, speed, onTour,
                 variant="bedside"
                 caseData={caseData}
                 onMessageSent={handleChatMessage as any}
+                icebreakers={nursing ? (speaksForSelf ? NURSE_OPENERS : NURSE_OPENERS_RELATIVE) : undefined}
                 chatHistory={ui.chat as any}
                 currentCondition={{ observation: appearance.observation, consciousness: patient.consciousness }}
                 patientName={speaksForSelf ? p.name : `${String(speaker).charAt(0).toUpperCase()}${String(speaker).slice(1)} of ${p.name}`}
@@ -720,7 +734,13 @@ function Encounter({ caseData, onExit, guestId, ui, setUi, uiKey, speed, onTour,
         </main>
       </div>
 
-      <MobileTabBar tabs={tabDefs} active={tab} onChange={setTab} isExpired={isExpired} />
+      <MobileTabBar
+        tabs={tabDefs}
+        active={tab}
+        onChange={setTab}
+        isExpired={isExpired}
+        beforeLast={nursing && typeof caseData.nurse_call === "string" ? <CallDoctorButton action={caseData.nurse_call} disabled={isExpired} place="dock" /> : undefined}
+      />
 
       {/* ── Overlays ────────────────────────────────────────────────── */}
       {reportDialog}

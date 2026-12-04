@@ -4,7 +4,9 @@
 // was given before the doctor was told, the handover point by point beside a model one, and the key points with the
 // guideline each comes from. Plainer than the MBBS debrief: one page, no quiz.
 
-import { AlertTriangle, ArrowLeft, Check, Clock, Lock, RotateCcw, X } from "lucide-react"
+import Link from "next/link"
+import { AlertTriangle, ArrowLeft, ArrowRight, Check, Clock, Lock, RotateCcw, Trophy, X } from "lucide-react"
+import { afterRound } from "@/lib/training/flow"
 import { cn } from "@/lib/utils"
 import { Paper, PaperHeader } from "@/components/cases/encounter-ui"
 import { splitSbar } from "./nursing-handover-form"
@@ -205,8 +207,13 @@ export function NursingDebrief({ feedback, onExit, onReset, exitLabel = "Back to
 }
 
 /** The end of an assessment round: no debrief, no score, until the scorecard. Drawn in the assessment's dark hall. */
-export function AssessmentCaseDone({ feedback, onExit, onRetry }: { feedback: any; onExit: () => void; onRetry: () => void }) {
+/**
+ * An assessment round is over: its result waits for the scorecard. The run goes straight on (lib/training/flow.ts):
+ * to the next round's briefing, or after the last round to the scorecard.
+ */
+export function AssessmentCaseDone({ caseId, feedback, onExit, onRetry }: { caseId: string; feedback: any; onExit: () => void; onRetry: () => void }) {
   const provisional = !!feedback?.provisional
+  const next = afterRound(caseId)
   return (
     <div className="dark">
       <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-enc-desk px-4 font-sans text-enc-ink">
@@ -217,27 +224,41 @@ export function AssessmentCaseDone({ feedback, onExit, onRetry }: { feedback: an
               <AlertTriangle className="mx-auto h-9 w-9 text-amber-400" />
               <h1 className="mt-3 text-[21px] font-bold">We could not mark this round just now</h1>
               <p className="mt-2 text-[14px] leading-relaxed text-enc-ink-2">Nothing was saved, so it does not count yet. Take this round again in a little while.</p>
-              <button type="button" onClick={onRetry} className="mt-6 h-11 w-full rounded-lg bg-amber-400 text-[14.5px] font-bold text-slate-950 hover:bg-amber-300">
+              <button type="button" onClick={onRetry} className="mt-6 h-11 w-full rounded-lg bg-amber-400 text-[14.5px] font-bold text-amber-950 hover:bg-amber-300">
                 Take it again
+              </button>
+              <button type="button" onClick={onExit} className="mt-3 h-11 w-full rounded-lg border border-white/15 text-[14.5px] font-bold text-enc-ink-2 hover:bg-white/5">
+                Leave for now
               </button>
             </>
           ) : (
             <>
-              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-400 text-slate-950">
-                <Lock className="h-6 w-6" />
+              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-400 text-amber-950">
+                {next?.last ? <Trophy className="h-6 w-6" /> : <Lock className="h-6 w-6" />}
               </span>
               <p className="mt-4 font-mono text-[12px] font-semibold tracking-[0.2em] text-amber-400 uppercase">Round complete</p>
-              <h1 className="mt-1.5 text-[24px] font-extrabold tracking-tight">Locked in</h1>
-              <p className="mt-2 text-[14px] leading-relaxed text-enc-ink-2">Your result is locked in for your scorecard. You will see it, with what to work on, once every round is done.</p>
+              <h1 className="mt-1.5 text-[24px] font-extrabold tracking-tight">{next?.last ? "That was the last round" : "Locked in"}</h1>
+              <p className="mt-2 text-[14px] leading-relaxed text-enc-ink-2">
+                {next?.last
+                  ? "Your scorecard is ready: every round, what went well, and what to work on."
+                  : "Your result is kept for your scorecard. Take a breath: the next round's clock starts only when you press its Start button."}
+              </p>
+              {next ? (
+                <Link href={next.href} className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-amber-400 text-[15px] font-bold text-amber-950 hover:bg-amber-300">
+                  {next.label} <ArrowRight className="h-4 w-4" />
+                </Link>
+              ) : (
+                <button type="button" onClick={onExit} className="mt-6 h-12 w-full rounded-lg bg-amber-400 text-[15px] font-bold text-amber-950 hover:bg-amber-300">
+                  Back to the assessment
+                </button>
+              )}
+              {next && !next.last && (
+                <button type="button" onClick={onExit} className="mt-3 text-[13px] font-medium text-enc-ink-3 hover:text-enc-ink">
+                  Leave and come back later
+                </button>
+              )}
             </>
           )}
-          <button
-            type="button"
-            onClick={onExit}
-            className={cn("mt-3 h-11 w-full rounded-lg text-[14.5px] font-bold", provisional ? "border border-white/15 text-enc-ink-2 hover:bg-white/5" : "bg-amber-400 text-slate-950 hover:bg-amber-300")}
-          >
-            Back to the rounds
-          </button>
         </div>
       </div>
     </div>

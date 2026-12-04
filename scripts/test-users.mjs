@@ -47,6 +47,13 @@ async function clean() {
     ["review links", db.from("case_reviews").delete({ count: "exact" }).like("created_by", DEV)],
     ["problem reports", db.from("case_reports").delete({ count: "exact" }).like("user_id", DEV)],
     ["case starts", db.from("case_starts").delete({ count: "exact" }).like("clerk_user_id", DEV)],
+    // the skills assessment's own records (scripts/create_assessment_tables.sql; "FAILED" until that is run)
+    ["assessment names", db.from("assessment_candidates").delete({ count: "exact" }).like("clerk_user_id", DEV)],
+    ["assessment round openings", db.from("assessment_opens").delete({ count: "exact" }).like("clerk_user_id", DEV)],
+    // hiring batches (scripts/create_hiring_batches.sql; "FAILED" until that is run): their joins, then the batches
+    // they made (which takes any real account's join to that test batch with it)
+    ["joins to hiring batches", db.from("assessment_batch_members").delete({ count: "exact" }).like("clerk_user_id", DEV)],
+    ["hiring batches they made", db.from("assessment_batches").delete({ count: "exact" }).like("created_by", DEV)],
     ["subscriptions", db.from("subscriptions").delete({ count: "exact" }).like("clerk_user_id", DEV)],
     ["survey and event feedback answers", db.from("event_feedback").delete({ count: "exact" }).like("clerk_user_id", DEV)],
     ["joins through workshop links", db.from("pass_code_joins").delete({ count: "exact" }).like("clerk_user_id", DEV)],

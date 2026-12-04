@@ -5,7 +5,7 @@ import { isAdminUser } from "./actions"
 import { RoleToggleButton } from "./role-toggle"
 import {
     ShieldCheck, Users, Crown, GraduationCap,
-    AlertCircle, Activity, Clock, FileText, ScrollText, Stethoscope, Ticket, Trophy, Zap, CreditCard, Filter
+    AlertCircle, Activity, BriefcaseMedical, Clock, FileText, ScrollText, Stethoscope, Ticket, Trophy, Zap, CreditCard, Filter
 } from "lucide-react"
 
 export const dynamic = "force-dynamic"
@@ -115,6 +115,11 @@ export default async function AdminPage() {
                             className="bg-white border border-slate-200 text-slate-700 font-semibold px-4 py-2 rounded-xl text-sm shadow-sm hover:shadow-md hover:bg-slate-50 transition-all flex items-center gap-2">
                             <Ticket className="w-4 h-4 text-sky-500" />
                             Workshop Passes
+                        </a>
+                        <a href="/admin/hiring"
+                            className="bg-white border border-slate-200 text-slate-700 font-semibold px-4 py-2 rounded-xl text-sm shadow-sm hover:shadow-md hover:bg-slate-50 transition-all flex items-center gap-2">
+                            <BriefcaseMedical className="w-4 h-4 text-teal-600" />
+                            Hiring Batches
                         </a>
                         <a href="/admin/scores"
                             className="bg-white border border-slate-200 text-slate-700 font-semibold px-4 py-2 rounded-xl text-sm shadow-sm hover:shadow-md hover:bg-slate-50 transition-all flex items-center gap-2">

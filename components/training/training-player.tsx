@@ -23,7 +23,9 @@ import { BedsideSkeleton } from "./training-skeletons"
 import { LazyMonitor } from "./lazy-monitor"
 import { SHIFT_STEPS } from "./nurse-ui"
 import { Face } from "./faces"
+import { RoundTrack } from "./assess-ui"
 import { ASSESS_SETS, NURSING_CASES, assessRoleOf, type TrainingCase } from "@/lib/training/catalog"
+import { simStorageKey } from "@/lib/simulation/resume"
 
 const loadBedside = () => import("@/components/cases/case-interaction")
 // the encounter itself sits one more step down (case-interaction.tsx loads it on demand), so warm that too
@@ -35,9 +37,22 @@ const patientLine = (c: TrainingCase) => `${c.patient.age}-year-old ${c.patient.
 
 /**
  * `steps`: for a nursing case, one line for each of the shift's four steps (Look, Act, Call, Hand over), then
- * optionally a closing note; for an assessment, the rules in order.
+ * optionally a closing note; for an assessment, the rules in order. `progress`: for an assessment, which rounds are
+ * done, for the track at the top.
  */
-export function TrainingPlayer({ trainingCase: c, backHref, backLabel, steps }: { trainingCase: TrainingCase; backHref: string; backLabel: string; steps: string[] }) {
+export function TrainingPlayer({
+  trainingCase: c,
+  backHref,
+  backLabel,
+  steps,
+  progress,
+}: {
+  trainingCase: TrainingCase
+  backHref: string
+  backLabel: string
+  steps: string[]
+  progress?: boolean[]
+}) {
   const router = useRouter()
   const [caseData, setCaseData] = useState<any>(null)
   const [starting, setStarting] = useState(false)
@@ -62,7 +77,15 @@ export function TrainingPlayer({ trainingCase: c, backHref, backLabel, steps }: 
     setStarting(true)
     setError(null)
     try {
-      const res = await fetch(`/api/cases/${c.id}/start`, { method: "POST" })
+      // An assessment round this browser already has open is carried on, not started again: say which, so the
+      // scorecard can tell a candidate who came back to it from one who began it afresh (lib/training/flow.ts).
+      let resumed = false
+      try {
+        resumed = localStorage.getItem(simStorageKey(c.id)) !== null
+      } catch {
+        /* storage blocked: nothing to carry on with */
+      }
+      const res = await fetch(`/api/cases/${c.id}/start`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ resumed }) })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
         setError(data?.error || "This case would not open. Please try again.")
@@ -92,8 +115,14 @@ export function TrainingPlayer({ trainingCase: c, backHref, backLabel, steps }: 
     const round = set.cases.findIndex((x) => x.id === c.id) + 1
     return (
       <TrainingShell theme="assess" active="assess">
-        {back}
         <div className="mx-auto max-w-3xl">
+          {/* where this round sits in the run, and a quiet way out that keeps the place */}
+          <div className="mb-8 flex items-center gap-6">
+            <RoundTrack done={progress ?? set.cases.map(() => false)} current={round - 1} className="flex-1" />
+            <Link href={backHref} className="shrink-0 rounded-md text-[13px] font-medium text-enc-ink-3 outline-none hover:text-enc-ink focus-visible:ring-2 focus-visible:ring-amber-300">
+              {backLabel}
+            </Link>
+          </div>
           <p className="font-mono text-[13px] font-semibold tracking-[0.2em] text-amber-400 uppercase">
             Round {round} of {set.cases.length} · {set.title}
           </p>
@@ -134,6 +163,7 @@ export function TrainingPlayer({ trainingCase: c, backHref, backLabel, steps }: 
                 <AlertTriangle className="h-4 w-4" /> One attempt
               </p>
               <p className="mt-2 text-[14px] leading-relaxed text-enc-ink-2">Once you start, the clock runs and this round counts. There is no second try, and no hints until your scorecard.</p>
+              <p className="mt-2 text-[13px] leading-relaxed text-enc-ink-3">If your connection drops, open this page again on the same device and the round carries on. Starting it again anywhere else shows on your scorecard.</p>
               {problem}
               <button type="button" onClick={start} className={`${ASSESS_BUTTON} mt-5 w-full`}>
                 <Timer className="h-4 w-4" /> Start the clock

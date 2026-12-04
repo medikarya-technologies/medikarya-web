@@ -58,7 +58,7 @@ export default function TrainingHome() {
               className="pointer-events-none absolute inset-0 opacity-[0.06] [background-image:linear-gradient(rgba(255,255,255,1)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,1)_1px,transparent_1px)] [background-size:36px_36px] [mask-image:linear-gradient(to_bottom_left,black,transparent_75%)]"
             />
             <div className="relative flex items-center justify-between">
-              <span className="rounded-md bg-amber-400 px-3 py-1 font-mono text-[11px] font-bold tracking-[0.14em] text-slate-950 uppercase">For hiring</span>
+              <span className="rounded-md bg-amber-400 px-3 py-1 font-mono text-[11px] font-bold tracking-[0.14em] text-amber-950 uppercase">For hiring</span>
               <FaceStack cases={assessCases} ring="ring-enc-desk" />
             </div>
             <h2 className="relative mt-8 text-[30px] leading-tight font-extrabold tracking-tight">Skills assessment</h2>
@@ -78,7 +78,7 @@ export default function TrainingHome() {
               ))}
             </div>
             <span aria-hidden className="min-h-8 flex-1" />
-            <span className="relative inline-flex w-fit items-center gap-2 rounded-lg bg-amber-400 px-6 py-3 text-[15px] font-bold text-slate-950 transition-colors group-hover:bg-amber-300">
+            <span className="relative inline-flex w-fit items-center gap-2 rounded-lg bg-amber-400 px-6 py-3 text-[15px] font-bold text-amber-950 transition-colors group-hover:bg-amber-300">
               <Timer className="h-4 w-4" /> Take the assessment <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </span>
           </Link>

@@ -37,6 +37,8 @@ export interface SkipReport {
     after: PatientSnapshot;
     /** Tests whose results came back during the wait. */
     resultsBack: string[];
+    /** Played as the nurse (lib/training): then nobody "calls"; the patient has changed in front of them. */
+    asNurse?: boolean;
     /** Vitals the case never measured: the summary does not reveal them. */
     unmeasured?: readonly string[];
 }
@@ -60,7 +62,7 @@ export function describeSkip(r: SkipReport): SkipSummary {
     const passed = formatSpan(r.to - r.from);
     const title =
         r.stopped === "alert"
-            ? `Stopped after ${passed}: the nurse is calling`
+            ? `Stopped after ${passed}: ${r.asNurse ? "the patient has changed" : "the nurse is calling"}`
             : r.stopped === "limit"
               ? `${passed} passed: the encounter has ended`
               : `${passed} passed`;

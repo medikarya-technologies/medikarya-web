@@ -54,7 +54,9 @@ export async function POST(
       if (!userId) return NextResponse.json({ error: 'Sign in to open this case.', reason: 'sign_in' }, { status: 401 });
       let decision;
       try {
-        decision = await admitTrainingStart(userId, id);
+        // the training player says when it is carrying on with a round this browser already had open
+        const body = await request.json().catch(() => null);
+        decision = await admitTrainingStart(userId, id, body?.resumed === true);
       } catch (error) {
         console.error('Could not check training limits:', error);
         return NextResponse.json({ error: 'We could not open this case just now. Please try again.' }, { status: 503 });

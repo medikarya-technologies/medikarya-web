@@ -101,7 +101,7 @@ export function CookieConsent() {
 
     return <>
         {choice === "accepted" && <><SpeedInsights /><AnalyticsIdentity /></>}
-        {show && <div ref={bannerRef} role="dialog" aria-label="Cookie preferences" aria-modal="false" className="fixed inset-x-3 bottom-3 z-[100] mx-auto max-w-xl rounded-xl border border-slate-200 bg-white p-3 shadow-xl sm:inset-x-6 sm:bottom-5 sm:flex sm:items-center sm:gap-4 sm:p-3.5">
+        {show && <div ref={bannerRef} role="dialog" aria-label="Cookie preferences" aria-modal="false" className="fixed inset-x-3 bottom-3 z-[100] print:hidden mx-auto max-w-xl rounded-xl border border-slate-200 bg-white p-3 shadow-xl sm:inset-x-6 sm:bottom-5 sm:flex sm:items-center sm:gap-4 sm:p-3.5">
             <div className="min-w-0 flex-1">
                 <h2 className="text-sm font-bold text-slate-900">Optional analytics cookies</h2>
                 <p className="mt-0.5 text-[12px] leading-snug text-slate-600">Help us improve MediKarya and measure ad visits. <a className="underline" href="/cookies">Cookie Policy</a></p>

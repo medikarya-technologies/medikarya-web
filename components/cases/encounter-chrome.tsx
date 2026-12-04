@@ -9,7 +9,7 @@
 // Tabs are an underlined strip attached to the sheet they control, not pills in
 // the top bar, so it is obvious which content belongs to which tab.
 
-import type { ElementType, ReactNode } from "react"
+import { Fragment, type ElementType, type ReactNode } from "react"
 import { CircleHelp, Ellipsis, Flag, Moon, Siren, Sun, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ThemeToggle } from "@/components/theme-toggle"
@@ -43,6 +43,8 @@ interface TopBarProps {
   onTour?: () => void
   /** Opens "report a problem with this case". */
   onReport?: () => void
+  /** A control of the player's own role beside Intervene (a nurse's "Call the doctor"). */
+  beforeIntervene?: ReactNode
 }
 
 /** On a phone the small controls fold into one menu, so the case's title keeps its room. */
@@ -76,7 +78,7 @@ function TopBarMenu({ onTour, onReport }: { onTour?: () => void; onReport?: () =
   )
 }
 
-export function EncounterTopBar({ title, subtitle, portrait, showIntervene, critical, disabled, onIntervene, onExit, onTour, onReport }: TopBarProps) {
+export function EncounterTopBar({ title, subtitle, portrait, showIntervene, critical, disabled, onIntervene, onExit, onTour, onReport, beforeIntervene }: TopBarProps) {
   return (
     <header className="z-40 flex h-14 shrink-0 items-center gap-3 border-b border-enc-line-strong bg-enc-console px-4">
       <div className="shrink-0">{portrait}</div>
@@ -85,6 +87,7 @@ export function EncounterTopBar({ title, subtitle, portrait, showIntervene, crit
         <p className="truncate text-[12px] leading-tight text-enc-ink-3">{subtitle}</p>
       </div>
       <div className="flex-1" />
+      {beforeIntervene}
       {showIntervene && (
         <Button
           type="button"
@@ -196,7 +199,8 @@ export function WorkspaceHeader({ brief, tabs, active, onChange, isExpired }: Wo
 
 // ── Mobile tab bar ──────────────────────────────────────────────────────────
 
-export function MobileTabBar({ tabs, active, onChange, isExpired }: { tabs: TabDef[]; active: TabId; onChange: (id: TabId) => void; isExpired: boolean }) {
+/** `beforeLast`: a control of the player's own placed before the last tab (a nurse's "Call doctor"). */
+export function MobileTabBar({ tabs, active, onChange, isExpired, beforeLast }: { tabs: TabDef[]; active: TabId; onChange: (id: TabId) => void; isExpired: boolean; beforeLast?: ReactNode }) {
   return (
     <nav
       className="z-40 shrink-0 border-t border-enc-line-strong bg-enc-sheet shadow-enc-dock md:hidden"
@@ -204,11 +208,12 @@ export function MobileTabBar({ tabs, active, onChange, isExpired }: { tabs: TabD
       aria-label="Encounter sections"
     >
       <div className="flex h-14 items-stretch">
-        {tabs.map(({ id, label, short, icon: Icon, badge }) => {
+        {tabs.map(({ id, label, short, icon: Icon, badge }, i) => {
           const selected = active === id
           return (
+            <Fragment key={id}>
+            {i === tabs.length - 1 && beforeLast}
             <button
-              key={id}
               type="button"
               onClick={() => onChange(id)}
               disabled={isExpired && id !== "diagnose"}
@@ -232,6 +237,7 @@ export function MobileTabBar({ tabs, active, onChange, isExpired }: { tabs: TabD
               </span>
               <span className="text-[10.5px] leading-none font-semibold">{short ?? label}</span>
             </button>
+            </Fragment>
           )
         })}
       </div>

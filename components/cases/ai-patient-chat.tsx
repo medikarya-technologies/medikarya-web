@@ -40,16 +40,18 @@ interface AIPatientChatProps {
   patientAvatar?: ReactNode
   /** How the patient looks/behaves right now (bedside encounters only) — lets the chat voice react to deterioration or recovery instead of always sounding the same. */
   currentCondition?: { observation?: string; consciousness?: string }
+  /** The suggested opening lines, when the player is not a doctor taking a history (a nurse at the bedside). */
+  icebreakers?: readonly string[]
 }
 
 /** The id prefix of a stand-in line shown when a reply failed: the patient never said it, so it is not sent back as conversation. */
-// Two icebreaker chips shown only before the student sends their first message
-const ICEBREAKERS = [
+// Two icebreaker chips shown only before the student sends their first message (a role can bring its own)
+const ICEBREAKERS: readonly string[] = [
   "Tell me what's been bothering you.",
   "How long has this been going on?",
 ]
 
-export function AIPatientChat({ caseData, onMessageSent, chatHistory, coverage, adaptiveNudge, variant = "classic", patientName = "Patient", patientAvatar, currentCondition }: AIPatientChatProps) {
+export function AIPatientChat({ caseData, onMessageSent, chatHistory, coverage, adaptiveNudge, variant = "classic", patientName = "Patient", patientAvatar, currentCondition, icebreakers = ICEBREAKERS }: AIPatientChatProps) {
   const [openingLoading, setOpeningLoading] = useState(true)
   const openingRequested = useRef(false)
 
@@ -247,6 +249,7 @@ export function AIPatientChat({ caseData, onMessageSent, chatHistory, coverage, 
         onSend={handleSendMessage}
         onKeyDown={handleKeyDown}
         showIcebreakers={showIcebreakers}
+        icebreakers={icebreakers}
         onPick={(question) => {
           setInput(question)
           trackEvent("Suggested_Question_Clicked")
@@ -344,7 +347,7 @@ export function AIPatientChat({ caseData, onMessageSent, chatHistory, coverage, 
         {/* Suggestion chips — icebreakers only, disappear after first message */}
         {showIcebreakers && (
           <div className="flex gap-2 overflow-x-auto px-3 pt-2 pb-1 scrollbar-hide">
-            {ICEBREAKERS.map((question, index) => (
+            {icebreakers.map((question, index) => (
               <button
                 key={index}
                 onClick={() => {
@@ -408,6 +411,7 @@ interface BedsideChatViewProps {
   onSend: () => void
   onKeyDown: (e: React.KeyboardEvent) => void
   showIcebreakers: boolean
+  icebreakers: readonly string[]
   onPick: (question: string) => void
   hint: string | null
   onDismissHint: () => void
@@ -429,6 +433,7 @@ function BedsideChatView({
   onSend,
   onKeyDown,
   showIcebreakers,
+  icebreakers,
   onPick,
   hint,
   onDismissHint,
@@ -525,7 +530,7 @@ function BedsideChatView({
             <div>
               <p className="mb-1.5 text-[11px] font-semibold tracking-[0.09em] text-enc-ink-3 uppercase">Suggested questions</p>
               <div className="flex flex-wrap gap-2">
-                {ICEBREAKERS.map((question) => (
+                {icebreakers.map((question) => (
                   <button
                     key={question}
                     type="button"
