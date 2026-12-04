@@ -20,6 +20,11 @@ export interface CurrentCondition {
     consciousness?: string
 }
 
+/** A nursing training case (lib/training/overlays.ts): the person at the bedside is a nurse, not a doctor. */
+function listensAsNurse(caseData: CaseData): boolean {
+    return (caseData as CaseData & { ai_listener?: string }).ai_listener === "nurse";
+}
+
 export class ChatEngine {
 
     private static isGuardianRole(caseData: CaseData): boolean {
@@ -49,17 +54,18 @@ export class ChatEngine {
         const compiledMemory = this.buildPatientMemory(caseData, currentCondition);
         const isGuardian = this.isGuardianRole(caseData);
 
+        const nurse = listensAsNurse(caseData);
         const prompt = `
-You are roleplaying as a patient (or guardian) who has just walked into a doctor's consultation room.
+You are roleplaying as a patient (or guardian) who has just ${nurse ? "been seen by the nurse looking after them" : "walked into a doctor's consultation room"}.
 
 ${compiledMemory}
 
-Write ONE short, emotional, natural sentence that you would say first thing, as if you just sat down across from the doctor.
+Write ONE short, emotional, natural sentence that you would say first thing, as if you just sat down across from the ${nurse ? "nurse" : "doctor"}.
 - Sound worried, scared, or distressed, like a real person, not a medical report.
 - Do NOT introduce yourself by name.
 - Do NOT list all your symptoms. Just express the most dominant feeling or complaint naturally.
-- Example style: "Doctor, please help, my chest hasn't stopped hurting since last night."
-- Example style: "I'm really scared, doctor. My little boy has been vomiting all day and he can't keep anything down."
+- Example style: "${nurse ? "Sister" : "Doctor"}, please help, my chest hasn't stopped hurting since last night."
+- Example style: "I'm really scared, ${nurse ? "sister" : "doctor"}. My little boy has been vomiting all day and he can't keep anything down."
 - Keep it to ONE sentence only.
 - Do not use dashes; speak the way a person talks.
 `.trim();
@@ -136,7 +142,7 @@ ${examples || "Simple, worried, conversational language."}${conditionNow}
 You are roleplaying as a patient in a medical consultation.
 
 CRITICAL INSTRUCTIONS:
-- You are chatting with a doctor. Be conversational.
+- You are chatting with ${listensAsNurse(caseData) ? "the nurse looking after you (call them \"sister\" if you address them, never \"doctor\")" : "a doctor"}. Be conversational.
 - ONLY answer what is asked. NEVER provide a summary of your whole condition unless explicitly asked "Tell me everything".
 - Interpret obvious spelling mistakes and voice-entry slips using the medical context (for example, "pane" in a symptom question may mean "pain"). If the intended question is still unclear, ask the doctor to clarify; never invent a clinical fact to fill the gap.
 - If asked "What happened?", mention only the MOST important symptom (e.g. "He's vomiting"), do not list everything (diarrhea, fever, etc) unless asked specifically about them.

@@ -5,6 +5,7 @@ import { currentSubscription } from "@/lib/payments/subscriptions";
 import { decide, higherPlan, indiaDay, type CaseKind, type Decision, type Plan } from "./limits";
 import { activeGrant, type ActiveGrant, type GrantRow } from "./grants";
 import { readViewAs } from "./view-as";
+import { isTrainingCaseId } from "@/lib/training/catalog";
 
 export { caseKindOf as caseKind } from "./limits";
 
@@ -58,7 +59,8 @@ export async function getPlanStatus(userId: string): Promise<PlanStatus> {
   const viewingAs = realAdmin ? await readViewAs() : null;
   const plan = viewingAs ?? (grant ? higherPlan(paid, grant.plan) : paid);
 
-  const rows = startsToday.data ?? [];
+  // training cases (/training) are counted by their own rules, never against the MBBS plan
+  const rows = (startsToday.data ?? []).filter((r) => !isTrainingCaseId(r.case_id));
   return {
     plan,
     admin: realAdmin && !viewingAs,

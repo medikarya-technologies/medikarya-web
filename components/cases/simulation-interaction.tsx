@@ -31,6 +31,7 @@ import { assessVitals } from "@/lib/simulation/vitals-assess"
 import { alarmLabel } from "@/lib/simulation/vitals-assess"
 import { interpretationFor, isResultReady, isRevealed, listOrders } from "@/lib/simulation/case-resolvers"
 
+import dynamic from "next/dynamic"
 import { AIPatientChat } from "./ai-patient-chat"
 import { BedsidePatientRail, useLiveVitals } from "./bedside-patient-rail"
 import { CaseFeedback } from "./case-feedback"
@@ -52,6 +53,13 @@ import { stepForEvent } from "@/lib/try-funnel"
 import { recordTryStep } from "@/lib/try-funnel-client"
 import { SimulationExamConsole } from "./simulation-exam-console"
 import { SimulationInvestigations } from "./simulation-investigations"
+
+// The nursing screens (lib/training): only a nursing or assessment case draws them, so an MBBS student never downloads
+// them. The handover form is asked for as soon as a nursing case opens (below), so it is there before the tab is.
+const loadHandover = () => import("@/components/training/nursing-handover-form")
+const NursingHandoverForm = dynamic(() => loadHandover().then((m) => m.NursingHandoverForm), { ssr: false })
+const NursingDebrief = dynamic(() => import("@/components/training/nursing-debrief").then((m) => m.NursingDebrief), { ssr: false })
+const AssessmentCaseDone = dynamic(() => import("@/components/training/nursing-debrief").then((m) => m.AssessmentCaseDone), { ssr: false })
 
 type Tab = TabId
 
@@ -210,8 +218,21 @@ function Encounter({ caseData, onExit, guestId, ui, setUi, uiKey, speed, onTour,
   // A case only shows what it defines: no examination findings means no Examine tab, and no
   // bedside treatments means no INTERVENE button, rather than controls that lead nowhere.
   const isClassic = config.scoring_mode === "classic"
+  // The training area (/training, lib/training/catalog.ts): a nurse ends with a handover, not a diagnosis, and an
+  // assessment case keeps its result back for the report.
+  const nursing = caseData.track === "nursing"
+  const assessment = caseData.assessment === true
+  useEffect(() => {
+    if (nursing) loadHandover().catch(() => {})
+  }, [nursing])
   const hasTray = useMemo(() => interventionsForCase(config).length > 0, [config])
-  const tabs = useMemo(() => TABS.filter((t) => t.id !== "exam" || (config.examination?.length ?? 0) > 0), [config])
+  const tabs = useMemo(
+    () =>
+      TABS.filter((t) => t.id !== "exam" || (config.examination?.length ?? 0) > 0).map((t) =>
+        nursing && t.id === "diagnose" ? { ...t, label: "Handover", icon: ClipboardList } : t
+      ),
+    [config, nursing]
+  )
   const appearance = usePatientAppearance()
 
   const [tab, setTab] = useState<Tab>("history")
@@ -417,7 +438,8 @@ function Encounter({ caseData, onExit, guestId, ui, setUi, uiKey, speed, onTour,
       return
     }
     // Start the classic quiz in the background, as the classic flow does, so it is ready by the time it is wanted.
-    if (isClassic) startClassicQuiz(result, 3000)
+    // Training cases have no quiz.
+    if (isClassic && !nursing && !assessment) startClassicQuiz(result, 3000)
   }
 
   // ── Reinforcement ─────────────────────────────────────────────────────
@@ -528,6 +550,23 @@ function Encounter({ caseData, onExit, guestId, ui, setUi, uiKey, speed, onTour,
     <ReportProblemDialog open={reportOpen} onOpenChange={onReportOpenChange} caseId={caseData.id} place={feedback ? "debrief" : "encounter"} clockSeconds={now} tab={tab} guestId={guestId} />
   )
 
+  if (feedback && assessment) {
+    return (
+      <>
+        <AssessmentCaseDone feedback={feedback} onExit={onExit} onRetry={clearAndReload} />
+        {reportDialog}
+      </>
+    )
+  }
+  if (feedback && nursing) {
+    return (
+      <>
+        <NursingDebrief feedback={feedback} onExit={onExit} onReset={clearAndReload} />
+        {reportDialog}
+      </>
+    )
+  }
+
   if (feedback) {
     return (
       <>
@@ -601,7 +640,7 @@ function Encounter({ caseData, onExit, guestId, ui, setUi, uiKey, speed, onTour,
       <div className="flex min-h-0 flex-1 overflow-hidden">
         {isDesktop && (
           <div className="w-[340px] shrink-0 overflow-y-auto border-r border-enc-line-strong bg-enc-console" style={{ scrollbarWidth: "thin" }} data-lenis-prevent>
-            <BedsidePatientRail onOpenDifferential={() => setDifferentialOpen(true)} />
+            <BedsidePatientRail onOpenDifferential={nursing ? undefined : () => setDifferentialOpen(true)} />
           </div>
         )}
 
@@ -640,6 +679,19 @@ function Encounter({ caseData, onExit, guestId, ui, setUi, uiKey, speed, onTour,
               <SimulationInvestigations />
             </div>
             <div className={cn("h-full", tab !== "diagnose" && "hidden")}>
+              {nursing ? (
+                <NursingHandoverForm
+                  concern={diagSlots[0] ?? ""}
+                  setConcern={(v) => setDiagSlots((prev) => [v, prev[1] ?? "", prev[2] ?? ""])}
+                  sbar={diagReasoning}
+                  setSbar={setDiagReasoning}
+                  plan={diagManagement}
+                  setPlan={setDiagManagement}
+                  isLoading={evaluating}
+                  expired={isExpired}
+                  onSubmit={submit}
+                />
+              ) : (
               <DiagnosisSubmission
                 orderedTests={[]}
                 testResults={[]}
@@ -662,6 +714,7 @@ function Encounter({ caseData, onExit, guestId, ui, setUi, uiKey, speed, onTour,
                   setManagement: setDiagManagement,
                 }}
               />
+              )}
             </div>
           </div>
         </main>
@@ -694,7 +747,7 @@ function Encounter({ caseData, onExit, guestId, ui, setUi, uiKey, speed, onTour,
             <div className="min-h-0 flex-1 overflow-y-auto" data-lenis-prevent>
               {monitorOpen && (
                 <BedsidePatientRail
-                  onOpenDifferential={() => {
+                  onOpenDifferential={nursing ? undefined : () => {
                     setMonitorOpen(false)
                     setDifferentialOpen(true)
                   }}

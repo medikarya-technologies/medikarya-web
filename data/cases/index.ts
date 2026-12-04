@@ -6,6 +6,8 @@ import { isSimulationCase } from '@/lib/simulation/case-schema';
 import { liveForStudents, withLivePlan } from '@/lib/simulation/live-plan';
 import { appearanceOverlays } from './simulation/appearance';
 import { currentCaseId, formerCaseId } from '@/lib/cases/renamed-ids';
+import { trainingCase, type TrainingCase } from '@/lib/training/catalog';
+import { asTrainingCase } from '@/lib/training/overlays';
 
 export interface CaseMetadata {
   id: string;
@@ -246,7 +248,31 @@ function forEncounter(caseJson: CaseData): CaseData {
   return (isSimulationCase(upgraded) ? withLivePlan(upgraded, false) : upgraded) as CaseData;
 }
 
+/**
+ * A training case (/training: nursing practice and the skills assessment) is an MBBS patient under an id of its own,
+ * with the nursing changes made to the stored case before its live plan is compiled (lib/training/overlays.ts). It is
+ * never in the MBBS list: getCases reads only the database's rows.
+ */
+async function getTrainingCase(t: TrainingCase): Promise<CaseData | null> {
+  const bundled = getBundledSimulationCase(t.baseId);
+  try {
+    const { data, error } = await supabaseServer.from('cases').select('id, case_json, updated_at, status').eq('id', t.baseId).maybeSingle();
+    if (!error && data && data.status === 'published') {
+      // compiled under the base id, so the base case's look (appearance overlays are keyed on it) still applies
+      const changed = { ...asTrainingCase(data.case_json as Record<string, any>, t), id: t.baseId } as CaseData;
+      return { ...forEncounter(changed), id: t.id, caseRevisionUpdatedAt: data.updated_at ?? null };
+    }
+    if (error) console.error(`Error fetching training case ${t.id}:`, error);
+  } catch (error) {
+    console.error(`Unexpected error reading training case ${t.id}:`, error);
+  }
+  return bundled ? (asTrainingCase(bundled as Record<string, any>, t) as CaseData) : null;
+}
+
 export async function getCaseById(requestedId: string): Promise<CaseData | null> {
+  const training = trainingCase(requestedId);
+  if (training) return getTrainingCase(training);
+
   // Ten cases were renamed (lib/cases/renamed-ids.ts). A case is found under its new id or its old one, so an old
   // link still works and so does a database whose rows have not been renamed yet; it always goes by the new id.
   const id = currentCaseId(requestedId);

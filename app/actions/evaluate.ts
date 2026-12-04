@@ -10,7 +10,7 @@ import { isSimulationCase, type SimulationCaseConfig } from "@/lib/simulation/ca
 import { headers } from "next/headers";
 import { checkAiAccess } from "@/lib/plans/access";
 import { activeInvite } from "@/lib/advisors/invites";
-import { scoreClassicAttempt, scoreForPersistence, scoreRubricAttempt } from "@/lib/scoring/score-attempt";
+import { scoreClassicAttempt, scoreForPersistence, scoreNursingAttempt, scoreRubricAttempt } from "@/lib/scoring/score-attempt";
 import { gradingAuditFor } from "@/lib/scoring/grading-audit";
 import { GUEST_ID, guestOwner } from "@/lib/library/guest-claim";
 import { guestIdForSave } from "@/lib/library/guest-claim-server";
@@ -245,6 +245,26 @@ async function evaluateClassicEncounter(
     return { ...result, xpEarned, simulation, milestones };
 }
 
+/** A nursing training case (lib/training/overlays.ts): saved like any attempt, under its training id. */
+async function evaluateNursingEncounter(config: SimulationCaseConfig & Record<string, any>, events: unknown, timeTaken: number) {
+    const { result, xpEarned } = await scoreNursingAttempt(config, events, timeTaken);
+    await persistAttempt({
+        caseId: config.id,
+        score: scoreForPersistence(result.score, !!result.provisional),
+        xpEarned,
+        timeTaken,
+        feedbackJson: {
+            ...result,
+            xpEarned,
+            caseId: config.id,
+            caseTitle: config.displayTitle || config.title,
+            timestamp: new Date().toISOString(),
+            gradingAudit: gradingAuditFor(config),
+        },
+    });
+    return { ...result, xpEarned, milestones: [] as MilestoneNotice[] };
+}
+
 /**
  * Scores a simulation encounter: Clinical + Independent, from one event log.
  *
@@ -269,6 +289,7 @@ export async function evaluateSimulation(
         const config = authoritative as SimulationCaseConfig & Record<string, any>;
         // The browser played this case without its answers (lib/cases/views.ts): they go back with the result.
         const debrief = debriefOf(config);
+        if (config.track === "nursing") return { ...(await evaluateNursingEncounter(config, events, timeTaken)), debrief };
         if (config.scoring_mode === "classic") return { ...(await evaluateClassicEncounter(config, events, timeTaken, guestId)), debrief };
         const { result, xpEarned } = await scoreRubricAttempt(config, events, timeTaken);
 

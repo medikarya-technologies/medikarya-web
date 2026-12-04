@@ -47,6 +47,9 @@ export async function getDashboardData(): Promise<{ stats: DashboardStats; progr
                 .from("case_attempts")
                 .select("id, case_id, score, xp_earned, time_taken, created_at, provisional:feedback_json->>provisional")
                 .eq("user_id", userId)
+                // training cases (/training) are not part of the MBBS progress
+                .not("case_id", "like", "nursing-%")
+                .not("case_id", "like", "assess-%")
                 .order("created_at", { ascending: false }),
             supabaseServer.from("user_profiles").select("current_streak").eq("clerk_user_id", userId).maybeSingle(),
             getCases(),

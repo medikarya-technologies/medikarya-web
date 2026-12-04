@@ -12,6 +12,8 @@ import { replayStudentEvents } from "../simulation/replay";
 import { classicInputsFromEvents } from "../simulation/classic-inputs";
 import { countBudgetedActions, type ClinicalEvent } from "../simulation/encounter-events";
 import { BEDSIDE_SHARE, blendLiveScore, isLivePlanCase, scoreBedside } from "../simulation/live-plan";
+import { judgeHandover, type WrittenHandover } from "../../engine/evaluation/handoverJudge";
+import { NURSING_WEIGHTS, handoverPercent, nursingTotal, scopeIssues, type NursingRubric } from "./nursing";
 
 type Config = SimulationCaseConfig & Record<string, any>;
 
@@ -71,6 +73,52 @@ export async function scoreClassicAttempt(config: Config, events: unknown, timeT
 
     const xpEarned = xpForScore(result.score, config.xpReward || 50, !!result.provisional);
     return { result, simulation, xpEarned };
+}
+
+/**
+ * A nursing training case (lib/training/overlays.ts): the bedside, as for any live case, plus the nurse's handover
+ * judged by the AI and a check that nothing needing a doctor's order was given before the doctor was told. Same
+ * provisional rule as the MBBS examiner: if the AI fails, nothing final is saved and the nurse can submit again.
+ */
+export async function scoreNursingAttempt(config: Config, events: unknown, timeTaken: number) {
+    const rubric = config.training_rubric as NursingRubric | undefined;
+    if (!rubric || !isLivePlanCase(config)) throw new Error(`Case "${config.id}" is not a nursing case`);
+
+    const replayed = replayStudentEvents(config, events);
+    const log: readonly ClinicalEvent[] = replayed.events;
+    const inputs = classicInputsFromEvents(log);
+    const written: WrittenHandover = {
+        concern: inputs.diagnosis.primaryDiagnosis ?? "",
+        sbar: inputs.diagnosis.supportingFindings.join("\n"),
+        plan: inputs.diagnosis.managementPlan,
+    };
+
+    const bedside = scoreBedside(config, config.live_plan, log);
+    const labels = new Map(config.live_plan.treatments.map((t) => [t.id, t.label]));
+    const issues = scopeIssues(log, rubric, (id) => labels.get(id) ?? id);
+    const verdicts = await judgeHandover(rubric.handover, written);
+    const provisional = verdicts === null;
+    const percent = verdicts ? handoverPercent(rubric.handover, verdicts) : 0;
+    const score = nursingTotal(bedside.score, percent, issues.length);
+
+    const result = {
+        score,
+        finalScore: score,
+        track: "nursing" as const,
+        nursing: {
+            bedside,
+            handover: {
+                percent,
+                points: rubric.handover.map((p) => ({ ...p, met: verdicts ? verdicts[p.id] === true : null })),
+            },
+            scope: issues,
+            weights: NURSING_WEIGHTS,
+            written,
+        },
+        simulation: { version: 2, scoring: "nursing" as const, events: log, timeTaken },
+        ...(provisional ? { provisional: true } : {}),
+    };
+    return { result, xpEarned: xpForScore(score, (config as Config).xpReward || 50, provisional) };
 }
 
 /**

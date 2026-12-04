@@ -16,6 +16,9 @@ const PATIENT_AT_THE_BEDSIDE = ["name", "age", "gender", "mrn", "admissionDate",
 
 /** Top-level fields that state the answer, the scoring, or the AI patient's script. None is read by the encounter in the browser. */
 const WITHHELD = [
+  // a training case's marking points and model handover (lib/training/overlays.ts)
+  "training_rubric",
+  "training_debrief",
   "tags",
   "description",
   "evaluation_config",
@@ -67,5 +70,6 @@ export function debriefOf(caseData: Json): Json {
     walkthrough: caseData.walkthrough,
     reinforcement: caseData.reinforcement,
     protocol_review: caseData.protocol_review,
+    training_debrief: caseData.training_debrief,
   };
 }

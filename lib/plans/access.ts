@@ -6,6 +6,7 @@ import { getCaseById } from "@/data/cases";
 import { supabaseServer } from "@/lib/supabase/server";
 import { allow, clientIp } from "@/lib/rate-limit";
 import { GUEST_CASE_IDS, caseKindOf, indiaDay, lockedFor } from "./limits";
+import { isTrainingCaseId } from "@/lib/training/catalog";
 import { getPlanStatus } from "./server";
 import { invitedTo } from "@/lib/advisors/invites";
 import { isSimulationCase } from "@/lib/simulation/case-schema";
@@ -59,6 +60,8 @@ export async function asAdminSees<T extends object>(caseData: T, userId: string 
 export async function planIncludes(userId: string | null, caseId: string, caseData: { difficulty?: string; event_rules?: unknown }): Promise<boolean> {
   if (GUEST_CASE_IDS.includes(caseId) || (await invitedTo(caseId))) return true;
   if (!userId) return false;
+  // the training area is open to anyone signed in; its start route keeps the count (lib/training/limits.ts)
+  if (isTrainingCaseId(caseId)) return true;
   const status = await getPlanStatus(userId);
   return status.admin || !lockedFor(status.plan, caseKindOf(caseData), status.liveEver);
 }

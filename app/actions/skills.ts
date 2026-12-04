@@ -33,7 +33,7 @@ export async function getSkillProfile(): Promise<SkillProfile> {
         const { userId } = await auth();
         if (!userId) return NO_SKILLS;
 
-        const { data, error } = await supabaseServer.from("case_attempts").select(COLUMNS).eq("user_id", userId).order("created_at", { ascending: false }).limit(200);
+        const { data, error } = await supabaseServer.from("case_attempts").select(COLUMNS).eq("user_id", userId).not("case_id", "like", "nursing-%").not("case_id", "like", "assess-%").order("created_at", { ascending: false }).limit(200);
         if (error) {
             console.error("Error fetching attempts for the skill profile:", error);
             return NO_SKILLS;

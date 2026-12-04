@@ -181,7 +181,8 @@ function SupportButton({ icon: Icon, label, cost, onClick, disabled, title }: { 
 // ── The rail ────────────────────────────────────────────────────────────────
 
 interface BedsidePatientRailProps {
-  onOpenDifferential: () => void
+  /** Left out where there is no differential to keep (a nursing case). */
+  onOpenDifferential?: () => void
   className?: string
 }
 
@@ -428,7 +429,7 @@ export function BedsidePatientRail({ onOpenDifferential, className }: BedsidePat
             <Check className="h-3.5 w-3.5 text-enc-ok" /> Abnormal vitals are highlighted on the monitor.
           </p>
         )}
-        <SupportButton icon={ListOrdered} label="Differential" onClick={onOpenDifferential} />
+        {onOpenDifferential && <SupportButton icon={ListOrdered} label="Differential" onClick={onOpenDifferential} />}
         {hasHints && (
           <SupportButton
             icon={Lightbulb}
