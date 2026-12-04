@@ -167,9 +167,9 @@ const ANA = "36-year-old-man-with-sudden-breathlessness";
 describe("anaphylaxis: IM adrenaline while ABC problems persist, and the refractory pathway", { skip: ANA && SKIP(ANA) }, () => {
     const usual: Array<[string, number]> = [["im_adrenaline_0_5mg", 1], ["lie_flat_legs_raised", 2], ["high_flow_oxygen", 3], ["call_for_help_airway", 4], ["iv_access", 5]];
 
-    it("is still proposed, and passes the check", () => {
+    it("is live (switched on 4 Dec 2026), and passes the check", () => {
         const { base, plan } = load(ANA);
-        assert.equal(plan.status, "proposed");
+        assert.equal(plan.status, "approved");
         assert.deepEqual(checkLivePlan(plan, measuredOnArrival(base)), { errors: [], warnings: [] });
     });
 
@@ -195,13 +195,33 @@ describe("anaphylaxis: IM adrenaline while ABC problems persist, and the refract
         assert.equal(score.outcome.stabilised, false);
     });
 
+    // Late to everything: peri-arrest at 16 minutes, then the refractory items.
+    const late: Array<[string, number]> = [["im_adrenaline_0_5mg", 7], ["lie_flat_legs_raised", 7], ["high_flow_oxygen", 7], ["call_for_help_airway", 7], ["iv_access", 10], ["im_adrenaline_0_5mg", 12], ["crystalloid_bolus_500_1000ml", 12], ["escalate_critical_care", 18], ["adrenaline_infusion_low_dose", 18]];
+
     // Release blocker anaphylaxis_recovery_endpoints.
-    it("the refractory rescue never declares him stabilised or recovered while an end point is unmet: late rescue from peri-arrest stays unstabilised", () => {
-        const late: Array<[string, number]> = [["im_adrenaline_0_5mg", 7], ["lie_flat_legs_raised", 7], ["high_flow_oxygen", 7], ["call_for_help_airway", 7], ["iv_access", 10], ["im_adrenaline_0_5mg", 12], ["crystalloid_bolus_500_1000ml", 12], ["escalate_critical_care", 18], ["adrenaline_infusion_low_dose", 18]];
+    it("the refractory rescue never declares him stabilised or recovered while an end point is unmet: near arrest, without ventilation he stays unstabilised", () => {
         const { engine, score } = run(ANA, late);
         assert.ok(engine.state.spo2 < 92, `SpO2 ${engine.state.spo2} is still below 92`);
         assert.equal(score.outcome.stabilised, false);
         assert.equal(score.outcome.recovered, false);
+        assert.equal(item(score, "bag_mask_then_intubation").status, "missed");
+    });
+
+    // The reviewing doctor's answer (4 Dec 2026): near arrest, bag-mask ventilation then intubation by the most
+    // experienced clinician available; with adrenaline and fluids it can still rescue him, and the delay costs marks.
+    it("near arrest, bag-mask ventilation with the infusion rescues a late student, who still loses marks for the delay", () => {
+        const { score } = run(ANA, [...late, ["bag_mask_then_intubation", 17]]);
+        assert.equal(score.outcome.stabilised, true);
+        assert.equal(score.outcome.path, "Refractory pathway: adrenaline infusion, with fluids and lying flat");
+        assert.equal(item(score, "bag_mask_then_intubation").status, "on_time");
+        assert.ok(score.score < 100, `scored ${score.score}`);
+    });
+
+    it("airway and ventilation support is not on the tray before peri-arrest, and is never needed with timely care", () => {
+        const { results } = run(ANA, [["bag_mask_then_intubation", 2]]);
+        assert.match(results[0].consequence, /^Not given:/);
+        const { score } = run(ANA, [...usual, ["crystalloid_bolus_500_1000ml", 6], ["im_adrenaline_0_5mg", 6]]);
+        assert.equal(item(score, "bag_mask_then_intubation").status, "not_needed");
     });
 
     it("whenever he is stabilised, on any path, the end points held at that moment (SBP 90 or more, SpO2 92 or more, airway settled)", () => {
@@ -210,6 +230,7 @@ describe("anaphylaxis: IM adrenaline while ABC problems persist, and the refract
             [...usual, ["im_adrenaline_0_5mg", 6], ["escalate_critical_care", 12], ["adrenaline_infusion_low_dose", 12], ["crystalloid_bolus_500_1000ml", 12]],
             [...usual, ["im_adrenaline_0_5mg", 6], ["crystalloid_bolus_500_1000ml", 9]],
             [["im_adrenaline_0_5mg", 4], ["lie_flat_legs_raised", 4], ["high_flow_oxygen", 5], ["iv_access", 5], ["crystalloid_bolus_500_1000ml", 6], ["im_adrenaline_0_5mg", 9], ["escalate_critical_care", 15], ["adrenaline_infusion_low_dose", 15]],
+            [...late, ["bag_mask_then_intubation", 17]],
         ];
         let stabilisedCount = 0;
         const { base, plan } = load(ANA);

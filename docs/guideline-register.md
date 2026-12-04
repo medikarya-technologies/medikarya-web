@@ -436,4 +436,13 @@ ATLS 11 is a paid manual: ask a doctor for the needle decompression site in one 
 - Done 2026-11-04: the six blocked live plans (snakebite, DKA, septic shock, status epilepticus, hypoglycaemia,
   organophosphate) were settled from published guidelines and switched on; the built-in STEMI case and the 21
   unchecked static cases are above. The team-written cases from 2026-10-31 onwards were checked when written.
-- Anaphylaxis live plan: two questions for a doctor (SpO2 end point; airway support on the tray near arrest).
+- Anaphylaxis live plan: the reviewing doctor answered both questions on 2026-12-04, with the RCUK "Emergency
+  treatment of anaphylaxis" guideline (May 2021) and its two algorithms (filed in `guidelines/anaphylaxis`).
+  (1) SpO2 92% is acceptable as the point to call him stabilised in an emergency; oxygen stays titrated to SpO2
+  94-98% (both algorithms). (2) Near arrest, airway support belongs on the tray: bag-mask ventilation, then
+  intubation by the most experienced clinician available following a difficult airway protocol (RCUK 2021 p. 38:
+  "Tissue oxygenation is more important than tracheal intubation"). Applied and saved 2026-12-04: the item appears
+  only at peri-arrest and is required within 2 minutes; the encounter now runs 30 minutes (was 20) so a late rescue
+  can finish. Timely care still scores 100; a late student who ventilates and starts the infusion is stabilised
+  but loses marks. The supportive "continuous monitoring" item was dropped to keep the tray at 14. Both blockers
+  cleared and the plan SWITCHED ON for students on 2026-12-04 at the owner's go-ahead (scripts/set-live.ts).
