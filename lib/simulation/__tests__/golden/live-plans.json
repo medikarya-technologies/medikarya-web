@@ -1,4 +1,443 @@
 {
+  "14-month-old-girl-who-is-breathing-fast-and-will-not-drink": {
+    "plan_sha": "ac583aefbd91e25923460adf76d50e74e27a9daf793a4e8d37db33ce3ee5553c",
+    "compiled_sha": "7e9f31a00a45fa00ca311dac7bfffdf7ee39a8fa4f4f5947259fab0702678c06",
+    "playthroughs": {
+      "untreated": {
+        "score": 0,
+        "items": [
+          [
+            "oxygen_nasal_prongs",
+            "missed"
+          ],
+          [
+            "iv_access_pediatric",
+            "missed"
+          ],
+          [
+            "iv_ampicillin",
+            "missed"
+          ],
+          [
+            "iv_gentamicin",
+            "missed"
+          ]
+        ],
+        "harmful": [],
+        "outcome": {
+          "stabilised": false,
+          "recovered": false,
+          "worst_stage": "Severe hypoxaemia and impending arrest"
+        },
+        "final": {
+          "hr": 70,
+          "sbp": 68,
+          "dbp": 40,
+          "spo2": 62,
+          "rr": 12,
+          "temp": 38.9,
+          "consciousness": "unresponsive",
+          "stability": "critical",
+          "rhythm": "sinus_bradycardia"
+        },
+        "events_sha": "239a6499e7defe9e0dd73e4e5648b3aec8648705d8e0392dfbb2caa660e6aa84"
+      },
+      "correct": {
+        "score": 100,
+        "items": [
+          [
+            "oxygen_nasal_prongs",
+            "on_time"
+          ],
+          [
+            "iv_access_pediatric",
+            "on_time"
+          ],
+          [
+            "iv_ampicillin",
+            "on_time"
+          ],
+          [
+            "iv_gentamicin",
+            "on_time"
+          ]
+        ],
+        "harmful": [],
+        "outcome": {
+          "stabilised": true,
+          "recovered": true,
+          "worst_stage": null
+        },
+        "final": {
+          "hr": 132,
+          "sbp": 94,
+          "dbp": 60,
+          "spo2": 95,
+          "rr": 44,
+          "temp": 38.9,
+          "consciousness": "alert",
+          "stability": "stable",
+          "rhythm": "sinus_tachycardia"
+        },
+        "events_sha": "9d9c82e34aa179db46c60cdfe12988e06651cb75414a3a959cf0b1cc371bb7d4"
+      },
+      "harmful": {
+        "score": 55,
+        "items": [
+          [
+            "oxygen_nasal_prongs",
+            "on_time"
+          ],
+          [
+            "iv_access_pediatric",
+            "on_time"
+          ],
+          [
+            "iv_ampicillin",
+            "on_time"
+          ],
+          [
+            "iv_gentamicin",
+            "on_time"
+          ]
+        ],
+        "harmful": [
+          "oral_cough_syrup",
+          "bolus_saline_large",
+          "send_home_oral"
+        ],
+        "outcome": {
+          "stabilised": true,
+          "recovered": false,
+          "unsafe_at_end": [
+            "SpO₂ 88%"
+          ],
+          "settled_worse": {
+            "harms": [
+              "Cough syrup or antihistamine",
+              "Fluid bolus without shock",
+              "Send home on oral antibiotics"
+            ]
+          },
+          "worst_stage": null
+        },
+        "final": {
+          "hr": 132,
+          "sbp": 94,
+          "dbp": 60,
+          "spo2": 88,
+          "rr": 43,
+          "temp": 38.9,
+          "consciousness": "alert",
+          "stability": "stable",
+          "rhythm": "sinus_tachycardia"
+        },
+        "events_sha": "cb57012a53ef4a48cfd0ba8aecfa9e0689357946818b20a399d7bc3a6bb21a3f"
+      },
+      "late": {
+        "score": 25,
+        "items": [
+          [
+            "oxygen_nasal_prongs",
+            "late"
+          ],
+          [
+            "iv_access_pediatric",
+            "late"
+          ],
+          [
+            "iv_ampicillin",
+            "missed"
+          ],
+          [
+            "iv_gentamicin",
+            "missed"
+          ]
+        ],
+        "harmful": [],
+        "outcome": {
+          "stabilised": false,
+          "recovered": false,
+          "worst_stage": "Severe hypoxaemia and impending arrest"
+        },
+        "final": {
+          "hr": 60,
+          "sbp": 68,
+          "dbp": 40,
+          "spo2": 71,
+          "rr": 6,
+          "temp": 38.9,
+          "consciousness": "unresponsive",
+          "stability": "critical",
+          "rhythm": "sinus_bradycardia"
+        },
+        "events_sha": "166d7ef22973826169e7555c8cc4d9e95a8775205d554c30b42fac95b61fe605"
+      },
+      "rescue": {
+        "score": 75,
+        "items": [
+          [
+            "oxygen_nasal_prongs",
+            "late"
+          ],
+          [
+            "iv_access_pediatric",
+            "late"
+          ],
+          [
+            "iv_ampicillin",
+            "on_time"
+          ],
+          [
+            "iv_gentamicin",
+            "on_time"
+          ]
+        ],
+        "harmful": [],
+        "outcome": {
+          "stabilised": true,
+          "recovered": false,
+          "unsafe_at_end": [
+            "SpO₂ 88%"
+          ],
+          "settled_worse": {
+            "late_after": "Respiratory fatigue and lethargy"
+          },
+          "worst_stage": "Respiratory fatigue and lethargy"
+        },
+        "final": {
+          "hr": 147,
+          "sbp": 90,
+          "dbp": 57,
+          "spo2": 88,
+          "rr": 44,
+          "temp": 38.9,
+          "consciousness": "anxious",
+          "stability": "unstable",
+          "rhythm": "sinus_tachycardia"
+        },
+        "events_sha": "57a41dbd538a46de9ebf1b049ebc357d6718404cf350f558aab43dba962fe29f"
+      }
+    }
+  },
+  "23-year-old-woman-found-fitting-at-36-weeks": {
+    "plan_sha": "2d1c4393e1206a8b3ab71586bca406e35386bd4f5921f183fd0f3bfdfd22f7f8",
+    "compiled_sha": "54c4054c0fd4ceacec8b3433b2ca47b03aba85c7d27ba17ae61780136f710459",
+    "playthroughs": {
+      "untreated": {
+        "score": 0,
+        "items": [
+          [
+            "airway_position_oxygen",
+            "missed"
+          ],
+          [
+            "iv_access",
+            "missed"
+          ],
+          [
+            "mgso4_loading_dose",
+            "missed"
+          ],
+          [
+            "labetalol_iv",
+            "missed"
+          ]
+        ],
+        "harmful": [],
+        "outcome": {
+          "stabilised": false,
+          "recovered": false,
+          "worst_stage": "Post-ictal coma and severe hypoxia"
+        },
+        "final": {
+          "hr": 124,
+          "sbp": 204,
+          "dbp": 132,
+          "spo2": 79,
+          "rr": 10,
+          "temp": 37,
+          "consciousness": "unresponsive",
+          "stability": "critical",
+          "rhythm": "sinus_tachycardia"
+        },
+        "events_sha": "550910910101d9976521c8e16aad0e06ca57d74d8588f0420a18f44e02c6b414"
+      },
+      "correct": {
+        "score": 100,
+        "items": [
+          [
+            "airway_position_oxygen",
+            "on_time"
+          ],
+          [
+            "iv_access",
+            "on_time"
+          ],
+          [
+            "mgso4_loading_dose",
+            "on_time"
+          ],
+          [
+            "labetalol_iv",
+            "on_time"
+          ]
+        ],
+        "harmful": [],
+        "outcome": {
+          "stabilised": true,
+          "recovered": true,
+          "worst_stage": null
+        },
+        "final": {
+          "hr": 86,
+          "sbp": 144,
+          "dbp": 92,
+          "spo2": 97,
+          "rr": 16,
+          "temp": 37,
+          "consciousness": "drowsy",
+          "stability": "stable",
+          "rhythm": "sinus_tachycardia"
+        },
+        "events_sha": "b952e647a9e3e1de20626c8962663c1c6fa77a98f9993dd7aba967c499fa98aa"
+      },
+      "harmful": {
+        "score": 55,
+        "items": [
+          [
+            "airway_position_oxygen",
+            "on_time"
+          ],
+          [
+            "iv_access",
+            "on_time"
+          ],
+          [
+            "mgso4_loading_dose",
+            "on_time"
+          ],
+          [
+            "labetalol_iv",
+            "on_time"
+          ]
+        ],
+        "harmful": [
+          "diazepam_iv",
+          "sublingual_nifedipine",
+          "fluid_bolus_500ml"
+        ],
+        "outcome": {
+          "stabilised": true,
+          "recovered": false,
+          "unsafe_at_end": [
+            "SpO₂ 90%"
+          ],
+          "settled_worse": {
+            "harms": [
+              "Diazepam instead of magnesium",
+              "Nifedipine sublingual capsule",
+              "Fluid bolus without an indication"
+            ]
+          },
+          "worst_stage": null
+        },
+        "final": {
+          "hr": 99,
+          "sbp": 116,
+          "dbp": 74,
+          "spo2": 90,
+          "rr": 15,
+          "temp": 37,
+          "consciousness": "drowsy",
+          "stability": "stable",
+          "rhythm": "sinus_tachycardia"
+        },
+        "events_sha": "163a75e267150430203cef36ab77b0d547baf3574514d9ece8723b3a9a1b059a"
+      },
+      "late": {
+        "score": 25,
+        "items": [
+          [
+            "airway_position_oxygen",
+            "late"
+          ],
+          [
+            "iv_access",
+            "late"
+          ],
+          [
+            "mgso4_loading_dose",
+            "missed"
+          ],
+          [
+            "labetalol_iv",
+            "missed"
+          ]
+        ],
+        "harmful": [],
+        "outcome": {
+          "stabilised": false,
+          "recovered": false,
+          "worst_stage": "Post-ictal coma and severe hypoxia"
+        },
+        "final": {
+          "hr": 124,
+          "sbp": 204,
+          "dbp": 132,
+          "spo2": 84,
+          "rr": 8,
+          "temp": 37,
+          "consciousness": "unresponsive",
+          "stability": "critical",
+          "rhythm": "sinus_tachycardia"
+        },
+        "events_sha": "d4f5f6ca730b5f88a285b1d866e6b4a30045caeed27d8c5636307954b5c08a65"
+      },
+      "rescue": {
+        "score": 75,
+        "items": [
+          [
+            "airway_position_oxygen",
+            "late"
+          ],
+          [
+            "iv_access",
+            "late"
+          ],
+          [
+            "mgso4_loading_dose",
+            "on_time"
+          ],
+          [
+            "labetalol_iv",
+            "on_time"
+          ]
+        ],
+        "harmful": [],
+        "outcome": {
+          "stabilised": true,
+          "recovered": true,
+          "settled_worse": {
+            "late_after": "Recurrent tonic-clonic seizure"
+          },
+          "worst_stage": "Recurrent tonic-clonic seizure"
+        },
+        "final": {
+          "hr": 103,
+          "sbp": 162,
+          "dbp": 104,
+          "spo2": 93,
+          "rr": 20,
+          "temp": 37,
+          "consciousness": "altered",
+          "stability": "stable",
+          "rhythm": "sinus_tachycardia"
+        },
+        "events_sha": "aadbd1d2817553c657b1bc7de3fcd713f315bc233fbcf9b92bbe22df38fac604"
+      }
+    }
+  },
   "24-year-old-man-brought-in-vomiting-and-drowsy": {
     "plan_sha": "75ba6e39e18612e3601e7e586bd611925d9bf589eefed1df074fe5e18666df87",
     "compiled_sha": "bef2bfcaf8d38b442ce51e0e9bb60646291edf714323260419d4ec7d4687acfd",
@@ -230,8 +669,8 @@
     }
   },
   "24-year-old-man-struggling-to-breathe-after-a-bike-accident": {
-    "plan_sha": "7fecac60fb427b7b63e2fdd9334c8a7f18d6041cec4cbe67f014f415024ef698",
-    "compiled_sha": "e71bd218739f7e172c5b2b4fc2926cbd341ed3a7524d25c43b4b91ceda64507a",
+    "plan_sha": "25286f9becf873232d610c5131fa9c4dc9534257eb080679c2470e65db26b3b1",
+    "compiled_sha": "48588dd342f043c3cd65acda6deb9cc99078903b3e15860b00087d11044187c2",
     "playthroughs": {
       "untreated": {
         "score": 0,
@@ -407,8 +846,8 @@
     }
   },
   "26-year-old-woman-who-cannot-catch-her-breath": {
-    "plan_sha": "c684503c03de412333d5618d49a84a5d633c17428101d749690ea01e6f23107e",
-    "compiled_sha": "3946894917bba470af716631e83106745f2edd6205ae842e831c86518c8bbf39",
+    "plan_sha": "ea4ace51afd123ec9f3954d48e636457d6c88538980738c61607c13d38b757aa",
+    "compiled_sha": "9809204eb8106bc33a48d214c56100aa3440ddaa19d605bf79a30d307c6bdae0",
     "playthroughs": {
       "untreated": {
         "score": 0,
@@ -593,6 +1032,211 @@
           "rhythm": "sinus_tachycardia"
         },
         "events_sha": "05e3a27c5ee5054fa97b23a530bf8bae9719a46253034665bdd3a9acbf2e9f39"
+      }
+    }
+  },
+  "29-year-old-man-brought-in-confused-after-fever": {
+    "plan_sha": "5f449492f29312480fbba9559c41adb415432ab54865fc52aeba67f99c228e48",
+    "compiled_sha": "ca0167088ebaa4100ea743bc076870c8c49f37513371255c50f463581f575253",
+    "playthroughs": {
+      "untreated": {
+        "score": 0,
+        "items": [
+          [
+            "iv_access",
+            "missed"
+          ],
+          [
+            "dextrose_bolus_25",
+            "missed"
+          ],
+          [
+            "artesunate_iv",
+            "missed"
+          ]
+        ],
+        "harmful": [],
+        "outcome": {
+          "stabilised": false,
+          "recovered": false,
+          "worst_stage": "Cardiorespiratory Arrest / Severe Bradycardia"
+        },
+        "final": {
+          "hr": 38,
+          "sbp": 46,
+          "dbp": 24,
+          "spo2": 60,
+          "rr": 4,
+          "temp": 40.2,
+          "consciousness": "unresponsive",
+          "stability": "critical",
+          "rhythm": "sinus_bradycardia"
+        },
+        "events_sha": "76bbcf881f2bee6eed0007539e1a489f627d68e4984d47395b10eacef58debcf"
+      },
+      "correct": {
+        "score": 100,
+        "items": [
+          [
+            "iv_access",
+            "on_time"
+          ],
+          [
+            "dextrose_bolus_25",
+            "on_time"
+          ],
+          [
+            "artesunate_iv",
+            "on_time"
+          ]
+        ],
+        "harmful": [],
+        "outcome": {
+          "stabilised": true,
+          "recovered": true,
+          "worst_stage": null
+        },
+        "final": {
+          "hr": 96,
+          "sbp": 104,
+          "dbp": 64,
+          "spo2": 96,
+          "rr": 20,
+          "temp": 39.8,
+          "consciousness": "drowsy",
+          "stability": "stable",
+          "rhythm": "sinus_tachycardia"
+        },
+        "events_sha": "f434ddb3d87b95b4b9861fb149226d8cb914e414bf67e916cf0a6527167466d5"
+      },
+      "harmful": {
+        "score": 10,
+        "items": [
+          [
+            "iv_access",
+            "on_time"
+          ],
+          [
+            "dextrose_bolus_25",
+            "on_time"
+          ],
+          [
+            "artesunate_iv",
+            "on_time"
+          ]
+        ],
+        "harmful": [
+          "quinine_rapid_push",
+          "massive_fluid_bolus",
+          "oral_act_only",
+          "wait_repeat_test",
+          "prophylactic_anticonvulsant",
+          "steroids_mannitol"
+        ],
+        "outcome": {
+          "stabilised": true,
+          "recovered": false,
+          "unsafe_at_end": [
+            "SpO₂ 86%",
+            "BP 88/54"
+          ],
+          "settled_worse": {
+            "harms": [
+              "Quinine pushed as an IV bolus",
+              "Rapid fluid bolus",
+              "Oral ACT tablets",
+              "Wait for a repeat malaria test",
+              "Preventive anticonvulsant",
+              "Steroids or mannitol for the brain"
+            ]
+          },
+          "worst_stage": null
+        },
+        "final": {
+          "hr": 113,
+          "sbp": 88,
+          "dbp": 54,
+          "spo2": 86,
+          "rr": 22,
+          "temp": 39.8,
+          "consciousness": "drowsy",
+          "stability": "stable",
+          "rhythm": "sinus_tachycardia"
+        },
+        "events_sha": "1f498079b11fdd57a33b935490d2a05224a8c24588a1f97f63a79b6a6e3b99f8"
+      },
+      "late": {
+        "score": 17,
+        "items": [
+          [
+            "iv_access",
+            "late"
+          ],
+          [
+            "dextrose_bolus_25",
+            "missed"
+          ],
+          [
+            "artesunate_iv",
+            "missed"
+          ]
+        ],
+        "harmful": [],
+        "outcome": {
+          "stabilised": false,
+          "recovered": false,
+          "worst_stage": "Cardiorespiratory Arrest / Severe Bradycardia"
+        },
+        "final": {
+          "hr": 38,
+          "sbp": 46,
+          "dbp": 24,
+          "spo2": 60,
+          "rr": 4,
+          "temp": 40.2,
+          "consciousness": "unresponsive",
+          "stability": "critical",
+          "rhythm": "sinus_bradycardia"
+        },
+        "events_sha": "ddfe8153dfa94847f6c61c5c271c8e2aeeb71b4e90c7913b175e8c42c4d5258a"
+      },
+      "rescue": {
+        "score": 67,
+        "items": [
+          [
+            "iv_access",
+            "late"
+          ],
+          [
+            "dextrose_bolus_25",
+            "late"
+          ],
+          [
+            "artesunate_iv",
+            "on_time"
+          ]
+        ],
+        "harmful": [],
+        "outcome": {
+          "stabilised": true,
+          "recovered": true,
+          "settled_worse": {
+            "late_after": "Deepening Hypoglycaemic Coma"
+          },
+          "worst_stage": "Deepening Hypoglycaemic Coma"
+        },
+        "final": {
+          "hr": 101,
+          "sbp": 102,
+          "dbp": 62,
+          "spo2": 95,
+          "rr": 22,
+          "temp": 39.8,
+          "consciousness": "altered",
+          "stability": "stable",
+          "rhythm": "sinus_tachycardia"
+        },
+        "events_sha": "6df218d9d693a67da0506ce5478606360094ff38605020665c91f898fea3517a"
       }
     }
   },
@@ -824,9 +1468,267 @@
       }
     }
   },
+  "3-day-old-newborn-who-stopped-feeding-and-feels-cold": {
+    "plan_sha": "b565bf8493a546789b8a8f5d9112c6950a1c3044c9e03c060dc713485a7c2967",
+    "compiled_sha": "5fb8e7d47e753555f343d7b364960a9f545a5994ee102c6d63b9cc306217e503",
+    "playthroughs": {
+      "untreated": {
+        "score": 0,
+        "items": [
+          [
+            "place_under_radiant_warmer",
+            "missed"
+          ],
+          [
+            "oxygen_neonate",
+            "missed"
+          ],
+          [
+            "iv_access_neonate",
+            "missed"
+          ],
+          [
+            "dextrose_10_bolus",
+            "missed"
+          ],
+          [
+            "crystalloid_bolus_neonatal",
+            "missed"
+          ],
+          [
+            "empiric_iv_antibiotics",
+            "missed"
+          ]
+        ],
+        "harmful": [],
+        "outcome": {
+          "stabilised": false,
+          "recovered": false,
+          "worst_stage": "Profound bradycardic collapse and agonal respirations"
+        },
+        "final": {
+          "hr": 24,
+          "sbp": 40,
+          "dbp": 20,
+          "spo2": 50,
+          "rr": 4,
+          "temp": 34.1,
+          "consciousness": "unresponsive",
+          "stability": "critical",
+          "rhythm": "sinus_bradycardia"
+        },
+        "events_sha": "e4241e0c75f8632745679c6bf6c3563bb92baf50edc246e81577c8f895b92efb"
+      },
+      "correct": {
+        "score": 100,
+        "items": [
+          [
+            "place_under_radiant_warmer",
+            "on_time"
+          ],
+          [
+            "oxygen_neonate",
+            "on_time"
+          ],
+          [
+            "iv_access_neonate",
+            "on_time"
+          ],
+          [
+            "dextrose_10_bolus",
+            "on_time"
+          ],
+          [
+            "crystalloid_bolus_neonatal",
+            "on_time"
+          ],
+          [
+            "empiric_iv_antibiotics",
+            "on_time"
+          ]
+        ],
+        "harmful": [],
+        "outcome": {
+          "stabilised": true,
+          "recovered": true,
+          "worst_stage": "Progressive shock and worsening hypothermia"
+        },
+        "final": {
+          "hr": 142,
+          "sbp": 66,
+          "dbp": 38,
+          "spo2": 96,
+          "rr": 52,
+          "temp": 36.6,
+          "consciousness": "alert",
+          "stability": "stable",
+          "rhythm": "sinus_normal"
+        },
+        "events_sha": "63212eae562f76753bd3a48c767850b8cd23a32b539d2f5653e7bfc10e85fd7d"
+      },
+      "harmful": {
+        "score": 55,
+        "items": [
+          [
+            "place_under_radiant_warmer",
+            "on_time"
+          ],
+          [
+            "oxygen_neonate",
+            "on_time"
+          ],
+          [
+            "iv_access_neonate",
+            "on_time"
+          ],
+          [
+            "dextrose_10_bolus",
+            "on_time"
+          ],
+          [
+            "crystalloid_bolus_neonatal",
+            "on_time"
+          ],
+          [
+            "empiric_iv_antibiotics",
+            "on_time"
+          ]
+        ],
+        "harmful": [
+          "oral_feed_attempt",
+          "rapid_large_fluid_bolus",
+          "delay_for_lumbar_puncture"
+        ],
+        "outcome": {
+          "stabilised": true,
+          "recovered": false,
+          "unsafe_at_end": [
+            "SpO₂ 84%"
+          ],
+          "settled_worse": {
+            "harms": [
+              "Feed him by mouth",
+              "Repeated fast fluid boluses",
+              "Lumbar puncture before antibiotics"
+            ]
+          },
+          "worst_stage": "Progressive shock and worsening hypothermia"
+        },
+        "final": {
+          "hr": 132,
+          "sbp": 66,
+          "dbp": 38,
+          "spo2": 84,
+          "rr": 60,
+          "temp": 36.6,
+          "consciousness": "alert",
+          "stability": "stable",
+          "rhythm": "sinus_normal"
+        },
+        "events_sha": "75e6b0307600c73a0db8c1233e6a35273c5aba8502ddeca3116ff74d7691aa91"
+      },
+      "late": {
+        "score": 25,
+        "items": [
+          [
+            "place_under_radiant_warmer",
+            "late"
+          ],
+          [
+            "oxygen_neonate",
+            "late"
+          ],
+          [
+            "iv_access_neonate",
+            "late"
+          ],
+          [
+            "dextrose_10_bolus",
+            "missed"
+          ],
+          [
+            "crystalloid_bolus_neonatal",
+            "missed"
+          ],
+          [
+            "empiric_iv_antibiotics",
+            "missed"
+          ]
+        ],
+        "harmful": [],
+        "outcome": {
+          "stabilised": false,
+          "recovered": false,
+          "worst_stage": "Profound bradycardic collapse and agonal respirations"
+        },
+        "final": {
+          "hr": 24,
+          "sbp": 40,
+          "dbp": 20,
+          "spo2": 56,
+          "rr": 4,
+          "temp": 34.9,
+          "consciousness": "unresponsive",
+          "stability": "critical",
+          "rhythm": "sinus_bradycardia"
+        },
+        "events_sha": "b24c6cad2e196a0169dc42b4bff9d22eeed8f96c2ad2d3ea74c5809a5ce9137d"
+      },
+      "rescue": {
+        "score": 67,
+        "items": [
+          [
+            "place_under_radiant_warmer",
+            "late"
+          ],
+          [
+            "oxygen_neonate",
+            "late"
+          ],
+          [
+            "iv_access_neonate",
+            "late"
+          ],
+          [
+            "dextrose_10_bolus",
+            "late"
+          ],
+          [
+            "crystalloid_bolus_neonatal",
+            "on_time"
+          ],
+          [
+            "empiric_iv_antibiotics",
+            "on_time"
+          ]
+        ],
+        "harmful": [],
+        "outcome": {
+          "stabilised": true,
+          "recovered": true,
+          "settled_worse": {
+            "late_after": "Decompensated septic shock and severe lethargy"
+          },
+          "worst_stage": "Decompensated septic shock and severe lethargy"
+        },
+        "final": {
+          "hr": 155,
+          "sbp": 61,
+          "dbp": 34,
+          "spo2": 93,
+          "rr": 56,
+          "temp": 36.1,
+          "consciousness": "drowsy",
+          "stability": "stable",
+          "rhythm": "sinus_normal"
+        },
+        "events_sha": "fd0e8eaab03e723b2ddc1cf1374e165ec1aaea89a2816e575abf2be80ae7f330"
+      }
+    }
+  },
   "32-year-old-man-brought-in-fitting": {
-    "plan_sha": "1a8a9fad60d6757ea7617bbdf946df41ff3ce4a2093726cba3fb5111a73731dd",
-    "compiled_sha": "eb5aa604b4945b2e3d3587220cf1dfc4dc58741c128425cfae68603458cb5371",
+    "plan_sha": "54f9e09798ea1c7bbae4abacc096c7b4bc5cdc34e96c6d17336ae75cac419ab9",
+    "compiled_sha": "544a929bbbd1007a0b6996332b033dba6881968708fd426c6f7a1a6e80613136",
     "playthroughs": {
       "untreated": {
         "score": 0,
@@ -1221,8 +2123,8 @@
     }
   },
   "36-year-old-man-with-sudden-breathlessness": {
-    "plan_sha": "9cd2319ead0789e3da713db40284d19d22d7a9a2549946759c5ca7725dcddb8d",
-    "compiled_sha": "b22bf93c00eb3dda339fe1de1cdf02301e59d1ee0fae1d5c9a8047a29e596835",
+    "plan_sha": "652b3e43ef5c119200fdae0b560223ab632e21de29ee27ce917337385faaf3cc",
+    "compiled_sha": "f58963666d1a0470a159c8a2bd4985776adfcba3f38c1d8d1c1a2cd980cab202",
     "playthroughs": {
       "untreated": {
         "score": 0,
@@ -1258,6 +2160,10 @@
           [
             "adrenaline_infusion_low_dose",
             "not_needed"
+          ],
+          [
+            "bag_mask_then_intubation",
+            "missed"
           ]
         ],
         "harmful": [],
@@ -1277,7 +2183,7 @@
           "stability": "critical",
           "rhythm": "sinus_tachycardia"
         },
-        "events_sha": "a77906b6fd680e6a606fc5c1ebe5628da3d338cedbdbb3fe534de0f327079ac9"
+        "events_sha": "121a32522da8a86aee33a742638d532760a9ad13458a77c7c6fd297afd1c23db"
       },
       "correct": {
         "score": 100,
@@ -1312,6 +2218,10 @@
           ],
           [
             "adrenaline_infusion_low_dose",
+            "not_needed"
+          ],
+          [
+            "bag_mask_then_intubation",
             "not_needed"
           ]
         ],
@@ -1368,6 +2278,10 @@
           ],
           [
             "adrenaline_infusion_low_dose",
+            "not_needed"
+          ],
+          [
+            "bag_mask_then_intubation",
             "not_needed"
           ]
         ],
@@ -1427,7 +2341,11 @@
           ],
           [
             "adrenaline_infusion_low_dose",
-            "not_due"
+            "missed"
+          ],
+          [
+            "bag_mask_then_intubation",
+            "missed"
           ]
         ],
         "harmful": [],
@@ -1447,10 +2365,10 @@
           "stability": "critical",
           "rhythm": "sinus_tachycardia"
         },
-        "events_sha": "c1d57e9fff4d14d69f279c5fd595de5b64f533a8a0a7b75c721955ccc50762c3"
+        "events_sha": "7aa1bbd686afe2080a4962611945f99ac6a30b42a815592c535aca0e7db83e1e"
       },
       "rescue": {
-        "score": 25,
+        "score": 69,
         "items": [
           [
             "im_adrenaline_0_5mg",
@@ -1483,32 +2401,40 @@
           [
             "adrenaline_infusion_low_dose",
             "on_time"
+          ],
+          [
+            "bag_mask_then_intubation",
+            "on_time"
           ]
         ],
         "harmful": [],
         "outcome": {
-          "stabilised": false,
+          "stabilised": true,
           "recovered": false,
-          "worst_stage": "Peri-arrest"
+          "unsafe_at_end": [
+            "unresponsive"
+          ],
+          "worst_stage": "Peri-arrest",
+          "path": "Refractory pathway: adrenaline infusion, with fluids and lying flat"
         },
         "final": {
-          "hr": 120,
-          "sbp": 94,
-          "dbp": 54,
-          "spo2": 84,
-          "rr": 7,
+          "hr": 121,
+          "sbp": 91,
+          "dbp": 52,
+          "spo2": 97,
+          "rr": 13,
           "temp": 37.8,
           "consciousness": "unresponsive",
           "stability": "critical",
           "rhythm": "sinus_tachycardia"
         },
-        "events_sha": "07caad271c9ad3211c8a44098f5ec8f3c9a139620957a9b973ef331a3bee2a2f"
+        "events_sha": "8b8e6e8257e1ef140445e3fd9858533dda28ab91798843399599967848d65050"
       }
     }
   },
   "40-year-old-man-found-unconscious-at-home": {
-    "plan_sha": "9ee87d43b81dd2cb0dd60a5f37dc484e1e58cddf76af32bda9224c016ef4d284",
-    "compiled_sha": "4151c14c1d9ba1af8da4566a4225cfe241d694a13c70d49b65a254ff55d85ea4",
+    "plan_sha": "fcb908c1c41bfc0fa017f88c0bda50ecc920222a5a7826db9bab99a7f1b46e44",
+    "compiled_sha": "7be85a82aa374fa02807d333e9365bd82787f5991fd6d67a6edcdae25daabd18",
     "playthroughs": {
       "untreated": {
         "score": 0,
@@ -1606,7 +2532,7 @@
           "stability": "stable",
           "rhythm": "sinus_tachycardia"
         },
-        "events_sha": "27842b4890832d0c2aa7b3b370af8cd6089dee7fdb27a5f1f1d3c8f1959b3919"
+        "events_sha": "0a010d7a26435abec3baadc59b58a838f3a1259262fc6e05e48593c18cd6d8df"
       },
       "harmful": {
         "score": 55,
@@ -1668,7 +2594,7 @@
           "stability": "stable",
           "rhythm": "sinus_tachycardia"
         },
-        "events_sha": "46b0e7e2639e08817de15d04b14ad5f2ce99476c409e74236f9fe6f210deeb5e"
+        "events_sha": "8b2bc543102dd7fce664226c59e140ddc3d6bbacd4c64665276440102dc8225a"
       },
       "late": {
         "score": 25,
@@ -1695,7 +2621,7 @@
           ],
           [
             "iv_antibiotics",
-            "on_time"
+            "late"
           ]
         ],
         "harmful": [],
@@ -1715,10 +2641,10 @@
           "stability": "critical",
           "rhythm": "sinus_tachycardia"
         },
-        "events_sha": "97dfa21965e3e897155ba553cdfa60e872dcc209bc7fd825bfad281553ffcb8f"
+        "events_sha": "fa354efb9914b516cb99dd9dec532392545104739326a81a4efe15e20fca1116"
       },
       "rescue": {
-        "score": 75,
+        "score": 67,
         "items": [
           [
             "iv_access",
@@ -1746,7 +2672,7 @@
           ],
           [
             "iv_antibiotics",
-            "on_time"
+            "late"
           ]
         ],
         "harmful": [],
@@ -1769,13 +2695,226 @@
           "stability": "stable",
           "rhythm": "sinus_tachycardia"
         },
-        "events_sha": "390128f75c57bc01be440e010d8b8c2b55aca573548abad3c1fcd546de297667"
+        "events_sha": "e6a6b0c75e93dc88c831adb83d5a470f11a2b4f1fe46cfa32fbad0563c04ccb9"
+      }
+    }
+  },
+  "42-year-old-worker-collapses-on-a-hot-day": {
+    "plan_sha": "b1758b0a711fbfd2fcba3488f54bd0616539ff09394227a08b454afb886bdb75",
+    "compiled_sha": "6f822d7f11e89e5bc48f8485ca56aead1770eeee7fff0d281dbdb177a1d89020",
+    "playthroughs": {
+      "untreated": {
+        "score": 0,
+        "items": [
+          [
+            "rapid_active_cooling",
+            "missed"
+          ],
+          [
+            "continuous_core_temp",
+            "missed"
+          ],
+          [
+            "iv_access",
+            "missed"
+          ],
+          [
+            "iv_fluids_guided",
+            "missed"
+          ]
+        ],
+        "harmful": [],
+        "outcome": {
+          "stabilised": false,
+          "recovered": false,
+          "worst_stage": "Terminal hyperpyrexic multi-organ failure"
+        },
+        "final": {
+          "hr": 168,
+          "sbp": 58,
+          "dbp": 32,
+          "spo2": 85,
+          "rr": 44,
+          "temp": 42,
+          "consciousness": "unresponsive",
+          "stability": "critical",
+          "rhythm": "sinus_tachycardia"
+        },
+        "events_sha": "f9a18a53fc3924c417cb9d01b26625c91587060d51df08cb1dec924fbc6f7275"
+      },
+      "correct": {
+        "score": 100,
+        "items": [
+          [
+            "rapid_active_cooling",
+            "on_time"
+          ],
+          [
+            "continuous_core_temp",
+            "on_time"
+          ],
+          [
+            "iv_access",
+            "on_time"
+          ],
+          [
+            "iv_fluids_guided",
+            "on_time"
+          ]
+        ],
+        "harmful": [],
+        "outcome": {
+          "stabilised": true,
+          "recovered": true,
+          "worst_stage": null
+        },
+        "final": {
+          "hr": 96,
+          "sbp": 112,
+          "dbp": 68,
+          "spo2": 98,
+          "rr": 18,
+          "temp": 38.6,
+          "consciousness": "alert",
+          "stability": "stable",
+          "rhythm": "sinus_tachycardia"
+        },
+        "events_sha": "4292c135b12491313d826af7e8388be7d030c3312bb7751440c9b1bbb956e560"
+      },
+      "harmful": {
+        "score": 70,
+        "items": [
+          [
+            "rapid_active_cooling",
+            "on_time"
+          ],
+          [
+            "continuous_core_temp",
+            "on_time"
+          ],
+          [
+            "iv_access",
+            "on_time"
+          ],
+          [
+            "iv_fluids_guided",
+            "on_time"
+          ]
+        ],
+        "harmful": [
+          "paracetamol_iv",
+          "delay_for_head_ct"
+        ],
+        "outcome": {
+          "stabilised": true,
+          "recovered": true,
+          "settled_worse": {
+            "harms": [
+              "Paracetamol to bring the temperature down",
+              "Send for a CT before cooling"
+            ]
+          },
+          "worst_stage": "Progressive encephalopathy and thermal shock"
+        },
+        "final": {
+          "hr": 103,
+          "sbp": 103,
+          "dbp": 62,
+          "spo2": 98,
+          "rr": 18,
+          "temp": 38.9,
+          "consciousness": "alert",
+          "stability": "stable",
+          "rhythm": "sinus_tachycardia"
+        },
+        "events_sha": "9eeb93964ba1f97185e328d626747e717444cd0cfb43955d1984c642fdfc6194"
+      },
+      "late": {
+        "score": 25,
+        "items": [
+          [
+            "rapid_active_cooling",
+            "late"
+          ],
+          [
+            "continuous_core_temp",
+            "late"
+          ],
+          [
+            "iv_access",
+            "late"
+          ],
+          [
+            "iv_fluids_guided",
+            "missed"
+          ]
+        ],
+        "harmful": [],
+        "outcome": {
+          "stabilised": false,
+          "recovered": false,
+          "worst_stage": "Terminal hyperpyrexic multi-organ failure"
+        },
+        "final": {
+          "hr": 150,
+          "sbp": 58,
+          "dbp": 32,
+          "spo2": 85,
+          "rr": 38,
+          "temp": 40.2,
+          "consciousness": "unresponsive",
+          "stability": "critical",
+          "rhythm": "sinus_tachycardia"
+        },
+        "events_sha": "ee3c7f6e61222d2b6bca68cd062e469a81dbe7fef325fe4fd4b1b13cb5ca54cf"
+      },
+      "rescue": {
+        "score": 63,
+        "items": [
+          [
+            "rapid_active_cooling",
+            "late"
+          ],
+          [
+            "continuous_core_temp",
+            "late"
+          ],
+          [
+            "iv_access",
+            "late"
+          ],
+          [
+            "iv_fluids_guided",
+            "on_time"
+          ]
+        ],
+        "harmful": [],
+        "outcome": {
+          "stabilised": true,
+          "recovered": true,
+          "settled_worse": {
+            "late_after": "Coma and severe circulatory collapse"
+          },
+          "worst_stage": "Coma and severe circulatory collapse"
+        },
+        "final": {
+          "hr": 117,
+          "sbp": 99,
+          "dbp": 59,
+          "spo2": 95,
+          "rr": 25,
+          "temp": 39.7,
+          "consciousness": "altered",
+          "stability": "stable",
+          "rhythm": "sinus_tachycardia"
+        },
+        "events_sha": "f42e5ff463b926bdd851412854d6e0731b7a1532c3544dee82b161b92753623d"
       }
     }
   },
   "45-year-old-woman-with-fever-who-has-become-confused": {
-    "plan_sha": "00ac95b38e2cefd2e7050e052111bf9d7df7671f8356370bb4d3cab517c4ad0f",
-    "compiled_sha": "54440f436d7f663e3b0c6c670bc815f71d43c2d874241724de334e000a394814",
+    "plan_sha": "ede47e023d21edcd5a915b699307f452f1a816e20d67225e1384f6390f8ec255",
+    "compiled_sha": "04f603017ace30ba7b369075950d2fb64b73c6002d5299973194dc3d7cc4d4ca",
     "playthroughs": {
       "untreated": {
         "score": 0,
@@ -2277,8 +3416,8 @@
     }
   },
   "48-year-old-man-who-suddenly-could-not-breathe-and-fainted": {
-    "plan_sha": "8e2c1ab8eb326f973031c5f6a584222ae3c699a8aae38f33bdccb889aa90f129",
-    "compiled_sha": "880dc79219e16b102ed2ba7b5f586d656a67a9bbd281bed1c718b36f8037730d",
+    "plan_sha": "64c0a58b73cf96645988d5496629fa3096e1eab1ab55c7acb1472fb9acf1431f",
+    "compiled_sha": "70c518b2eeb78cc4a4b2be8d3dac1aba65f26d9c11298a3bff8b8c3d72c3b4cf",
     "playthroughs": {
       "untreated": {
         "score": 0,

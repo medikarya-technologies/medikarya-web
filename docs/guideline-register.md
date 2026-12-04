@@ -198,8 +198,8 @@ Findings (GINA 2026):
   is hypotensive"; teaching and references updated.
 - **STEMI:** own items `clopidogrel_with_lysis` (300 mg, 75 mg above 75) and `anticoagulant_with_lysis` (enoxaparin
   30 mg IV then 1 mg/kg SC; UFH if unavailable); atropine cited to AHA 2025; tenecteplase half dose "above 75".
-- **Tension pneumothorax:** 4th or 5th intercostal space accepted; ATLS 11 and BTS 2023 noted (ATLS 11 site still a
-  one-line doctor check).
+- **Tension pneumothorax:** 4th or 5th intercostal space accepted; ATLS 11 and BTS 2023 noted. ATLS 11 site settled
+  2026-12-04 without a doctor (see "Doctor questions settled from sources" below).
 - **Hyperkalaemia:** UKKA July 2026 grades; new supportive item sodium zirconium cyclosilicate 10 g three times daily.
 - **Variceal bleed:** Baveno VIII throughout; FFP and platelets text follows it; new supportive items erythromycin
   250 mg IV and intubation before endoscopy; lactulose and airway in the written management; references added.
@@ -429,7 +429,24 @@ refuses automated download). Received 2026-10-29 from the user and filed: Baveno
 Hepatology issue; the other 41 items are research papers, not guidelines), AHA 2025 Part 9, ESC 2023 ACS, ESC 2026
 HF full text, ESGE 2026.
 
-ATLS 11 is a paid manual: ask a doctor for the needle decompression site in one line instead.
+### Doctor questions settled from sources (2026-12-04)
+
+- **Tension pneumothorax, ATLS 11 needle site.** The manual is paid, but the [ACS "What's new in ATLS 11"
+  page](https://www.facs.org/quality-programs/trauma/education/advanced-trauma-life-support/atls-11/) names only one
+  clinical change, the xABCDE algorithm, and no change to needle decompression. The [WJES 2025
+  meta-analysis](https://pmc.ncbi.nlm.nih.gov/articles/PMC12087068/) quotes ATLS as the 4th or 5th space, anterior
+  midaxillary line, 5 cm or 8 cm needle. It finds either the 5th space midaxillary or the 2nd space midclavicular
+  acceptable on the right (7 cm needle) and the 2nd space safer on the left (cardiac injury). The case is right-sided,
+  so its site stands. A basis line that the 400-character limit had cut mid-sentence was rewritten. The key point
+  now teaches the left-side caution. No scoring change.
+- **High-risk PE, alteplase shown working within a 25-minute encounter.** This is a teaching compression, so it is
+  the team's call. It is kept because it points the right way: in [PAIMS 2](https://pubmed.ncbi.nlm.nih.gov/1512328/)
+  (Dalla-Volta, J Am Coll Cardiol 1992;20:520-6), alteplase 100 mg over 2 hours reduced angiographic obstruction
+  within 2 hours and mean PA pressure from about 30 to 21 mmHg, while heparin alone did not. The "FOR CLINICIAN"
+  notes were replaced with this. No scoring change.
+- Golden recordings (`lib/simulation/__tests__/golden/live-plans.json`) re-recorded on purpose the same day. Plays
+  are unchanged except for anaphylaxis (airway item, 30 minutes) and DKA (8-hour step-down window). Five newer live
+  plans are now recorded.
 
 ## Still to do
 
