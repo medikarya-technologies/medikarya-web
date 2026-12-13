@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
-import { CLAIM_AFTER_MS, CLAIM_BEFORE_MS, GUEST_ID, claimable, guestOwner } from "../guest-claim";
+import { CLAIM_AFTER_MS, CLAIM_BEFORE_MS, GUEST_ID, claimable, guestOwner, streakAfterActivity } from "../guest-claim";
 
 describe("claimable", () => {
   const created = new Date("2026-11-11T10:00:00Z");
@@ -37,5 +37,22 @@ describe("guest ids", () => {
     assert.equal(GUEST_ID.test(crypto.randomUUID()), true);
     assert.equal(GUEST_ID.test("advisor:123"), false);
     assert.equal(GUEST_ID.test("user_2abc"), false);
+  });
+});
+
+describe("claimed guest activity", () => {
+  it("starts the streak at one for a newly claimed free case", () => {
+    assert.deepEqual(streakAfterActivity({}, "2026-12-13"), { currentStreak: 1, longestStreak: 1 });
+  });
+
+  it("continues yesterday's streak, but resets an older one", () => {
+    assert.deepEqual(
+      streakAfterActivity({ currentStreak: 4, longestStreak: 6, lastActiveDate: "2026-12-12" }, "2026-12-13"),
+      { currentStreak: 5, longestStreak: 6 },
+    );
+    assert.deepEqual(
+      streakAfterActivity({ currentStreak: 4, longestStreak: 6, lastActiveDate: "2026-12-10" }, "2026-12-13"),
+      { currentStreak: 1, longestStreak: 6 },
+    );
   });
 });
