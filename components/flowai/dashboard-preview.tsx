@@ -1,22 +1,6 @@
 "use client"
 
-// The demo video, without the "holographic theatre" wrapper (glass reflections, a mix-blend aurora glow, a
-// floor reflection, a mouse-tracked spotlight) that dressed up a plain YouTube embed as something more than it
-// is. Two things brought back after the first pass read as too plain: a restrained dot-grid texture (the same
-// idea the old page had, kept to one static, low-opacity layer instead of stacking three effects), and a real
-// picture behind the play button. The picture is not hotlinked to YouTube's own CDN any more — that thumbnail is
-// real (i.ytimg.com/vi/<id>/hqdefault.jpg, confirmed with curl), but a hotlinked youtube.com/ytimg.com image is
-// exactly the kind of third-party request ad blockers routinely strip, which is likely why it rendered as a flat
-// slate-900 fallback for the user testing this in their own browser. public/demo-thumbnail.jpg is that same real
-// frame, downloaded once and served from this origin, so no blocker can single it out. Since 2026-10-31 it is the
-// 1280x720 copy (maxresdefault.jpg) rather than the 480x360 one, which was blurry stretched across the frame.
-//
-// Re-added after being cut in the user's own consolidation pass — "watch the whole thing end to end" right
-// after the numbered moments close (debrief-section.tsx's 03/04), before the real-artifact proof section
-// (pilot-proof-section.tsx) and pricing. Background has flipped between plain enc-sheet and tinted brand-50
-// several times now as sections get reordered/inserted around it — currently enc-sheet again, since its
-// neighbours (debrief-section.tsx, tinted; pilot-proof-section.tsx, now also tinted) are both Tinted. Re-check
-// this file's own background against its actual current neighbours before trusting the comment history alone.
+// Serve the cover locally so ad blockers cannot strip a third-party YouTube thumbnail.
 
 import { useState } from "react"
 import Image from "next/image"
@@ -25,7 +9,7 @@ import { useScrollAnimation } from "@/lib/scroll-animation"
 import { Play } from "lucide-react"
 import { Eyebrow } from "@/components/cases/encounter-ui"
 
-const VIDEO_ID = "k_K8HfMhAIw"
+const VIDEO_ID = "7NX1UnuL_UQ"
 
 export function DashboardPreview() {
   const [isPlaying, setIsPlaying] = useState(false)
@@ -48,9 +32,9 @@ export function DashboardPreview() {
       />
 
       <div className={cn("relative mx-auto max-w-3xl px-4 text-center transition-all duration-700 ease-out", isVisible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0")}>
-        <Eyebrow className="text-brand-600">Two minutes</Eyebrow>
+        <Eyebrow className="text-brand-600">3 min 29 sec</Eyebrow>
         <h2 className="mt-3 text-3xl font-bold tracking-tight text-enc-ink sm:text-4xl">Watch a case, start to finish</h2>
-        <p className="mt-4 text-lg leading-relaxed text-enc-ink-2">History, examination, tests and a diagnosis: the real interface, not a walkthrough of slides.</p>
+        <p className="mt-4 text-lg leading-relaxed text-enc-ink-2">Follow the patient conversation, examination, tests, diagnosis and debrief, with each step explained.</p>
       </div>
 
       <div className={cn("relative mx-auto mt-12 max-w-4xl px-4 transition-all duration-700 ease-out", isVisible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0")} style={{ transitionDelay: isVisible ? "120ms" : "0ms" }}>
@@ -74,11 +58,11 @@ export function DashboardPreview() {
             />
           ) : (
             <>
-              <Image src="/demo-thumbnail.jpg" alt="" fill sizes="(max-width: 768px) 100vw, 820px" quality={85} className="object-cover transition-transform duration-700 group-hover:scale-105" />
+              <Image src="/demo-thumbnail-2026-12.png" alt="" fill sizes="(max-width: 768px) 100vw, 820px" quality={85} className="object-cover transition-transform duration-700 group-hover:scale-105" />
               {/* The cover is pale, so only a breath of shade: enough to lift the play button, not enough to turn it grey. */}
               <div className="absolute inset-0 bg-slate-900/5 transition-colors group-hover:bg-transparent" />
-              {/* lower left, so it never sits on the title the thumbnail itself carries */}
-              <span className="absolute bottom-4 left-4 flex items-center gap-2.5 rounded-full bg-white/95 py-2 pr-4 pl-2 shadow-lg transition-transform group-hover:scale-105 sm:bottom-5 sm:left-5">
+              {/* Keep the play button clear of the headline and badge on the cover. */}
+              <span className="absolute bottom-4 right-4 flex items-center gap-2.5 rounded-full bg-white/95 py-2 pr-4 pl-2 shadow-lg transition-transform group-hover:scale-105 sm:bottom-5 sm:right-5">
                 <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-600">
                   <Play className="ml-0.5 h-4 w-4 fill-white text-white" />
                 </span>
