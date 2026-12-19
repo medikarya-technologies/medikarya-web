@@ -3,6 +3,7 @@
 // The student's earlier attempts at this case, shown under the briefing: last score, how many
 // tries, and a way back into the feedback of any of them.
 
+import { formatDateIST } from "@/lib/date-time";
 import { useState } from "react"
 import { ChevronDown, ChevronUp, Eye } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -17,7 +18,7 @@ export interface AttemptSummary {
 }
 
 const formatDate = (dateString: string) =>
-  new Date(dateString).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" })
+  formatDateIST(dateString, { month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" })
 
 const isPendingScore = (attempt: AttemptSummary) => attempt.score === null || isProvisionalAttempt(attempt)
 

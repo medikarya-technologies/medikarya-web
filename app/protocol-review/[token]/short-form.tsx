@@ -3,6 +3,7 @@
 // The short follow-up page (lib/protocol-review/short.ts): the case and the flowchart with the professor's first
 // answers already in, then a handful of tick-box questions. Saves by itself like the long form; "Send" marks it sent.
 
+import { formatDateIST } from "@/lib/date-time";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react"
 import { CheckCircle2, Loader2, Send } from "lucide-react"
 import { SHORT_CARDS, SHORT_CASE, type ShortCard } from "@/lib/protocol-review/short"
@@ -107,7 +108,7 @@ export function ShortForm({ token, initial, caseView }: { token: string; initial
           </div>
         ) : submittedAt ? (
           <p className="mt-4 flex items-center gap-2 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-[15px] font-semibold text-emerald-900">
-            <CheckCircle2 className="h-5 w-5 shrink-0" /> Thank you. Sent on {new Date(submittedAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}. You can still change anything and send again.
+            <CheckCircle2 className="h-5 w-5 shrink-0" /> Thank you. Sent on {formatDateIST(submittedAt, { day: "numeric", month: "long", year: "numeric" })}. You can still change anything and send again.
           </p>
         ) : null}
       </div>

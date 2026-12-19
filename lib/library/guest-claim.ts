@@ -29,11 +29,15 @@ export function claimable(playedAt: Date | string, accountCreatedAt: Date | numb
   return played >= created - CLAIM_BEFORE_MS && played <= created + CLAIM_AFTER_MS;
 }
 
-/** The streak values after one completed case on `today`, using the dashboard's UTC calendar days. */
+/** The streak values after one completed case on `today`, an IST calendar date. */
 export function streakAfterActivity(
   profile: { currentStreak?: number | null; longestStreak?: number | null; lastActiveDate?: string | null },
   today: string,
 ): { currentStreak: number; longestStreak: number } {
+  if (profile.lastActiveDate === today) {
+    const currentStreak = Math.max(1, profile.currentStreak ?? 0);
+    return { currentStreak, longestStreak: Math.max(currentStreak, profile.longestStreak ?? 0) };
+  }
   const todayAtMidnight = new Date(`${today}T00:00:00.000Z`).getTime();
   const yesterday = Number.isFinite(todayAtMidnight)
     ? new Date(todayAtMidnight - 24 * 60 * 60 * 1000).toISOString().slice(0, 10)

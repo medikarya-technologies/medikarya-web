@@ -1,3 +1,4 @@
+import { formatDateIST } from "@/lib/date-time";
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { auth } from "@clerk/nextjs/server"
@@ -22,7 +23,7 @@ export const metadata = { title: "Pilot report" }
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? ""
-const longDay = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" })
+const longDay = (iso: string) => formatDateIST(iso, { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" })
 // The pass ends at midnight starting the day after its last day, so the last day is a moment before the end.
 const lastDay = (iso: string) => longDay(new Date(Date.parse(iso) - 1).toISOString())
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`

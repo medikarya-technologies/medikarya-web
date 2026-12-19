@@ -8,6 +8,7 @@
 // Three cards. On a wide screen the identity card stands on the left, as tall as the other two stacked on the right;
 // below that they sit in a row of two under a full-width identity card, and on a phone in one column.
 
+import { formatDateIST } from "@/lib/date-time";
 import Link from "next/link"
 import { ArrowRight, Settings2 } from "lucide-react"
 import { useClerk, useUser } from "@clerk/nextjs"
@@ -59,7 +60,7 @@ export function Profile({ initialStats, cases = [], progress = {}, userName }: P
 
   const email = user?.primaryEmailAddress?.emailAddress
   const phone = user?.primaryPhoneNumber?.phoneNumber
-  const since = user?.createdAt ? new Date(user.createdAt).toLocaleDateString("en-IN", { month: "long", year: "numeric" }) : undefined
+  const since = user?.createdAt ? formatDateIST(user.createdAt, { month: "long", year: "numeric" }) : undefined
 
   return (
     <PageContainer>

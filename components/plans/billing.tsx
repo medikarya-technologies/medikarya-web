@@ -4,6 +4,7 @@
 // way to cancel that keeps the plan to the end of the period already paid for. Beside it, the same "Your plan"
 // card as the dashboard, with today's usage.
 
+import { formatDateIST } from "@/lib/date-time";
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { AlertTriangle, CalendarClock, CreditCard, Loader2 } from "lucide-react"
@@ -37,7 +38,7 @@ export interface Subscription {
   cancelAt: string | null
 }
 
-const longDate = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })
+const longDate = (iso: string) => formatDateIST(iso, { day: "numeric", month: "long", year: "numeric" })
 
 /** preview: the dev preview page's made-up subscription, instead of fetching (undefined = fetch). */
 function useSubscription(preview?: Subscription | null) {

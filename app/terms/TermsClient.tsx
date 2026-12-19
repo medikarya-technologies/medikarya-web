@@ -1,5 +1,6 @@
 "use client"
 
+import { indiaDay } from "@/lib/date-time";
 import Link from "next/link"
 import { ArrowLeft, ShieldAlert } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -75,7 +76,7 @@ export default function TermsClient() {
             </main>
             <footer className="border-t py-8 bg-white">
                 <div className="container mx-auto px-4 text-center text-sm text-slate-500">
-                    &copy; {new Date().getFullYear()} MediKarya. All rights reserved.
+                    &copy; {indiaDay().slice(0, 4)} MediKarya. All rights reserved.
                 </div>
             </footer>
         </div>

@@ -1,3 +1,4 @@
+import { formatTimeIST } from "@/lib/date-time";
 import { auth } from "@clerk/nextjs/server"
 import Link from "next/link"
 import { redirect } from "next/navigation"
@@ -11,7 +12,7 @@ import { siteOrigin } from "@/lib/site-origin"
 export const dynamic = "force-dynamic"
 export const metadata = { title: "MedVenture × MediKarya feedback" }
 
-const when = (iso: string) => new Date(iso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" })
+const when = (iso: string) => formatTimeIST(iso, { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" })
 
 export default async function MedventureFeedbackAdminPage() {
   const { userId } = await auth()

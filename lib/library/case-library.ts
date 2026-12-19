@@ -14,6 +14,7 @@
 // Pure: no React, no I/O, no `@/` imports.
 
 import { isProvisionalAttempt } from "./attempt-quality";
+import { indiaDay } from "../date-time";
 
 export interface LibraryCase {
     id: string;
@@ -528,16 +529,14 @@ export function ledgerLabel(e: LedgerEntry): string {
 
 // ── Activity and trend ──────────────────────────────────────────────────────
 
-const localDay = (d: Date): number => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
-
-/** For each of the last seven days (oldest first, today last): did the student do anything that day? By the local calendar. */
+/** For each of the last seven IST days (oldest first, today last): did the student do anything that day? */
 export function weekActivity(timestamps: readonly string[], now: Date = new Date()): boolean[] {
-    const days = new Set<number>();
+    const days = new Set<string>();
     for (const t of timestamps) {
-        const d = new Date(t);
-        if (!Number.isNaN(d.getTime())) days.add(localDay(d));
+        const day = indiaDay(t);
+        if (day) days.add(day);
     }
-    return Array.from({ length: 7 }, (_, i) => days.has(localDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - (6 - i)))));
+    return Array.from({ length: 7 }, (_, i) => days.has(indiaDay(now.getTime() - (6 - i) * 86_400_000)));
 }
 
 /** The points of a trend line inside a `width` × `height` box, the first value at the left and the last at the right. */

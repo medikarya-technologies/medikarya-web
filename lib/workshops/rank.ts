@@ -1,6 +1,7 @@
 // The arithmetic behind a workshop's top scores (Admin → Top scores) and its participation certificates (Admin →
 // Workshop passes → Certificates). Pure, so it is tested; lib/workshops/server.ts reads the rows.
 
+import { formatDateIST } from "../date-time";
 import { isProvisionalAttempt } from "../library/attempt-quality";
 
 export interface AttemptRow {
@@ -96,7 +97,7 @@ export function finishedAll(rows: readonly AttemptRow[], required: readonly stri
 }
 
 const longDate = (day: string) =>
-  new Date(`${day}T12:00:00+05:30`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
+  formatDateIST(`${day}T12:00:00+05:30`, { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
 
 /**
  * The line under the event's name on a participation certificate: "…has taken part in the <title> held at <venue>

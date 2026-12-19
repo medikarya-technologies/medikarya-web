@@ -1,3 +1,4 @@
+import { formatDateIST } from "@/lib/date-time";
 import type { Metadata } from "next"
 import { supabaseServer } from "@/lib/supabase/server"
 import { isOpen, reviewForToken } from "@/lib/review/links"
@@ -47,7 +48,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ token: 
       <Shell>
         <Notice
           title="This case has been reviewed"
-          text={`${review.reviewer_name ?? "The reviewer"} ${review.decision === "approved" ? "approved it" : "asked for changes"} on ${new Date(review.decided_at!).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}. Thank you.`}
+          text={`${review.reviewer_name ?? "The reviewer"} ${review.decision === "approved" ? "approved it" : "asked for changes"} on ${formatDateIST(review.decided_at!, { day: "numeric", month: "long", year: "numeric" })}. Thank you.`}
         />
       </Shell>
     )

@@ -10,6 +10,7 @@
 // what is new at the bedside until they dismiss it (whats-new.tsx).
 // A student with no attempts yet gets the four steps of a case in place of a table of nothing.
 
+import { formatDateIST, indiaHour } from "@/lib/date-time";
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { ArrowRight, FlaskConical, Hand, MessageSquare, Stethoscope } from "lucide-react"
@@ -162,13 +163,13 @@ export function DashboardOverview({ initialStats, cases = [], progress = {}, use
   const stats = initialStats ?? NO_STATS
   const me = useDisplayName(userName)
 
-  // The greeting and the date depend on the visitor's clock, so they are filled in after the page loads.
+  // Fill the current IST date and greeting after mount so a midnight boundary cannot cause a hydration mismatch.
   const [now, setNow] = useState<Date | null>(null)
   useEffect(() => setNow(new Date()), [])
   // Someone who has seen the dashboard is never sent to the first-patient welcome after this.
   useEffect(() => markWelcomed(), [])
-  const greeting = now ? greetingFor(now.getHours()) : "Welcome back"
-  const today = now ? now.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" }) : "Dashboard"
+  const greeting = now ? greetingFor(indiaHour(now)) : "Welcome back"
+  const today = now ? formatDateIST(now, { weekday: "long", day: "numeric", month: "long" }) : "Dashboard"
 
   const summary = summarise(cases, progress)
   const byId = new Map(cases.map((c) => [c.id, c]))

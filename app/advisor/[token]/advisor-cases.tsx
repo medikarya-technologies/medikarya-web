@@ -3,6 +3,7 @@
 // An advisor's cases: the list chosen for them, the briefing and the bedside encounter (the same one students get),
 // and a box for what they think. Their attempts are saved under the invite's id, the way a guest's are on /try.
 
+import { formatDateIST } from "@/lib/date-time";
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { ArrowLeft, CheckCircle2, Clock, Loader2, Play, Send } from "lucide-react"
@@ -195,7 +196,7 @@ export function AdvisorCases({ token, inviteId, name, cases, played, feedback: s
         </div>
 
         <p className="text-center text-[13px] text-slate-500">
-          This link works until {new Date(expires).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}. No account is needed; please do not share it.
+          This link works until {formatDateIST(expires, { day: "numeric", month: "long", year: "numeric" })}. No account is needed; please do not share it.
         </p>
       </div>
     </main>

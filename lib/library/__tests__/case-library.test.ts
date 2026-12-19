@@ -505,9 +505,9 @@ describe("record: XP, case by case", () => {
 });
 
 describe("record: activity and trend", () => {
-    it("marks the days of the last week you did something, by the local calendar", () => {
-        const now = new Date(2026, 8, 21, 15, 30);
-        const at = (d: number, h = 12) => new Date(2026, 8, d, h).toISOString();
+    it("marks the days of the last week you did something, by the Indian calendar", () => {
+        const now = new Date("2026-09-21T15:30:00+05:30");
+        const at = (d: number, h = 12) => new Date(`2026-09-${d}T${String(h).padStart(2, "0")}:00:00+05:30`).toISOString();
         assert.deepEqual(weekActivity([at(21, 9), at(19), at(15)], now), [true, false, false, false, true, false, true], "today is last; the 15th is six days ago");
         assert.deepEqual(weekActivity([at(14)], now), [false, false, false, false, false, false, false], "seven days ago is outside the week");
         assert.deepEqual(weekActivity([], now), Array(7).fill(false));
@@ -516,10 +516,18 @@ describe("record: activity and trend", () => {
     });
 
     it("crosses a month boundary correctly", () => {
-        const now = new Date(2026, 9, 2, 10);
-        const days = weekActivity([new Date(2026, 8, 30, 20).toISOString(), new Date(2026, 9, 1, 8).toISOString()], now);
+        const now = new Date("2026-10-02T10:00:00+05:30");
+        const days = weekActivity(["2026-09-30T20:00:00+05:30", "2026-10-01T08:00:00+05:30"], now);
         // the last seven days are Sep 26, 27, 28, 29, 30, Oct 1, Oct 2
         assert.deepEqual(days, [false, false, false, false, true, true, false]);
+    });
+
+    it("changes today and yesterday at IST midnight, even when UTC is still the previous day", () => {
+        const now = new Date("2026-12-31T18:31:00Z");
+        assert.equal(relativeDay("2026-12-31T18:29:00Z", now.getTime()), "yesterday");
+        assert.equal(relativeDay("2026-12-31T18:30:00Z", now.getTime()), "today");
+        assert.deepEqual(weekActivity(["2026-12-31T18:29:00Z"], now), [false, false, false, false, false, true, false]);
+        assert.deepEqual(weekActivity(["2026-12-31T18:30:00Z"], now), [false, false, false, false, false, false, true]);
     });
 
     it("draws a trend line inside its box, first value left and last value right", () => {

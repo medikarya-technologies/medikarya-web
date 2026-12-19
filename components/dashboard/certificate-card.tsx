@@ -3,6 +3,7 @@
 // A workshop certificate on the dashboard: what it is for, a link to the printable certificate (it opens on the Case
 // Studio, where every MediKarya certificate lives), and what to type into LinkedIn. Only shown to students who have one.
 
+import { formatDateIST } from "@/lib/date-time";
 import { Award, ExternalLink } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Eyebrow, Paper } from "@/components/cases/encounter-ui"
@@ -19,7 +20,7 @@ export interface MyCertificate {
   verifyUrl: string
 }
 
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" })
+const day = (iso: string) => formatDateIST(iso, { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" })
 
 export function CertificateCard({ certificates }: { certificates: MyCertificate[] }) {
   if (certificates.length === 0) return null

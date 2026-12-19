@@ -45,6 +45,13 @@ describe("claimed guest activity", () => {
     assert.deepEqual(streakAfterActivity({}, "2026-12-13"), { currentStreak: 1, longestStreak: 1 });
   });
 
+  it("keeps the streak when more than one case is completed on the same Indian day", () => {
+    assert.deepEqual(
+      streakAfterActivity({ currentStreak: 4, longestStreak: 6, lastActiveDate: "2026-12-13" }, "2026-12-13"),
+      { currentStreak: 4, longestStreak: 6 },
+    );
+  });
+
   it("continues yesterday's streak, but resets an older one", () => {
     assert.deepEqual(
       streakAfterActivity({ currentStreak: 4, longestStreak: 6, lastActiveDate: "2026-12-12" }, "2026-12-13"),

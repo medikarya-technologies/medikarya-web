@@ -1,3 +1,4 @@
+import { formatDateIST } from "@/lib/date-time";
 import type { Metadata } from "next"
 import Link from "next/link"
 import { auth } from "@clerk/nextjs/server"
@@ -17,7 +18,7 @@ export const metadata: Metadata = { title: "Join the workshop", robots: { index:
 
 type Props = { params: Promise<{ code: string }> }
 
-const longDate = (iso: string | Date) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" })
+const longDate = (iso: string | Date) => formatDateIST(iso, { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" })
 const lastDay = (endsAt: string) => new Date(Date.parse(endsAt) - 1)
 
 function Shell({ children }: { children: React.ReactNode }) {

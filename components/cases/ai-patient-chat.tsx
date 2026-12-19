@@ -1,5 +1,6 @@
 "use client"
 
+import { formatTimeIST } from "@/lib/date-time";
 import { useState, useRef, useEffect, type ReactNode, type RefObject } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -300,7 +301,7 @@ export function AIPatientChat({ caseData, onMessageSent, chatHistory, coverage, 
               >
                 <p className="whitespace-pre-wrap break-words">{message.content}</p>
                 <span className="block text-[10px] opacity-50 mt-1">
-                  {message.timestamp.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                  {formatTimeIST(message.timestamp, { hour: "2-digit", minute: "2-digit" })}
                 </span>
               </div>
             </div>
@@ -423,7 +424,7 @@ interface BedsideChatViewProps {
   patientAvatar?: ReactNode
 }
 
-const clock = (d: Date) => d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+const clock = (d: Date) => formatTimeIST(d, { hour: "2-digit", minute: "2-digit" })
 
 function BedsideChatView({
   messages,

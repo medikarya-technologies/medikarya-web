@@ -1,3 +1,4 @@
+import { formatDateTimeIST } from "@/lib/date-time";
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { auth } from "@clerk/nextjs/server"
@@ -63,7 +64,7 @@ const LABEL = "text-[11px] font-bold uppercase tracking-[0.1em] text-slate-500"
 
 function formatDateTime(dateStr: string | null) {
   if (!dateStr) return "—"
-  return new Date(dateStr).toLocaleString("en-IN", {
+  return formatDateTimeIST(dateStr, {
     day: "numeric",
     month: "short",
     year: "numeric",

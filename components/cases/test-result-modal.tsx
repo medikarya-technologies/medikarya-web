@@ -1,5 +1,6 @@
 "use client"
 
+import { formatDateIST, formatDateTimeIST } from "@/lib/date-time";
 import {
   Dialog,
   DialogContent,
@@ -105,7 +106,7 @@ export function TestResultModal({ isOpen, onClose, test, result, simulationOrder
                 {test.name}
               </DialogTitle>
               <DialogDescription className="text-xs sm:text-sm text-slate-600">
-                {new Date(result.completedAt).toLocaleDateString()}
+                {formatDateIST(result.completedAt)}
               </DialogDescription>
             </div>
             <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
@@ -254,10 +255,10 @@ export function TestResultModal({ isOpen, onClose, test, result, simulationOrder
                   <span className="font-medium">Category:</span> {result.category}
                 </div>
                 <div>
-                  <span className="font-medium">Ordered:</span> {new Date(test.orderedAt).toLocaleString()}
+                  <span className="font-medium">Ordered:</span> {formatDateTimeIST(test.orderedAt)}
                 </div>
                 <div>
-                  <span className="font-medium">Completed:</span> {new Date(result.completedAt).toLocaleString()}
+                  <span className="font-medium">Completed:</span> {formatDateTimeIST(result.completedAt)}
                 </div>
               </div>
             </div>

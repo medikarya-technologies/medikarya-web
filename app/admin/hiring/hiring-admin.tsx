@@ -3,6 +3,7 @@
 // Admin → Hiring batches: make a batch, then copy its two links. The invite goes to the candidates; the results link
 // only to the hospital, since anyone with it can read the results.
 
+import { formatDateIST } from "@/lib/date-time";
 import { useState, useTransition } from "react"
 import Link from "next/link"
 import { Check, Copy, ExternalLink, Loader2, Plus, Power, Send } from "lucide-react"
@@ -18,7 +19,7 @@ const field = "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2
 const primary = "inline-flex items-center justify-center gap-2 rounded-lg bg-sky-600 px-4 py-2.5 text-[14.5px] font-semibold text-white hover:bg-sky-700 disabled:opacity-50"
 const quiet = "inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-[13.5px] font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50"
 
-const day = (at: string | Date) => new Date(at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })
+const day = (at: string | Date) => formatDateIST(at, { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })
 /** A batch closes at midnight; the last day to join is the one before. */
 const lastDay = (closesAt: string) => new Date(Date.parse(closesAt) - 1)
 

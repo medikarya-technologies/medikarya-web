@@ -1,3 +1,4 @@
+import { formatDateIST } from "@/lib/date-time";
 import type { Metadata } from "next"
 import Link from "next/link"
 import { BadgeCheck, CircleSlash, SearchX } from "lucide-react"
@@ -144,7 +145,7 @@ export default async function VerifyPage({ params }: Props) {
     )
   }
 
-  const issued = new Date(certificate.issuedAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" })
+  const issued = formatDateIST(certificate.issuedAt, { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" })
 
   return (
     <Shell>

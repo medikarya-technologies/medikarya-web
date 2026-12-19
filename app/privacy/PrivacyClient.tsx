@@ -1,5 +1,6 @@
 "use client"
 
+import { indiaDay } from "@/lib/date-time";
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -50,7 +51,7 @@ export default function PrivacyClient() {
                     <p>We will post changes on this page and update the date above. Material changes will be communicated through the service or by email where appropriate. Questions or privacy requests: <a href="mailto:privacy@medikarya.in">privacy@medikarya.in</a>. See our <Link href="/cookies">Cookie Policy and controls</Link>.</p>
                 </article>
             </main>
-            <footer className="border-t bg-white py-8 text-center text-sm text-slate-500">© {new Date().getFullYear()} MediKarya. All rights reserved.</footer>
+            <footer className="border-t bg-white py-8 text-center text-sm text-slate-500">© {indiaDay().slice(0, 4)} MediKarya. All rights reserved.</footer>
         </div>
     )
 }

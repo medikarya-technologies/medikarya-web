@@ -2,6 +2,7 @@
 
 // One case on Admin → Live cases: where it stands, and the next thing to do with it.
 
+import { formatDateIST } from "@/lib/date-time";
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
@@ -39,7 +40,7 @@ export interface LiveCase {
 
 const quiet = "inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-[13.5px] font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50"
 const primary = "inline-flex items-center justify-center gap-1.5 rounded-lg bg-sky-600 px-3.5 py-2 text-[14px] font-semibold text-white hover:bg-sky-700 disabled:opacity-50"
-const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }) : "")
+const day = (iso: string | null) => (iso ? formatDateIST(iso, { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }) : "")
 
 function Badge({ tone, children }: { tone: "slate" | "amber" | "emerald" | "rose" | "sky"; children: React.ReactNode }) {
   const tones = { slate: "bg-slate-100 text-slate-700", amber: "bg-amber-100 text-amber-900", emerald: "bg-emerald-600 text-white", rose: "bg-rose-100 text-rose-900", sky: "bg-sky-100 text-sky-900" }

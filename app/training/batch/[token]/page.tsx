@@ -1,3 +1,4 @@
+import { formatDateIST } from "@/lib/date-time";
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
@@ -20,8 +21,8 @@ export const metadata: Metadata = { title: "Candidates' results", robots: { inde
 
 type Props = { params: Promise<{ token: string }> }
 
-const longDate = (at: number) => new Date(at).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" })
-const shortDate = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" })
+const longDate = (at: number) => formatDateIST(at, { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" })
+const shortDate = (iso: string) => formatDateIST(iso, { day: "numeric", month: "short", timeZone: "Asia/Kolkata" })
 
 const STATUS_TONE: Record<BatchRow["status"], string> = {
   finished: "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300",

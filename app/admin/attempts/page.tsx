@@ -1,3 +1,4 @@
+import { formatDateIST } from "@/lib/date-time";
 import { auth } from "@clerk/nextjs/server"
 import { redirect } from "next/navigation"
 import { supabaseServer } from "@/lib/supabase/server"
@@ -12,7 +13,7 @@ export const dynamic = "force-dynamic"
 
 function formatDate(dateStr: string | null) {
     if (!dateStr) return "—"
-    return new Date(dateStr).toLocaleDateString("en-IN", {
+    return formatDateIST(dateStr, {
         day: "numeric", month: "short", year: "numeric",
         hour: "2-digit", minute: "2-digit"
     })

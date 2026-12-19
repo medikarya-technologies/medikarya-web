@@ -6,6 +6,7 @@
 // portrait is the one the bedside rail will show, resolved from the same appearance, so the student
 // meets the same person before and after pressing Start.
 
+import { formatDateTimeIST } from "@/lib/date-time";
 import { useMemo } from "react"
 import { cn, formatPatientAge } from "@/lib/utils"
 import { appearanceAtArrival } from "@/lib/simulation/arrival"
@@ -82,13 +83,12 @@ function arrivalCells(v: NonNullable<PatientCardProps["patient"]["vitalSigns"]>)
   ]
 }
 
-// The time is the one the case was written with, not the viewer's local time: a simulated patient
-// does not arrive at a different hour for a student in another time zone.
+// The recorded arrival is displayed in IST for every student, independent of their browser.
 function arrivedAt(admissionDate: string | null | undefined): string | null {
   if (!admissionDate) return null
   const d = new Date(admissionDate)
   if (Number.isNaN(d.getTime())) return null
-  return d.toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" })
+  return formatDateTimeIST(d, { month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" })
 }
 
 // "MRN-2024-003" already says what it is; "ED-0417-58" does not.

@@ -9,6 +9,7 @@
 //   live → View · Unpublish
 // That review of the converted case is the only approval.
 
+import { formatDateIST, formatDateTimeIST } from "@/lib/date-time";
 import { useState, useTransition } from "react"
 import Link from "next/link"
 import { Activity, AlertTriangle, CheckCircle2, Copy, ExternalLink, FileText, Loader2, MessageSquareWarning, Send, Sparkles, Undo2 } from "lucide-react"
@@ -42,8 +43,8 @@ export interface Converted {
   live: boolean
 }
 
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
-const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })
+const day = (iso: string) => formatDateIST(iso, { day: "numeric", month: "short", year: "numeric" })
+const when = (iso: string) => formatDateTimeIST(iso, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })
 
 export function StudioRow({ studioCase: c, converted }: { studioCase: StudioCaseSummary; converted: Converted | null }) {
   const [pending, start] = useTransition()

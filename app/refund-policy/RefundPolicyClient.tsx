@@ -4,6 +4,7 @@
 // subscriptions, monthly or yearly, cancel any time from Plan & billing, access to the end of the paid period.
 // Keep it true when any of that changes. The refund cases are the owner's decision; see section 4.
 
+import { indiaDay } from "@/lib/date-time";
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -92,7 +93,7 @@ export default function RefundPolicyClient() {
             </main>
             <footer className="border-t py-8 bg-white">
                 <div className="container mx-auto px-4 text-center text-sm text-slate-500">
-                    &copy; {new Date().getFullYear()} MediKarya. All rights reserved.
+                    &copy; {indiaDay().slice(0, 4)} MediKarya. All rights reserved.
                 </div>
             </footer>
         </div>

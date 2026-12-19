@@ -1,3 +1,4 @@
+import { formatDateIST, indiaDay } from "@/lib/date-time";
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { auth } from "@clerk/nextjs/server"
@@ -37,7 +38,7 @@ interface CaseRecord {
   payouts: StudioRecord["payouts"]
 }
 
-const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }) : "")
+const day = (iso: string | null) => (iso ? formatDateIST(iso, { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }) : "")
 const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`
 const PAYOUT_KIND = { case_published: "Case", review: "Review", re_review: "Re-review" } as const
 // The small name of a thing ("WRITTEN BY"), so the value under it is what the eye lands on.
@@ -147,7 +148,7 @@ export default async function CaseRecordsPage() {
             </p>
           </div>
           <CsvButton
-            filename={`medikarya-case-records-${new Date().toISOString().slice(0, 10)}.csv`}
+            filename={`medikarya-case-records-${indiaDay()}.csv`}
             header={["Case ID", "Title", "Status", "Came from", "Author", "Author details", "Published", "Plan reward", "Payouts", "Reviewer", "Reviewer position", "Decision", "Reviewed on", "Reviewed through", "Named publicly", "Comments"]}
             rows={csv}
           />

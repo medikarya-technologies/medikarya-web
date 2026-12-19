@@ -2,6 +2,7 @@
 
 // The working part of Admin → Workshop passes: give a batch, see who has signed up, add late registrations, remove one.
 
+import { formatDateIST } from "@/lib/date-time";
 import { useMemo, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
@@ -18,8 +19,8 @@ const primary = "inline-flex items-center justify-center gap-2 rounded-lg bg-sky
 const quiet = "inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-[13.5px] font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50"
 
 const day = (at: Date | string, year = true) =>
-  new Date(at).toLocaleDateString("en-IN", { day: "numeric", month: "short", ...(year ? { year: "numeric" } : {}), timeZone: "Asia/Kolkata" })
-const longDay = (at: Date) => at.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" })
+  formatDateIST(at, { day: "numeric", month: "short", ...(year ? { year: "numeric" } : {}), timeZone: "Asia/Kolkata" })
+const longDay = (at: Date) => formatDateIST(at, { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" })
 /** A pass ends at midnight; the last day it covers is the one before. */
 const lastDay = (endsAt: Date | string) => new Date(new Date(endsAt).getTime() - 1)
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`

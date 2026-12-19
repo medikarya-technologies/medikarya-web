@@ -1,3 +1,4 @@
+import { formatDateIST } from "@/lib/date-time";
 import type { Metadata } from "next"
 import { auth } from "@clerk/nextjs/server"
 import { CalendarClock, Eye, SearchX, ShieldCheck, Timer } from "lucide-react"
@@ -20,7 +21,7 @@ export const metadata: Metadata = { title: "Your assessment invite" }
 
 type Props = { params: Promise<{ code: string }> }
 
-const longDate = (at: number) => new Date(at).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" })
+const longDate = (at: number) => formatDateIST(at, { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" })
 /** A batch closes at midnight; the last day to join is the one before. */
 const lastDay = (closesAt: string) => longDate(Date.parse(closesAt) - 1)
 

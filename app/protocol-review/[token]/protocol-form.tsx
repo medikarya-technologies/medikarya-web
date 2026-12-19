@@ -3,6 +3,7 @@
 // The tick-and-send page. Answers save by themselves a moment after each change, and "Send my answers" marks them sent.
 // The professor can come back to the same link and change anything.
 
+import { formatDateIST } from "@/lib/date-time";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react"
 import { CheckCircle2, ChevronDown, Loader2, Send } from "lucide-react"
 import { PROTOCOL_CARDS, type ProtocolCard } from "@/lib/protocol-review/decisions"
@@ -82,7 +83,7 @@ export function ProtocolForm({ token, initial }: { token: string; initial: Initi
 
         {submittedAt && (
           <p className="mt-4 flex items-center gap-2 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-[15px] font-semibold text-emerald-900">
-            <CheckCircle2 className="h-5 w-5 shrink-0" /> Thank you. Your answers were sent on {new Date(submittedAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}. You can still change them below and send again.
+            <CheckCircle2 className="h-5 w-5 shrink-0" /> Thank you. Your answers were sent on {formatDateIST(submittedAt, { day: "numeric", month: "long", year: "numeric" })}. You can still change them below and send again.
           </p>
         )}
       </div>

@@ -6,6 +6,7 @@
 // Only for display: the limits are enforced when a case starts, so a stale value here can make a lock show late,
 // never let a case open that the plan does not include.
 
+import { formatDateIST } from "@/lib/date-time";
 import { useEffect, useSyncExternalStore } from "react"
 import { useAuth } from "@clerk/nextjs"
 import type { Plan } from "@/lib/plans/limits"
@@ -29,7 +30,7 @@ export interface PlanInfo {
 
 /** The last day free plan time covers, for "Free until …": a pass ends at midnight, so the day before. */
 export const freeUntil = (endsAt: string) =>
-  new Date(Date.parse(endsAt) - 1).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" })
+  formatDateIST(Date.parse(endsAt) - 1, { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" })
 
 /** Why the plan is free, after "Free until <date>": a published case, a workshop pass, or a gift. */
 export function freeBecause(grant: NonNullable<PlanInfo["grant"]>): string {

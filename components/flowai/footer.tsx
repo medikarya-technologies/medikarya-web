@@ -1,5 +1,6 @@
 "use client"
 
+import { indiaDay } from "@/lib/date-time";
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
@@ -153,7 +154,7 @@ export function Footer() {
 
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="text-sm text-enc-ink-2">
-            © {new Date().getFullYear()} MediKarya. All rights reserved.
+            © {indiaDay().slice(0, 4)} MediKarya. All rights reserved.
           </div>
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-enc-ink-2">
             <Link href="/privacy" className="hover:text-enc-ink transition-colors">

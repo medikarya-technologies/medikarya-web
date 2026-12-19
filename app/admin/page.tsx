@@ -1,3 +1,4 @@
+import { formatDateIST, indiaDay } from "@/lib/date-time";
 import { auth } from "@clerk/nextjs/server"
 import { redirect } from "next/navigation"
 import { supabaseServer } from "@/lib/supabase/server"
@@ -12,7 +13,7 @@ export const dynamic = "force-dynamic"
 
 function formatDate(dateStr: string | null) {
     if (!dateStr) return "—"
-    return new Date(dateStr).toLocaleDateString("en-IN", {
+    return formatDateIST(dateStr, {
         day: "numeric", month: "short", year: "numeric",
     })
 }
@@ -52,7 +53,7 @@ export default async function AdminPage() {
     const students = users?.filter(u => u.role === "student").length ?? 0
     const activeToday = users?.filter(u => {
         if (!u.last_active_date) return false
-        const today = new Date().toISOString().split("T")[0]
+        const today = indiaDay()
         return u.last_active_date === today
     }).length ?? 0
 

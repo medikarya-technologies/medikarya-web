@@ -132,7 +132,4 @@ export function explain(decision: Exclude<Decision, { ok: true }>): string {
   }
 }
 
-/** The calendar day in India, as YYYY-MM-DD. */
-export function indiaDay(at: Date = new Date()): string {
-  return new Date(at.getTime() + 330 * 60_000).toISOString().slice(0, 10);
-}
+export { indiaDay } from "../date-time";

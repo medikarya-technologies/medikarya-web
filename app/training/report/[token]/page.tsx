@@ -1,3 +1,4 @@
+import { formatDateIST } from "@/lib/date-time";
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { auth } from "@clerk/nextjs/server"
@@ -36,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-const longDate = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" })
+const longDate = (iso: string) => formatDateIST(iso, { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" })
 
 const BAND_STROKE = { ok: "text-enc-ok", warn: "text-enc-warn", crit: "text-enc-crit" } as const
 const BAND_FILL = { ok: "bg-enc-ok", warn: "bg-enc-warn", crit: "bg-enc-crit" } as const

@@ -1,5 +1,6 @@
 "use server";
 
+import { indiaDay } from "@/lib/date-time";
 import { EvaluationEngine } from "@/engine/evaluationEngine";
 import { debriefOf } from "@/lib/cases/views";
 import { auth } from "@clerk/nextjs/server";
@@ -12,7 +13,7 @@ import { checkAiAccess } from "@/lib/plans/access";
 import { activeInvite } from "@/lib/advisors/invites";
 import { scoreClassicAttempt, scoreForPersistence, scoreNursingAttempt, scoreRubricAttempt } from "@/lib/scoring/score-attempt";
 import { gradingAuditFor } from "@/lib/scoring/grading-audit";
-import { GUEST_ID, guestOwner } from "@/lib/library/guest-claim";
+import { GUEST_ID, guestOwner, streakAfterActivity } from "@/lib/library/guest-claim";
 import { guestIdForSave } from "@/lib/library/guest-claim-server";
 
 /** Scoring spends AI (classic cases) and records an attempt: same rules as the AI routes (lib/plans/access.ts). */
@@ -129,52 +130,22 @@ async function persistAttempt({ caseId, score, xpEarned, timeTaken, feedbackJson
                     .eq("clerk_user_id", userId)
                     .single();
 
-                const today = new Date();
-                const todayStr = today.toISOString().split('T')[0]; // YYYY-MM-DD
+                const todayStr = indiaDay();
 
                 if (profile) {
-                    const lastActive = profile.last_active_date ? new Date(profile.last_active_date) : null;
-
-                    let newCurrentStreak = profile.current_streak || 0;
-                    let newLongestStreak = profile.longest_streak || 0;
-
-                    if (!lastActive) {
-                        // First time ever saving a streak for existing profile
-                        newCurrentStreak = 1;
-                    } else {
-                        // Calculate difference in days (ignoring time zones for simplicity, using UTC dates usually better but local works for streaks)
-                        const lastActiveStr = lastActive.toISOString().split('T')[0];
-
-                        if (lastActiveStr !== todayStr) {
-                            // Not active yet today
-                            const msPerDay = 1000 * 60 * 60 * 24;
-                            // Reset parsing to midnight to strictly compare days elapsed
-                            const todayMidnight = new Date(todayStr).getTime();
-                            const lastActiveMidnight = new Date(lastActiveStr).getTime();
-                            const daysDifference = Math.floor((todayMidnight - lastActiveMidnight) / msPerDay);
-
-                            if (daysDifference === 1) {
-                                // Active yesterday -> streak continues
-                                newCurrentStreak += 1;
-                            } else if (daysDifference > 1) {
-                                // Missed a day -> streak resets
-                                newCurrentStreak = 1;
-                            }
-                            // if daysDifference === 0 somehow, do nothing (handled by !== todayStr but just in case)
-                        }
-                    }
-
-                    if (newCurrentStreak > newLongestStreak) {
-                        newLongestStreak = newCurrentStreak;
-                    }
+                    const streak = streakAfterActivity({
+                        currentStreak: profile.current_streak,
+                        longestStreak: profile.longest_streak,
+                        lastActiveDate: profile.last_active_date,
+                    }, todayStr);
 
                     // Update profile if date changed
                     if (profile.last_active_date !== todayStr) {
                         await supabaseServer
                             .from("user_profiles")
                             .update({
-                                current_streak: newCurrentStreak,
-                                longest_streak: newLongestStreak,
+                                current_streak: streak.currentStreak,
+                                longest_streak: streak.longestStreak,
                                 last_active_date: todayStr,
                                 updated_at: new Date().toISOString()
                             })

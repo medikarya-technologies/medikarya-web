@@ -1,5 +1,6 @@
 "use client"
 
+import { indiaDay } from "@/lib/date-time";
 import Link from "next/link"
 import { ArrowLeft, Cookie } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -22,6 +23,6 @@ export default function CookiesClient() {
                 <h2>More information</h2><p>See our <Link href="/privacy">Privacy Policy</Link> for details about the personal data we process, purposes, providers, retention, and how to contact us. Questions: <a href="mailto:privacy@medikarya.in">privacy@medikarya.in</a>.</p>
             </article>
         </main>
-        <footer className="border-t bg-white py-8 text-center text-sm text-slate-500">© {new Date().getFullYear()} MediKarya. All rights reserved.</footer>
+        <footer className="border-t bg-white py-8 text-center text-sm text-slate-500">© {indiaDay().slice(0, 4)} MediKarya. All rights reserved.</footer>
     </div>
 }

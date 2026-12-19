@@ -1,3 +1,4 @@
+import { formatDateIST } from "@/lib/date-time";
 // The LIVE PLAN of a case (lib/simulation/live-plan.ts) laid out for the clinician who signs it off: the untreated
 // course as a table of what the monitor shows at each minute, every treatment on the tray with what it does, what
 // stops the deterioration, where the patient settles, and what the numbers rest on. It is what runs: the engine's
@@ -321,7 +322,7 @@ export function LivePlanReport({ caseJson, arrival: given }: { caseJson: Json; a
         <p className={`mt-4 rounded-lg p-3 text-[14px] ${signOff.decision === "approved" ? "bg-emerald-100 text-emerald-950" : "bg-amber-100 text-amber-950"}`}>
           {signOff.decision === "approved" ? "Signed off" : "Changes asked for"}
           {signOff.reviewer_name ? ` by ${signOff.reviewer_name}` : " by a clinician"}
-          {signOff.decided_at ? ` on ${new Date(signOff.decided_at).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}` : ""}.
+          {signOff.decided_at ? ` on ${formatDateIST(signOff.decided_at, { day: "numeric", month: "long", year: "numeric" })}` : ""}.
           {signOff.comments && <span className="mt-1 block whitespace-pre-wrap">{signOff.comments}</span>}
         </p>
       )}

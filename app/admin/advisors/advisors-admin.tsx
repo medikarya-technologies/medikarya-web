@@ -2,6 +2,7 @@
 
 // The working part of Admin → Advisors: make a link, see who used it and what they said, and manage the board.
 
+import { formatDateIST } from "@/lib/date-time";
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { Check, Copy, ExternalLink, Loader2, Plus, ScrollText, UserPlus } from "lucide-react"
@@ -20,7 +21,7 @@ const LABEL = "text-[11px] font-bold uppercase tracking-[0.1em] text-slate-500"
 const field = "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-[15px] outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-200"
 const primary = "inline-flex items-center justify-center gap-2 rounded-lg bg-sky-600 px-4 py-2.5 text-[14.5px] font-semibold text-white hover:bg-sky-700 disabled:opacity-50"
 const quiet = "inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-[13.5px] font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50"
-const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }) : "")
+const day = (iso: string | null) => (iso ? formatDateIST(iso, { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }) : "")
 
 const EMPTY = { name: "", designation: "", department: "", institution: "", listed: true, certificate: true, inviteId: null as string | null }
 

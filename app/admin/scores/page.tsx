@@ -1,3 +1,4 @@
+import { formatTimeIST, formatDateIST } from "@/lib/date-time";
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { auth } from "@clerk/nextjs/server"
@@ -19,9 +20,9 @@ export const metadata = { title: "Top scores" }
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? ""
-const time = (iso: string) => new Date(iso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" })
+const time = (iso: string) => formatTimeIST(iso, { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" })
 const longDay = (day: string) =>
-  new Date(`${day}T12:00:00+05:30`).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" })
+  formatDateIST(`${day}T12:00:00+05:30`, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" })
 
 export default async function TopScoresPage({ searchParams }: Props) {
   const { userId } = await auth()

@@ -9,6 +9,7 @@
 // Every action checks the caller is an admin. Drafts never reach students: the library lists published cases only,
 // and only admins can open a draft (lib/plans/access.ts).
 
+import { formatDateIST } from "@/lib/date-time";
 import { auth, currentUser } from "@clerk/nextjs/server"
 import { headers } from "next/headers"
 import { revalidatePath, revalidateTag } from "next/cache"
@@ -436,7 +437,7 @@ async function rewardAuthor(email: string, caseId: string, adminId: string, publ
     }))
   )
   if (insertError) return `Reward not given: ${insertError.message}`
-  const until = (d: Date) => d.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })
+  const until = (d: Date) => formatDateIST(d, { day: "numeric", month: "long", year: "numeric" })
   const given = due.map((r) => `${months(r.months)} of ${plan(r.tier)} free, until ${until(r.endsAt)}`).join(", and ")
   return `${email} gets ${given} (for reaching ${published} published case${published === 1 ? "" : "s"}; it applies when they sign in to MediKarya with this email).`
 }

@@ -1,3 +1,4 @@
+import { indiaDay } from "@/lib/date-time";
 import "server-only";
 
 import { cookies } from "next/headers";
@@ -10,7 +11,7 @@ import { GUEST_COOKIE, GUEST_ID, claimable, guestOwner, streakAfterActivity } fr
  * at the time they are saved, so do it once they are safely attached to the account.
  */
 async function recordClaimedGuestActivity(userId: string): Promise<void> {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = indiaDay();
   const { data: profile, error } = await supabaseServer
     .from("user_profiles")
     .select("current_streak, longest_streak, last_active_date")
