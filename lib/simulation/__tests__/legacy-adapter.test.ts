@@ -699,6 +699,25 @@ describe("legacy adapter: a bedside encounter of a classic case", () => {
         assert.deepEqual(inputs.diagnosis.managementPlan, []);
         assert.deepEqual(inputs.orderedTests, []);
     });
+
+    it("preserves written reasoning and performed actions for the examiner without treating them as history", () => {
+        const events: ClinicalEvent[] = [
+            { type: "EXAM_PERFORMED", timestamp: 10, manoeuvre: "general", findings: "The documented examination finding." },
+            { type: "RESULT_INTERPRETED", timestamp: 20, testId: "blood-test", studentInterpretation: "The student's interpretation." },
+            { type: "INTERVENTION_GIVEN", timestamp: 30, action: "monitor", consequence: "Recorded action." },
+            { type: "DIAGNOSIS_SUBMITTED", timestamp: 40, primary: "A diagnosis", reasoning: "A treatment plan entered in the reasoning box." },
+            { type: "MANAGEMENT_SUBMITTED", timestamp: 40, steps: [] },
+        ];
+        const inputs = classicInputsFromEvents(events);
+        assert.deepEqual(inputs.diagnosis.supportingFindings, ["A treatment plan entered in the reasoning box."]);
+        assert.deepEqual(inputs.diagnosis.encounterEvidence, {
+            examinations: [{ timestamp: 10, manoeuvre: "general", findings: "The documented examination finding." }],
+            interpretations: [{ timestamp: 20, testId: "blood-test", interpretation: "The student's interpretation." }],
+            interventions: [{ timestamp: 30, action: "monitor" }],
+        });
+        assert.deepEqual(inputs.chatHistory, [], "actions and written answers must not become invented history questions");
+        assert.deepEqual(inputs.diagnosis.managementPlan, [], "preserve the original field rather than silently moving text");
+    });
 });
 
 // ── The real cases, when this machine has them ──────────────────────────────

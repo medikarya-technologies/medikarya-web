@@ -35,8 +35,18 @@ describe("rubric free-text checks", () => {
     });
 
     it("leaves out checks with nothing written for them", () => {
-        const keys = collectTextChecks(config, events).map((c) => c.key);
+        const keys = collectTextChecks(config, []).map((c) => c.key);
         assert.ok(!keys.some((k) => k.startsWith("plan_mentions:")), "no plan was submitted");
+    });
+
+    it("shows the examiner plans written in reasoning even with an empty plan box", () => {
+        const log: ClinicalEvent[] = [
+            { type: "DIAGNOSIS_SUBMITTED", timestamp: 1, primary: "Test", reasoning: "I would give aspirin" },
+            { type: "MANAGEMENT_SUBMITTED", timestamp: 2, steps: [] },
+        ];
+        const checks = collectTextChecks(config, log).filter(c => c.key.startsWith("plan_mentions:"));
+        assert.ok(checks.length > 0);
+        assert.ok(checks.every(c => c.studentText.includes("I would give aspirin")));
     });
 
     it("the prompt names every check key", () => {

@@ -129,6 +129,13 @@ export class EvaluationEngine {
                 extracted,
                 diagnosis: primaryDiagnosis,
                 management,
+                assessment: {
+                    differentials: diagnosis.differentials ?? [],
+                    supportingFindings: diagnosis.supportingFindings ?? [],
+                    missingInformation: diagnosis.missingInformation ?? [],
+                    encounterEvidence: diagnosis.encounterEvidence,
+                },
+                orderedTests: orderedTestItems,
                 criticalRedFlags,
                 coreManagementSteps: evalConfig?.management?.core_steps ?? [],
                 dangerousManagementSteps: evalConfig?.management?.dangerous_steps ?? [],

@@ -150,7 +150,7 @@ export function SimulationDebrief({ feedback, caseData, onExit, onReset, onQuizS
       icon: Activity,
       content: (
         <div className="space-y-4">
-          <DiagnosisCompare yours={sim.diagnosis?.studentDiagnosis} actual={sim.diagnosis?.groundTruth ?? ""} correct={!!sim.diagnosis?.isCorrect} />
+          <DiagnosisCompare yours={sim.diagnosis?.studentDiagnosis} actual={sim.diagnosis?.groundTruth ?? ""} correct={!!sim.diagnosis?.isCorrect} score={feedback.diagnosisScore} />
           <p className="text-sm text-enc-ink-3">Next: what you did well, what you missed, and why it mattered.</p>
         </div>
       ),

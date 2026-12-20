@@ -17,6 +17,11 @@ export interface ClassicDiagnosisInput {
     supportingFindings: string[];
     missingInformation: string[];
     managementPlan: string[];
+    encounterEvidence?: {
+        examinations: Array<{ timestamp: number; manoeuvre: string; findings: string }>;
+        interpretations: Array<{ timestamp: number; testId: string; interpretation: string }>;
+        interventions: Array<{ timestamp: number; action: string }>;
+    };
     submittedAt: string;
 }
 
@@ -65,6 +70,14 @@ export function classicInputsFromEvents(events: readonly ClinicalEvent[], now: D
                 .filter(Boolean),
             missingInformation: [],
             managementPlan: (plan?.steps ?? []).map((s) => s.trim()).filter(Boolean),
+            encounterEvidence: {
+                examinations: events.filter((e): e is Extract<ClinicalEvent, { type: "EXAM_PERFORMED" }> => e.type === "EXAM_PERFORMED")
+                    .map((e) => ({ timestamp: e.timestamp, manoeuvre: e.manoeuvre, findings: e.findings })),
+                interpretations: events.filter((e): e is Extract<ClinicalEvent, { type: "RESULT_INTERPRETED" }> => e.type === "RESULT_INTERPRETED")
+                    .map((e) => ({ timestamp: e.timestamp, testId: e.testId, interpretation: e.studentInterpretation })),
+                interventions: events.filter((e): e is Extract<ClinicalEvent, { type: "INTERVENTION_GIVEN" }> => e.type === "INTERVENTION_GIVEN")
+                    .map((e) => ({ timestamp: e.timestamp, action: e.action })),
+            },
             submittedAt: now.toISOString(),
         },
         orderedTests,

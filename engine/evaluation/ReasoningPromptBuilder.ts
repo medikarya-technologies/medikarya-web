@@ -12,6 +12,7 @@
 
 import { ExtractedConsultation, RedFlag, CoverageEntry } from "./types";
 import { historyPromptSection } from "./historyCoverage";
+import type { ClassicDiagnosisInput } from "../../lib/simulation/classic-inputs";
 
 interface PromptOptions {
     /** Pre-extracted consultation data from IntentExtractor */
@@ -20,6 +21,9 @@ interface PromptOptions {
     diagnosis: string;
     /** Student's management plan */
     management: string[];
+    /** Preserve the student's actual assessment and replayed actions, not just their diagnosis label. */
+    assessment?: Pick<ClassicDiagnosisInput, "differentials" | "supportingFindings" | "missingInformation" | "encounterEvidence">;
+    orderedTests?: ReadonlyArray<{ id: string; name: string }>;
     /** Critical red flags from evaluation_config.red_flags */
     criticalRedFlags: RedFlag[];
     /** No longer sent: version 1's keyword gaps were often wrong ("not asked" when it was), and the examiner now
@@ -61,7 +65,12 @@ export class ReasoningPromptBuilder {
         const studentData = JSON.stringify({
             consultationTranscript: extracted.transcript,
             submittedDiagnosis: diagnosis || null,
+            differentials: options.assessment?.differentials ?? [],
+            writtenReasoning: options.assessment?.supportingFindings ?? [],
+            acknowledgedMissingInformation: options.assessment?.missingInformation ?? [],
             managementPlan: management,
+            orderedTests: options.orderedTests ?? [],
+            encounterEvidence: options.assessment?.encounterEvidence ?? null,
         }, null, 2);
 
         // ── Format red flags WITH descriptions ───────────────────────────────
@@ -106,6 +115,8 @@ SCORING GUIDE:
 1. reasoningScore (0–30):
    Overall clinical reasoning quality. Did the student think systematically? Did they connect symptoms logically? Did they use findings to refine their differential?
    Penalise significantly if the student asked about something but completely ignored the patient's answer in their reasoning.
+   Read writtenReasoning, differentials and the documented examinations and result interpretations when judging reasoning.
+   Do not infer that a finding was examined or interpreted just because a test was ordered.
 
 2. diagnosisScore (0–15):
    Accepted answers: ${acceptedDx}
@@ -118,11 +129,17 @@ SCORING GUIDE:
 3. managementScore (0–10):
    Core expected steps: ${coreManagementSteps.join(", ") || "N/A"}
    Dangerous/incorrect steps to penalise: ${dangerousManagementSteps.join(", ") || "N/A"}
+   Read ALL submitted written fields for management content, including writtenReasoning. Credit a clinically relevant
+   plan even if it was entered in the reasoning box; do not deduct marks merely for its field placement. Do not invent
+   missing doses, routes, durations or safety advice. A written plan does not mean a bedside intervention was given;
+   actual live treatment and timing are scored separately from the documented intervention events.
 
 4. missedRedFlags:
    For each red flag below, assess whether the student semantically addressed it in the transcript.
    A question qualifies even if it uses lay language (e.g. "red colour in motion" counts for blood_in_stool).
    Return the intent slug ONLY for flags the student clearly never addressed.
+   Keep this consistent with historyCoverage: do not mark a flag missed if you credited the same information there.
+   Only the student's questions establish history coverage; examination findings and written plans do not count as questions.
    Red flags to assess:
 [
 ${redFlagLines || "  (none with present_in_case = true)"}

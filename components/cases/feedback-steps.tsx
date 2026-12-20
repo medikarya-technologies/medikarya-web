@@ -276,7 +276,8 @@ export function SubHeading({ children, icon: Icon, tone = "text-enc-ink" }: { ch
 }
 
 /** Step one: the student's diagnosis against the case's, with the verdict said in words as well as colour. */
-export function DiagnosisCompare({ yours, actual, correct }: { yours?: string; actual: string; correct: boolean }) {
+export function DiagnosisCompare({ yours, actual, correct, score }: { yours?: string; actual: string; correct: boolean; score?: number }) {
+  const partial = !correct && typeof score === "number" && score >= 5 && score < 12;
   return (
     <div className="overflow-hidden rounded-xl border border-enc-line">
       <div className="bg-enc-desk p-4">
@@ -292,7 +293,7 @@ export function DiagnosisCompare({ yours, actual, correct }: { yours?: string; a
             </span>
           ) : (
             <span className="inline-flex items-center gap-1 rounded-full bg-enc-warn-soft px-2 py-0.5 text-[12px] font-semibold text-enc-warn">
-              <CircleAlert className="h-3.5 w-3.5" /> Not a match
+              <CircleAlert className="h-3.5 w-3.5" /> {partial ? `Partly correct · ${score}/15` : "Not a match"}
             </span>
           )}
         </div>

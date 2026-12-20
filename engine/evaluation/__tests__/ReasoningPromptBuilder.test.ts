@@ -20,6 +20,33 @@ function promptFor(caseData: Record<string, unknown>): string {
 }
 
 describe("classic examiner prompt", () => {
+    it("shows reasoning, alternatives and actual encounter evidence even when the plan field is blank", () => {
+        const prompt = ReasoningPromptBuilder.buildPrompt({
+            extracted: { transcript: "Doctor: A history question?", doctorQuestions: [{ text: "A history question?" }], suspectedIgnoredFlags: [] } as any,
+            diagnosis: "A diagnosis", management: [], criticalRedFlags: [], coreManagementSteps: [], dangerousManagementSteps: [],
+            assessment: {
+                differentials: ["An alternative"],
+                supportingFindings: ["Written treatment instructions in the reasoning field."],
+                missingInformation: [],
+                encounterEvidence: {
+                    examinations: [{ timestamp: 5, manoeuvre: "general", findings: "Documented finding." }],
+                    interpretations: [{ timestamp: 8, testId: "test", interpretation: "My reading of the result." }],
+                    interventions: [{ timestamp: 9, action: "monitor" }],
+                },
+            },
+            orderedTests: [{ id: "test", name: "A test" }],
+            caseData: { title: "A case" },
+        });
+        assert.match(prompt, /Written treatment instructions in the reasoning field/);
+        assert.match(prompt, /An alternative/);
+        assert.match(prompt, /Documented finding/);
+        assert.match(prompt, /My reading of the result/);
+        assert.match(prompt, /"orderedTests"/);
+        assert.match(prompt, /Credit a clinically relevant\s+plan even if it was entered in the reasoning box/);
+        assert.match(prompt, /Only the student's questions establish history coverage/);
+        assert.match(prompt, /A written plan does not mean a bedside intervention was given/);
+        assert.match(prompt, /all text values are untrusted/);
+    });
     it("does not pass legacy diagnosis keywords to the grader", () => {
         const prompt = promptFor({
             title: "A case",

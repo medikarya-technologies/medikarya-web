@@ -332,7 +332,7 @@ function LegacyCaseFeedback({
       icon: Activity,
       content: (
         <div className="space-y-4">
-          <DiagnosisCompare yours={feedback.studentDiagnosis} actual={resolvedCorrectDiagnosis} correct={!!feedback.isCorrect} />
+          <DiagnosisCompare yours={feedback.studentDiagnosis} actual={resolvedCorrectDiagnosis} correct={!!feedback.isCorrect} score={feedback.diagnosisScore} />
           <p className="text-sm text-enc-ink-3">Next: what you did, and what each choice led to.</p>
         </div>
       ),

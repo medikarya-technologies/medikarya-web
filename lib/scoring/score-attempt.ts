@@ -23,7 +23,8 @@ export function scoreForPersistence(score: number, provisional: boolean): number
 }
 
 export function xpForScore(score: number, xpReward: number, provisional: boolean): number {
-    return provisional ? 0 : Math.round((score / 100) * xpReward);
+    // Multiply first: 29 / 100 * 50 becomes 14.499999999999998 and loses one XP.
+    return provisional ? 0 : Math.round((score * xpReward) / 100);
 }
 
 /**
