@@ -6,20 +6,22 @@
 // stored, so they are always true of the attempts and cannot go wrong; the one consequence is that a milestone
 // about "every case" waits for a case that is added later.
 //
-//   first case · a 3-day streak · a 7-day streak · a score of 90 or more · every case in a specialty tried
-//   (a specialty with at least two cases) · every case in the library tried
-//
-// A "day" is a UTC date, the same as the streak the dashboard keeps (app/actions/evaluate.ts).
+// A "day" is an Indian calendar date, the same as the streak the dashboard keeps.
 //
 // Pure: no React, no I/O, no `@/` imports.
 
 import { isProvisionalAttempt } from "./attempt-quality";
+import { indiaDay } from "../date-time";
 
-export type MilestoneId = "first_case" | "streak_3" | "streak_7" | "score_90" | "specialty_complete" | "all_cases";
+export type MilestoneId =
+    | "first_case" | "cases_5" | "cases_10" | "cases_25"
+    | "specialties_5" | "specialties_10" | "xp_250"
+    | "streak_3" | "streak_7" | "score_80" | "score_90" | "specialty_complete" | "all_cases";
 
 export interface AttemptLike {
     case_id: string;
     score: number | null;
+    xp_earned?: number | null;
     created_at: string;
     provisional?: unknown;
 }
@@ -46,41 +48,45 @@ export interface Milestone {
 const DAY = 86_400_000;
 
 const valid = (a: AttemptLike): boolean => typeof a?.case_id === "string" && a.case_id !== "" && !Number.isNaN(Date.parse(a.created_at));
-const dayNumber = (iso: string): number => Math.floor(Date.parse(iso) / DAY);
+const dayNumber = (iso: string): number => Date.parse(indiaDay(iso)) / DAY;
 
-/** The longest run of consecutive days, and the attempt that first completed a run of `target` days (if any). */
-function streaks(attempts: readonly AttemptLike[], target: number): { best: number; earnedAt?: string } {
+/** A run is still current through the next Indian day. Record when each length was first reached. */
+export function practiceStreak(attempts: readonly { created_at: string }[], today = indiaDay()) {
     const firstOnDay = new Map<number, string>();
     for (const a of attempts) {
         const d = dayNumber(a.created_at);
+        if (!Number.isFinite(d)) continue;
         const seen = firstOnDay.get(d);
         if (seen === undefined || Date.parse(a.created_at) < Date.parse(seen)) firstOnDay.set(d, a.created_at);
     }
     const days = [...firstOnDay.keys()].sort((x, y) => x - y);
     let run = 0;
     let best = 0;
-    let earnedAt: string | undefined;
+    const earned = new Map<number, string>();
     days.forEach((d, i) => {
         run = i > 0 && d === days[i - 1] + 1 ? run + 1 : 1;
         best = Math.max(best, run);
-        if (run >= target && earnedAt === undefined) earnedAt = firstOnDay.get(d);
+        if (!earned.has(run)) earned.set(run, firstOnDay.get(d)!);
     });
-    return { best, earnedAt };
+    const last = days[days.length - 1];
+    const current = last >= Date.parse(today) / DAY - 1 ? run : 0;
+    const lastDay = last === undefined ? null : indiaDay(firstOnDay.get(last)!);
+    return { current, best, lastDay, earned };
 }
 
 const earliest = (times: readonly string[]): string | undefined => (times.length ? [...times].sort((a, b) => Date.parse(a) - Date.parse(b))[0] : undefined);
 
 export function computeMilestones({ attempts: all, cases }: { attempts: readonly AttemptLike[]; cases: readonly CaseLike[] }): Milestone[] {
-    const attempts = all.filter(valid);
+    const attempts = all.filter(a => valid(a) && !/^(nursing|assess)-/.test(a.case_id));
     const out: Milestone[] = [];
 
     // first case
     const first = earliest(attempts.map((a) => a.created_at));
     out.push({ id: "first_case", title: "First case", detail: "You finished your first case.", earned: first !== undefined, earnedAt: first, progress: first === undefined ? "Finish any case" : undefined, fraction: first === undefined ? 0 : undefined });
 
-    // streaks
+    const { best, earned } = practiceStreak(attempts);
     for (const days of [3, 7] as const) {
-        const { best, earnedAt } = streaks(attempts, days);
+        const earnedAt = earned.get(days);
         out.push({
             id: days === 3 ? "streak_3" : "streak_7",
             title: `${days}-day streak`,
@@ -92,11 +98,42 @@ export function computeMilestones({ attempts: all, cases }: { attempts: readonly
         });
     }
 
-    // a score of 90 or more
-    const finalAttempts = attempts.filter((a) => !isProvisionalAttempt(a));
-    const high = finalAttempts.filter((a) => typeof a.score === "number" && a.score >= 90).map((a) => a.created_at);
-    const bestScore = finalAttempts.reduce((m, a) => Math.max(m, typeof a.score === "number" ? a.score : 0), 0);
-    out.push({ id: "score_90", title: "A score of 90+", detail: "You scored 90 or more on a case.", earned: high.length > 0, earnedAt: earliest(high), progress: high.length === 0 ? (finalAttempts.length ? `Best so far: ${Math.round(bestScore)}` : (attempts.length ? "Score pending review" : "Score 90 or more on any case")) : undefined, fraction: high.length === 0 ? Math.min(1, bestScore / 90) : undefined });
+    // Use the original crossing date even if an older attempt was claimed or regraded later.
+    const graded = attempts.filter(a => Number.isFinite(a.score) && !isProvisionalAttempt(a))
+        .sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
+    const categories = new Map(cases.map(c => [c.id, c.category?.trim()]));
+    const completed = new Map<string, string>();
+    const explored = new Map<string, string>();
+    let xp = 0;
+    let xpDate: string | undefined;
+    let bestScore = 0;
+    for (const a of graded) {
+        if (!completed.has(a.case_id)) completed.set(a.case_id, a.created_at);
+        const category = categories.get(a.case_id);
+        if (category && !explored.has(category)) explored.set(category, a.created_at);
+        xp += a.xp_earned ?? 0;
+        if (xp >= 250 && !xpDate) xpDate = a.created_at;
+        bestScore = Math.max(bestScore, a.score ?? 0);
+    }
+    function addGoal(id: MilestoneId, title: string, detail: string, value: number, target: number, earnedAt: string | undefined, progress: string) {
+        out.push({ id, title, detail, earned: !!earnedAt, earnedAt,
+            progress: earnedAt ? undefined : progress, fraction: earnedAt ? undefined : value / target });
+    }
+    for (const [target, title] of [[5, "Getting Started"], [10, "Double Digits"], [25, "Case Veteran"]] as const) {
+        addGoal(`cases_${target}`, title, `You completed ${target} different cases.`, completed.size, target,
+            [...completed.values()][target - 1], `${completed.size} of ${target} different cases`);
+    }
+    for (const [target, title] of [[5, "Clinical Explorer"], [10, "All-Rounder"]] as const) {
+        addGoal(`specialties_${target}`, title, `You explored ${target} specialties.`, explored.size, target,
+            [...explored.values()][target - 1], `${explored.size} of ${target} specialties`);
+    }
+    addGoal("xp_250", "Dedicated Learner", "You earned 250 XP.", xp, 250, xpDate, `${xp} of 250 XP`);
+    for (const [target, title] of [[80, "Sharp Clinician"], [90, "A score of 90+"]] as const) {
+        const progress = graded.length ? `Best so far: ${Math.round(bestScore)}${target === 80 ? " of 80" : ""}`
+            : attempts.length ? "Score pending review" : `Score ${target} or more on any case`;
+        addGoal(`score_${target}`, title, `You scored ${target} or more on a case.`, bestScore, target,
+            graded.find(a => (a.score ?? 0) >= target)?.created_at, progress);
+    }
 
     // every case in a specialty, and every case
     const firstTried = new Map<string, string>();

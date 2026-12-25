@@ -1,5 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { practiceSummary } from "../practice-summary";
 
 import {
     activeFilterCount,
@@ -372,6 +373,27 @@ describe("library: live emergencies and bedside cases", () => {
 describe("record: the dashboard numbers", () => {
     const row = (id: number, case_id: string, score: number | null, xp: number | null, at: string, time: number | null = 600) => ({ id, case_id, score, xp_earned: xp, time_taken: time, created_at: at });
     const title = (id: string) => ({ chb: "Complete heart block", stemi: "Acute anterior STEMI" })[id as "chb" | "stemi"];
+
+    it("matches admin and student summaries with retries, training and pending scores", () => {
+        const practice = [
+            row(1, "chb", 29, 15, "2026-09-01T10:00:00Z"),
+            row(2, "chb", 0, 0, "2026-09-02T10:00:00Z"),
+            { ...row(3, "stemi", 99, 99, "2026-09-05T10:00:00Z"), provisional: "true" },
+            row(4, "adpkd", null, null, "2026-09-05T12:00:00Z"),
+        ];
+        const admin = practiceSummary([...practice,
+            row(5, "nursing-1", 100, 50, "2026-09-03T10:00:00Z"),
+            row(6, "assess-2", 100, 50, "2026-09-04T10:00:00Z"),
+        ], LIBRARY);
+        assert.deepEqual(admin, practiceSummary(practice, LIBRARY));
+        assert.equal(admin.stats.totalXP, 15);
+        assert.equal(admin.stats.averageScore, 15);
+        assert.equal(admin.stats.attempts, 2);
+        assert.equal(summarise(LIBRARY, admin.progress).attempted, 1);
+        assert.equal(caseXp(make("chb"), admin.progress).earned, 15);
+        // Trying both cardiology cases earns participation credit even while one grade is pending.
+        assert.deepEqual(admin.milestones.filter(m => m.earned).map(m => m.id), ["first_case", "specialty_complete"]);
+    });
 
     it("adds it up: XP over every attempt, distinct cases, the mean score", () => {
         const s = buildDashboardStats(

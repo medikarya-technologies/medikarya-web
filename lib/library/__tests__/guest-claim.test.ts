@@ -1,7 +1,9 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
-import { CLAIM_AFTER_MS, CLAIM_BEFORE_MS, GUEST_ID, claimable, guestOwner, streakAfterActivity } from "../guest-claim";
+import { CLAIM_AFTER_MS, CLAIM_BEFORE_MS, GUEST_ID, claimable, guestOwner } from "../guest-claim";
+
+import { practiceStreak } from "../milestones";
 
 describe("claimable", () => {
   const created = new Date("2026-11-11T10:00:00Z");
@@ -41,25 +43,24 @@ describe("guest ids", () => {
 });
 
 describe("claimed guest activity", () => {
-  it("starts the streak at one for a newly claimed free case", () => {
-    assert.deepEqual(streakAfterActivity({}, "2026-12-13"), { currentStreak: 1, longestStreak: 1 });
+  const plays = ["2026-12-19T18:28Z", "2026-12-19T18:29Z", "2026-12-19T18:30Z"]
+    .map(created_at => ({ created_at }));
+
+  it("uses original play dates even when the account is created later", () => {
+    const streak = practiceStreak(plays, "2026-12-21");
+    assert.equal(streak.current, 2);
+    assert.equal(streak.lastDay, "2026-12-20");
   });
 
-  it("keeps the streak when more than one case is completed on the same Indian day", () => {
-    assert.deepEqual(
-      streakAfterActivity({ currentStreak: 4, longestStreak: 6, lastActiveDate: "2026-12-13" }, "2026-12-13"),
-      { currentStreak: 4, longestStreak: 6 },
-    );
+  it("expires after a missed Indian day and keeps the best run", () => {
+    const streak = practiceStreak(plays, "2026-12-22");
+    assert.equal(streak.current, 0);
+    assert.equal(streak.best, 2);
   });
 
-  it("continues yesterday's streak, but resets an older one", () => {
-    assert.deepEqual(
-      streakAfterActivity({ currentStreak: 4, longestStreak: 6, lastActiveDate: "2026-12-12" }, "2026-12-13"),
-      { currentStreak: 5, longestStreak: 6 },
-    );
-    assert.deepEqual(
-      streakAfterActivity({ currentStreak: 4, longestStreak: 6, lastActiveDate: "2026-12-10" }, "2026-12-13"),
-      { currentStreak: 1, longestStreak: 6 },
-    );
+  it("starts again on return without losing the earlier best", () => {
+    const streak = practiceStreak([...plays, { created_at: "2026-12-23T10:00Z" }], "2026-12-23");
+    assert.equal(streak.current, 1);
+    assert.equal(streak.best, 2);
   });
 });

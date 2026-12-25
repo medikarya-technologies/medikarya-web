@@ -1,0 +1,98 @@
+.pill[data-state] {
+  border: none;
+  padding: 0;
+  border-radius: 999px;
+  background: var(--brand-600);
+  color: white;
+  box-shadow: 0 5px 24px rgb(0 111 192 / 30%);
+}
+
+.pill:hover { background: var(--brand-700); }
+.award { width: 220px; max-width: 100%; margin: auto; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pill[data-state="open"] { animation: rise .32s ease-out; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pill[data-state] { animation: none; transition: none; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(20px); } }
+@keyframes pop {
+  0% { transform: scale(.6) rotate(-8deg); opacity: 0; }
+  65% { transform: scale(1.08) rotate(3deg); }
+}
+
+.echo { display: none; }
+.dialog[data-state] { animation: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Reveal the card at its natural size so the text never stretches. */
+  .dialog[data-state="open"] {
+    animation: expand .55s cubic-bezier(.33, 0, .18, 1);
+  }
+  /* Radix keeps the dialog mounted until the exit animation ends. */
+  .dialog[data-state="closed"] {
+    pointer-events: none;
+    overflow: hidden;
+    animation: collapse .82s both;
+  }
+  .dialog[data-state="closed"] > :not(.echo) {
+    animation: dissolve .16s both;
+  }
+  .dialog[data-state="closed"] .echo {
+    animation: restore .17s .25s both;
+  }
+  .dialog > :not(.echo, .award) {
+    animation: reveal .24s .22s both;
+  }
+  .dialog .award { animation: pop .45s .15s both; }
+  .dialog .rowMedal { animation: pop .38s both; }
+  .echo {
+    display: flex;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    width: var(--pill-width);
+    height: var(--pill-height);
+    pointer-events: none;
+    animation: dissolve .17s both;
+  }
+}
+
+@keyframes expand {
+  from {
+    top: var(--pill-y);
+    left: var(--pill-x);
+    clip-path: inset(calc(50% - var(--pill-height) / 2) calc(50% - var(--pill-width) / 2) round calc(var(--pill-height) / 2));
+    background-color: var(--pill-color);
+  }
+  18% { background-color: var(--pill-color); }
+  78% { background-color: var(--color-enc-sheet); }
+  to {
+    top: 50%;
+    left: 50%;
+    clip-path: inset(0 round 24px);
+  }
+}
+@keyframes dissolve { to { opacity: 0; } }
+@keyframes reveal { from { opacity: 0; transform: translateY(8px); } }
+
+@keyframes collapse {
+  0% {
+    top: 50%;
+    left: 50%;
+    clip-path: inset(0 round 24px);
+    background-color: var(--color-enc-sheet);
+    animation-timing-function: cubic-bezier(.4, 0, .2, 1);
+  }
+  60%, 100% {
+    top: var(--pill-y);
+    left: var(--pill-x);
+    clip-path: inset(calc(50% - var(--pill-height) / 2) calc(50% - var(--pill-width) / 2) round calc(var(--pill-height) / 2));
+    background-color: var(--pill-color);
+  }
+  72% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes restore { from { opacity: 0; } to { opacity: 1; } }

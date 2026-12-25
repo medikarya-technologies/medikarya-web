@@ -12,14 +12,14 @@
 // so it can be read in one look. Everything is worked out in lib/library (skills.ts, milestones.ts,
 // case-library.ts) and tested there; these only draw it.
 
-import type { ReactNode } from "react"
+import { useEffect, type ReactNode } from "react"
 import Link from "next/link"
-import { ArrowRight, Check, Compass, Flame, LifeBuoy, Medal, Sparkles, Target, TrendingDown, Trophy, type LucideIcon } from "lucide-react"
+import { ArrowRight, Compass, LifeBuoy, TrendingDown, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { scoreBand, type ScoreBand, type SpecialtyStrength } from "@/lib/library/case-library"
 import { specialtyHref } from "@/lib/library/library-url"
-import { relativeDay } from "@/lib/library/relative-day"
-import type { Milestone, MilestoneId } from "@/lib/library/milestones"
+import { MilestoneRow } from "./milestone-row"
+import type { Milestone } from "@/lib/library/milestones"
 import type { SkillProfile } from "@/lib/library/skills"
 import { Eyebrow, Paper, PaperHeader } from "@/components/cases/encounter-ui"
 import { ScoreValue } from "./dashboard-ui"
@@ -211,48 +211,19 @@ export function SpecialtyCard({ rows }: { rows: SpecialtyStrength[] }) {
 
 // ── Milestones ──────────────────────────────────────────────────────────────
 
-const MILESTONE_ICON: Record<MilestoneId, LucideIcon> = { first_case: Sparkles, streak_3: Flame, streak_7: Flame, score_90: Target, specialty_complete: Medal, all_cases: Trophy }
-
-function MilestoneRow({ m }: { m: Milestone }) {
-  const Icon = MILESTONE_ICON[m.id] ?? Sparkles
-  const filled = m.fraction === undefined ? undefined : Math.round(Math.max(0, Math.min(1, m.fraction)) * 100)
-  return (
-    <li className="flex items-start gap-3 px-4 py-3">
-      <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-full", m.earned ? "bg-brand-50 text-brand-700" : "bg-enc-console text-enc-ink-3")} aria-hidden>
-        <Icon className="h-4 w-4" strokeWidth={1.9} />
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="flex items-baseline justify-between gap-2">
-          <span className={cn("text-[14px] font-medium", m.earned ? "text-enc-ink" : "text-enc-ink-2")}>
-            {m.title}
-            <span className="sr-only">{m.earned ? " (reached)" : " (not yet)"}</span>
-          </span>
-          {m.earned && (
-            <span className="flex shrink-0 items-center gap-1 text-[12px] text-enc-ink-3" suppressHydrationWarning>
-              <Check className="h-3.5 w-3.5 text-brand-600" strokeWidth={2.4} aria-hidden />
-              {m.earnedAt ? relativeDay(m.earnedAt) : ""}
-            </span>
-          )}
-        </p>
-        <p className="mt-0.5 text-[12.5px] leading-snug text-enc-ink-3">{m.earned ? m.detail : (m.progress ?? m.detail)}</p>
-        {!m.earned && filled !== undefined && (
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-enc-line" aria-hidden>
-            <div className="h-full rounded-full bg-brand-600" style={{ width: `${filled === 0 ? 0 : Math.max(6, filled)}%` }} />
-          </div>
-        )}
-      </div>
-    </li>
-  )
-}
-
 /** A few real things done, each worked out from the attempts (nothing here is handed out). */
 export function MilestonesCard({ milestones }: { milestones: Milestone[] }) {
+  // The progress data can finish streaming after the browser tries the fragment.
+  useEffect(() => {
+    if (window.location.hash === "#milestones") document.getElementById("milestones")?.scrollIntoView()
+  }, [])
+
   const reached = milestones.filter((m) => m.earned).length
   return (
-    <Paper className="overflow-hidden">
+    <Paper id="milestones" className="scroll-mt-20 overflow-hidden">
       <PaperHeader
-        title="Milestones"
-        description="Each one is something you have done."
+        title="Achievements"
+        description={<Link href="/dashboard/achievements" className="inline-flex items-center gap-1 text-brand-700 hover:underline">View achievements <ArrowRight className="size-3.5" aria-hidden /></Link>}
         actions={
           <span className="font-mono text-[12px] text-enc-ink-3 tabular-nums" aria-label={`${reached} of ${milestones.length} reached`}>
             {reached} / {milestones.length}

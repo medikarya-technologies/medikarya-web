@@ -42,6 +42,15 @@ describe("milestones: the first case and a good score", () => {
 });
 
 describe("milestones: streaks", () => {
+    it("groups attempts by Indian calendar day at midnight IST", () => {
+        const m = by([
+            { case_id: "c1", score: 60, created_at: "2026-12-19T18:29:00.000Z" },
+            { case_id: "c2", score: 60, created_at: "2026-12-19T18:31:00.000Z" },
+            { case_id: "n1", score: 60, created_at: "2026-12-20T18:31:00.000Z" },
+        ]);
+        assert.equal(m.streak_3.earned, true);
+        assert.equal(m.streak_3.earnedAt, "2026-12-20T18:31:00.000Z");
+    });
     it("needs consecutive days, and says how far the best run got", () => {
         const m = by([attempt("c1", 10), attempt("c2", 11), attempt("n1", 13)]);
         assert.equal(m.streak_3.earned, false);
@@ -121,7 +130,7 @@ describe("milestones: what one attempt earned", () => {
     it("reports only what is new", () => {
         const before = state([attempt("c1", 10, 50), attempt("c2", 11, 50)]);
         const after = state([attempt("c1", 10, 50), attempt("c2", 11, 50), attempt("n1", 12, 95)]);
-        assert.deepEqual(newlyEarned(before, after).map((m) => m.id).sort(), ["score_90", "streak_3"]);
+        assert.deepEqual(newlyEarned(before, after).map((m) => m.id).sort(), ["score_80", "score_90", "streak_3"]);
     });
 
     it("does not award a score milestone from provisional marks", () => {
@@ -134,6 +143,32 @@ describe("milestones: what one attempt earned", () => {
     it("reports the first case on the first attempt, and nothing when nothing changed", () => {
         assert.deepEqual(newlyEarned(state([]), state([attempt("c1", 10, 50)])).map((m) => m.id), ["first_case"]);
         assert.deepEqual(newlyEarned(state([attempt("c1", 10, 50)]), state([attempt("c1", 10, 50), attempt("c1", 10, 55)])), []);
+    });
+});
+
+describe("milestones from saved practice", () => {
+    it("dates all seven goals from the first crossing even when history arrives newest first", () => {
+        const cases = Array.from({ length: 25 }, (_, i) => ({ id: String(i), category: String(i % 10) }));
+        const rows = cases.map((c, i) => ({ ...attempt(c.id, i + 1, i === 5 ? 80 : 60), xp_earned: 25 }));
+        const m = by(rows.reverse(), cases);
+        assert.equal(Object.keys(m).length, 13);
+        assert.equal(m.cases_5.earnedAt, at(5));
+        assert.equal(m.cases_10.earnedAt, at(10));
+        assert.equal(m.cases_25.earnedAt, at(25));
+        assert.equal(m.specialties_5.earnedAt, at(5));
+        assert.equal(m.specialties_10.earnedAt, at(10));
+        assert.equal(m.score_80.earnedAt, at(6));
+        assert.equal(m.xp_250.earnedAt, at(10));
+    });
+
+    it("counts retry XP once per attempt and excludes provisional grades and training", () => {
+        const rows = Array.from({ length: 10 }, (_, i) => ({ ...attempt("c1", i + 1, 50), xp_earned: 25 }));
+        const m = by([...rows, { ...attempt("c2", 1, 95), provisional: true, xp_earned: 50 },
+            { ...attempt("nursing-demo", 1, 100), xp_earned: 100 }]);
+        assert.equal(m.cases_5.fraction, 1 / 5);
+        assert.equal(m.specialties_5.fraction, 1 / 5);
+        assert.equal(m.score_80.earned, false);
+        assert.equal(m.xp_250.earnedAt, at(10));
     });
 });
 

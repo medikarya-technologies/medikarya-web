@@ -1,19 +1,19 @@
 "use server";
 
-import { indiaDay } from "@/lib/date-time";
+import { studentAttempts, syncPractice } from "@/lib/library/practice-server";
 import { EvaluationEngine } from "@/engine/evaluationEngine";
 import { debriefOf } from "@/lib/cases/views";
 import { auth } from "@clerk/nextjs/server";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getCaseById, getCases } from "@/data/cases";
-import { computeMilestones, newlyEarned } from "@/lib/library/milestones";
+import { computeMilestones, newlyEarned, type MilestoneId } from "@/lib/library/milestones";
 import { isSimulationCase, type SimulationCaseConfig } from "@/lib/simulation/case-schema";
 import { headers } from "next/headers";
 import { checkAiAccess } from "@/lib/plans/access";
 import { activeInvite } from "@/lib/advisors/invites";
 import { scoreClassicAttempt, scoreForPersistence, scoreNursingAttempt, scoreRubricAttempt } from "@/lib/scoring/score-attempt";
 import { gradingAuditFor } from "@/lib/scoring/grading-audit";
-import { GUEST_ID, guestOwner, streakAfterActivity } from "@/lib/library/guest-claim";
+import { GUEST_ID, guestOwner } from "@/lib/library/guest-claim";
 import { guestIdForSave } from "@/lib/library/guest-claim-server";
 
 /** Scoring spends AI (classic cases) and records an attempt: same rules as the AI routes (lib/plans/access.ts). */
@@ -36,18 +36,17 @@ interface PersistArgs {
 
 /** A milestone an attempt has just earned, as the debrief shows it. */
 export interface MilestoneNotice {
-    id: string;
+    id: MilestoneId;
     title: string;
     detail: string;
 }
 
-type AttemptRow = { case_id: string; score: number | null; created_at: string; provisional?: unknown };
+type AttemptRow = { case_id: string; score: number | null; xp_earned: number | null; created_at: string; provisional?: unknown };
 
 /** What the student had done before this attempt, or null when it cannot be read (then no milestone is announced). */
 async function attemptsBefore(userId: string): Promise<AttemptRow[] | null> {
     try {
-        const { data, error } = await supabaseServer.from("case_attempts").select("case_id, score, created_at, provisional:feedback_json->>provisional").eq("user_id", userId);
-        return error ? null : ((data ?? []) as AttemptRow[]);
+        return await studentAttempts(userId);
     } catch {
         return null;
     }
@@ -104,74 +103,23 @@ async function persistAttempt({ caseId, score, xpEarned, timeTaken, feedbackJson
             }
             if (!insertPayload.user_id) return { milestones };
 
-            const { error: dbError } = await supabaseServer
+            const { data: saved, error: dbError } = await supabaseServer
                 .from("case_attempts")
-                .insert(insertPayload);
+                .insert(insertPayload).select("created_at").single();
 
             if (dbError) {
                 console.error("Supabase insert error:", dbError);
             } else {
                 console.log("Successfully saved case_attempt to Supabase for", userId ? `User: ${userId}` : `Guest: ${guestId}`, "Case:", caseId);
-                if (userId && before) milestones = await milestonesEarnedBy(before, {
-                    case_id: caseId,
-                    score: score === null ? null : Math.round(score),
-                    created_at: new Date().toISOString(),
-                    provisional: feedbackJson.provisional,
-                });
-            }
-
-            // --- Streak Tracking Logic (only for authenticated users) ---
-            if (userId) {
-            try {
-                // Fetch current user profile
-                const { data: profile } = await supabaseServer
-                    .from("user_profiles")
-                    .select("*")
-                    .eq("clerk_user_id", userId)
-                    .single();
-
-                const todayStr = indiaDay();
-
-                if (profile) {
-                    const streak = streakAfterActivity({
-                        currentStreak: profile.current_streak,
-                        longestStreak: profile.longest_streak,
-                        lastActiveDate: profile.last_active_date,
-                    }, todayStr);
-
-                    // Update profile if date changed
-                    if (profile.last_active_date !== todayStr) {
-                        await supabaseServer
-                            .from("user_profiles")
-                            .update({
-                                current_streak: streak.currentStreak,
-                                longest_streak: streak.longestStreak,
-                                last_active_date: todayStr,
-                                updated_at: new Date().toISOString()
-                            })
-                            .eq("clerk_user_id", userId);
-                    }
-                } else {
-                    // Safety fallback: profile doesn't exist yet
-                    // (normally the Clerk webhook pre-creates it on signup)
-                    // If the webhook already created the row, don't overwrite anything
-                    await supabaseServer.from("user_profiles").upsert(
-                        {
-                            clerk_user_id: userId,
-                            role: "student",
-                            current_streak: 1,
-                            longest_streak: 1,
-                            last_active_date: todayStr
-                        },
-                        { onConflict: "clerk_user_id", ignoreDuplicates: true }
-                    )
+                if (userId && !/^(nursing|assess)-/.test(caseId)) {
+                    const attempt = {
+                        case_id: caseId, score, xp_earned: xpEarned, created_at: saved.created_at,
+                        provisional: feedbackJson.provisional,
+                    };
+                    if (before) milestones = await milestonesEarnedBy(before, attempt);
+                    await syncPractice(userId);
                 }
-            } catch (streakErr) {
-                console.error("Failed to update user streak:", streakErr);
             }
-            // --- End Streak Logic ---
-            }
-
         } else {
             console.log("No authenticated user, skipping Supabase insert.");
         }

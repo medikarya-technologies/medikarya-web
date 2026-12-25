@@ -9,7 +9,7 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useAuth } from "@clerk/nextjs"
-import { CreditCard, LayoutDashboard, LifeBuoy, LogOut, Menu, Stethoscope, TrendingUp, UserRound, X, type LucideIcon } from "lucide-react"
+import { CreditCard, LayoutDashboard, LifeBuoy, LogOut, Menu, Stethoscope, TrendingUp, Trophy, UserRound, X, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Eyebrow } from "@/components/cases/encounter-ui"
@@ -41,6 +41,7 @@ const NAV: Array<{ group: string; items: NavItem[] }> = [
       { title: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
       { title: "Case library", href: "/dashboard/cases", icon: Stethoscope },
       { title: "Progress", href: "/dashboard/progress", icon: TrendingUp },
+      { title: "Achievements", href: "/dashboard/achievements", icon: Trophy },
     ],
   },
   {

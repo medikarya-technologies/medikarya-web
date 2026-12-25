@@ -100,7 +100,14 @@ export function StudentProgress({ initialTab = DEFAULT_PROGRESS_TAB, initialStat
     <PageContainer>
       <PageHeader eyebrow="Practice" title="Progress" description="How you are doing, where the marks go, and what you have earned." />
 
-      {stats.attempts === 0 ? (
+      {stats.attempts === 0 && milestones.length > 0 ? (
+        <div className="mt-7 space-y-4">
+          {milestones.some(m => m.earned)
+            ? <p className="text-sm text-enc-ink-2">Your scores and XP will appear once grading is complete.</p>
+            : <NothingYet />}
+          <MilestonesCard milestones={milestones} />
+        </div>
+      ) : stats.attempts === 0 ? (
         <NothingYet />
       ) : (
         <TabsPrimitive.Root value={tab} onValueChange={show} className="mt-7">

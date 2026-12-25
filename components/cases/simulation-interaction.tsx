@@ -18,9 +18,10 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { useToast } from "@/hooks/use-toast"
+import { MilestonePopup } from "./milestone-toast"
 import { cn } from "@/lib/utils"
 
-import { evaluateSimulation } from "@/app/actions/evaluate"
+import { evaluateSimulation, type MilestoneNotice } from "@/app/actions/evaluate"
 import { patientReplyForHistory } from "@/engine/chatHistory"
 import { selectReinforcement } from "@/lib/simulation/reinforcement"
 import { formatClock, type ClinicalEvent, type EventOf } from "@/lib/simulation/encounter-events"
@@ -176,6 +177,15 @@ export function SimulationInteraction({ caseData, onExit, guestId, tour }: Simul
   const uiKey = `medikarya-sim-ui-${caseId}`
 
   const [ui, setUi] = useState<UiSaved>(() => readUi(uiKey))
+  const [unlocks, setUnlocks] = useState<MilestoneNotice[]>([])
+  // Keep the celebration out of saved feedback so a refresh never awards it twice.
+  useEffect(() => {
+    const earned = ui.feedback?.milestones
+    if (!earned?.length) return
+    setUnlocks(earned)
+    setUi(prev => ({ ...prev, feedback: { ...prev.feedback, milestones: [] } }))
+  }, [ui.feedback])
+
   const speed = useMemo(readSimSpeed, [])
   // The walkthrough starts open when it is due, from the first render: the clock below never starts before it is done.
   const [tourOpen, setTourOpen] = useState(() => !!tour?.auto && readUi(uiKey).feedback === null)
@@ -199,6 +209,7 @@ export function SimulationInteraction({ caseData, onExit, guestId, tour }: Simul
       frozen={ui.feedback !== null || tourOpen || reportOpen}
     >
       <Encounter caseData={caseData} onExit={onExit} guestId={guestId} ui={ui} setUi={setUi} uiKey={uiKey} speed={speed} onTour={() => setTourOpen(true)} reportOpen={reportOpen} onReportOpenChange={setReportOpen} />
+      {unlocks.length > 0 && <MilestonePopup earned={unlocks} onDone={() => setUnlocks([])} />}
       <EncounterTour
         open={tourOpen}
         onClose={() => {
@@ -372,19 +383,6 @@ function Encounter({ caseData, onExit, guestId, ui, setUi, uiKey, speed, onTour,
       ),
     [tabs, readyUnread, pending]
   )
-
-  // ── Milestones this attempt just earned ───────────────────────────────
-  // Said once: the list is emptied afterwards, so opening the debrief again later does not repeat it.
-  useEffect(() => {
-    const earned: Array<{ id: string; title: string; detail: string }> | undefined = ui.feedback?.milestones
-    if (!earned || earned.length === 0) return
-    toast({
-      title: earned.length === 1 ? "Milestone reached" : "Milestones reached",
-      description: earned.length === 1 ? `${earned[0].title}. ${earned[0].detail}` : earned.map((m) => m.title).join(" · "),
-      duration: 7000,
-    })
-    setUi((prev) => (prev.feedback ? { ...prev, feedback: { ...prev.feedback, milestones: [] } } : prev))
-  }, [ui.feedback, toast, setUi])
 
   // ── Time is up: only the assessment is left ───────────────────────────
   useEffect(() => {

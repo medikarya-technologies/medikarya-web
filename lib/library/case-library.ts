@@ -484,7 +484,7 @@ export function buildDashboardStats(rows: readonly AttemptRecord[], titleOf: (ca
 export function caseXp(c: LibraryCase, progress: ProgressMap): { earned: number; max: number } {
     const max = c.xpReward && c.xpReward > 0 ? c.xpReward : 50;
     const best = progress[c.id];
-    const earned = best && best.attempts > 0 ? Math.round((Math.min(100, Math.max(0, best.best)) / 100) * max) : 0;
+    const earned = best && best.attempts > 0 ? Math.round((Math.min(100, Math.max(0, best.best)) * max) / 100) : 0;
     return { earned, max };
 }
 

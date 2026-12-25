@@ -1,3 +1,5 @@
+import { registryActivity } from "@/lib/library/practice-server"
+import { practiceStreak } from "@/lib/library/milestones"
 import { formatDateIST, indiaDay } from "@/lib/date-time";
 import { auth } from "@clerk/nextjs/server"
 import { redirect } from "next/navigation"
@@ -34,28 +36,24 @@ const AVATAR_COLORS = [
 export default async function AdminPage() {
     const { userId } = await auth()
 
-    // Parallelize admin check + user list fetch
-    const [isAdmin, { data: users, error }] = await Promise.all([
-        isAdminUser(userId),
-        supabaseServer
-            .from("user_profiles")
-            .select("clerk_user_id, full_name, email, role, current_streak, longest_streak, last_active_date, created_at")
-            .order("created_at", { ascending: false })
+    if (!(await isAdminUser(userId))) redirect("/")
+    const [{ data: profiles, error }, activity] = await Promise.all([
+        supabaseServer.from("user_profiles")
+            .select("clerk_user_id, full_name, email, role, created_at")
+            .order("created_at", { ascending: false }),
+        registryActivity(),
     ])
-
-    if (!isAdmin) {
-        redirect("/")
-    }
+    const today = indiaDay()
+    const users = profiles?.map(profile => ({
+        ...profile,
+        streak: practiceStreak(activity.get(profile.clerk_user_id) ?? [], today),
+    }))
 
     const currentUserId = userId!
     const total = users?.length ?? 0
     const admins = users?.filter(u => u.role === "admin").length ?? 0
     const students = users?.filter(u => u.role === "student").length ?? 0
-    const activeToday = users?.filter(u => {
-        if (!u.last_active_date) return false
-        const today = indiaDay()
-        return u.last_active_date === today
-    }).length ?? 0
+    const activeToday = users?.filter(u => u.streak.lastDay === today).length ?? 0
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-blue-50 via-cyan-50 to-teal-50">
@@ -182,7 +180,7 @@ export default async function AdminPage() {
                             <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Today</span>
                         </div>
                         <p className="text-4xl font-black text-sky-600 tabular-nums">{activeToday}</p>
-                        <p className="text-xs text-slate-400 mt-1.5 font-medium">Active today</p>
+                        <p className="text-xs text-slate-400 mt-1.5 font-medium">Practised today (IST)</p>
                     </div>
                 </div>
 
@@ -213,7 +211,7 @@ export default async function AdminPage() {
                                     <th className="text-left px-6 py-3.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">User</th>
                                     <th className="text-left px-6 py-3.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">Email</th>
                                     <th className="text-left px-6 py-3.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">Joined</th>
-                                    <th className="text-left px-6 py-3.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">Streak</th>
+                                    <th className="text-left px-6 py-3.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">Current / best streak</th>
                                     <th className="text-left px-6 py-3.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">Role</th>
                                     <th className="text-right px-6 py-3.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">Action</th>
                                 </tr>
@@ -250,7 +248,7 @@ export default async function AdminPage() {
                                             <td className="px-6 py-4 text-slate-400 text-xs font-medium">{formatDate(user.created_at)}</td>
                                             <td className="px-6 py-4">
                                                 <span className="text-xs font-bold text-slate-700 tabular-nums">
-                                                    🔥 {user.current_streak ?? 0}
+                                                    🔥 {user.streak.current} / {user.streak.best}
                                                     <span className="text-slate-400 font-normal ml-1">days</span>
                                                 </span>
                                             </td>
@@ -328,7 +326,7 @@ export default async function AdminPage() {
 
                                 <div className="flex items-center justify-between px-0.5">
                                     <p className="text-xs text-slate-400 truncate max-w-[180px]">{user.email || "—"}</p>
-                                    <p className="text-xs font-bold text-slate-600">🔥 {user.current_streak ?? 0} days</p>
+                                    <p className="text-xs font-bold text-slate-600">🔥 Current {user.streak.current} · Best {user.streak.best} days</p>
                                 </div>
 
                                 <div className="pt-1 border-t border-slate-100 flex">

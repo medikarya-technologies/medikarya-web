@@ -14,8 +14,9 @@ export const metadata = { title: "Dashboard" };
 
 async function DashboardStats() {
   // The numbers and per-case progress in one go (two small queries), beside the case list, which is kept for a minute.
-  const [{ stats, progress }, cases, certificates] = await Promise.all([getDashboardData(), getCases(), getMyCertificates()])
-  return <DashboardOverview initialStats={stats} cases={cases} progress={progress} certificates={certificates} />
+  const [{ stats, progress, milestones }, cases, certificates] = await Promise.all([getDashboardData(), getCases(), getMyCertificates()])
+  return <DashboardOverview initialStats={stats} cases={cases} progress={progress} certificates={certificates}
+    milestones={{ earned: milestones.filter(m => m.earned).length, total: milestones.length }} />
 }
 
 export default async function DashboardPage() {

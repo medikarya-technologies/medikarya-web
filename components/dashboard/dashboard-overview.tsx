@@ -44,6 +44,7 @@ interface Props {
   userName?: string
   /** Workshop certificates the student has been given. */
   certificates?: MyCertificate[]
+  milestones?: { earned: number; total: number }
 }
 
 // ── For someone who has not started ─────────────────────────────────────────
@@ -159,7 +160,7 @@ function ResumeCard({ one, c }: { one: InProgress; c: LibraryCase }) {
 
 // ── The page ────────────────────────────────────────────────────────────────
 
-export function DashboardOverview({ initialStats, cases = [], progress = {}, userName, certificates = [] }: Props) {
+export function DashboardOverview({ initialStats, cases = [], progress = {}, userName, certificates = [], milestones }: Props) {
   const stats = initialStats ?? NO_STATS
   const me = useDisplayName(userName)
 
@@ -212,7 +213,17 @@ export function DashboardOverview({ initialStats, cases = [], progress = {}, use
       />
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-        {started ? <RecentAttempts attempts={stats.recentCases} byId={byId} /> : <FirstCase />}
+        <div className="min-w-0 space-y-4">
+          {milestones && milestones.total > 0 && (
+            <Link href="/dashboard/achievements" className="flex items-center justify-between rounded-xl border border-enc-line bg-enc-sheet px-4 py-3 text-sm font-medium text-brand-700 hover:text-brand-800">
+              Achievements
+              <span className="inline-flex items-center gap-2 tabular-nums">
+                {milestones.earned} of {milestones.total} earned <ArrowRight className="h-4 w-4" aria-hidden />
+              </span>
+            </Link>
+          )}
+          {started ? <RecentAttempts attempts={stats.recentCases} byId={byId} /> : <FirstCase />}
+        </div>
         <div className="space-y-6">
           <CertificateCard certificates={certificates} />
           <WhatsNew liveCount={cases.filter((c) => c.live).length} />

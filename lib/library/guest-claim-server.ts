@@ -1,49 +1,10 @@
-import { indiaDay } from "@/lib/date-time";
+import { syncPractice } from "./practice-server";
 import "server-only";
 
 import { cookies } from "next/headers";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { supabaseServer } from "@/lib/supabase/server";
-import { GUEST_COOKIE, GUEST_ID, claimable, guestOwner, streakAfterActivity } from "./guest-claim";
-
-/**
- * A claimed free-case completion is the new student's first learning day too. Guest attempts cannot update a profile
- * at the time they are saved, so do it once they are safely attached to the account.
- */
-async function recordClaimedGuestActivity(userId: string): Promise<void> {
-  const today = indiaDay();
-  const { data: profile, error } = await supabaseServer
-    .from("user_profiles")
-    .select("current_streak, longest_streak, last_active_date")
-    .eq("clerk_user_id", userId)
-    .maybeSingle();
-  if (error) return;
-
-  if (!profile) {
-    await supabaseServer.from("user_profiles").upsert(
-      { clerk_user_id: userId, role: "student", current_streak: 1, longest_streak: 1, last_active_date: today },
-      { onConflict: "clerk_user_id", ignoreDuplicates: true }
-    );
-    return;
-  }
-
-  if (profile.last_active_date === today) return;
-
-  const streak = streakAfterActivity({
-    currentStreak: profile.current_streak,
-    longestStreak: profile.longest_streak,
-    lastActiveDate: profile.last_active_date,
-  }, today);
-  await supabaseServer
-    .from("user_profiles")
-    .update({
-      current_streak: streak.currentStreak,
-      longest_streak: streak.longestStreak,
-      last_active_date: today,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("clerk_user_id", userId);
-}
+import { GUEST_COOKIE, GUEST_ID, claimable, guestOwner } from "./guest-claim";
 
 /**
  * The id a guest's attempt is filed under (see guest-claim.ts). The server's cookie wins; a first-time guest keeps the
@@ -94,14 +55,15 @@ export async function claimGuestAttempts(): Promise<number> {
     const ids = plays.filter((p) => claimable(p.created_at, user.createdAt)).map((p) => p.id);
     if (!ids.length) return 0;
 
-    const { error: moveError } = await supabaseServer
+    const { data: moved, error: moveError } = await supabaseServer
       .from("case_attempts")
       .update({ user_id: userId })
       .in("id", ids)
-      .eq("user_id", guestOwner(guestId)); // a play already moved by a second tab is left alone
-    if (moveError) return 0;
-    await recordClaimedGuestActivity(userId);
-    return ids.length;
+      .eq("user_id", guestOwner(guestId))
+      .select("id");
+    if (moveError || !moved?.length) return 0;
+    await syncPractice(userId);
+    return moved.length;
   } catch {
     return 0;
   }
