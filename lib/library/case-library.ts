@@ -14,7 +14,9 @@
 // Pure: no React, no I/O, no `@/` imports.
 
 import { isProvisionalAttempt } from "./attempt-quality";
-import { indiaDay } from "../date-time";
+import { dateFrom, indiaDay } from "../date-time";
+
+const timestamp = (value: string) => dateFrom(value).getTime();
 
 export interface LibraryCase {
     id: string;
@@ -66,14 +68,14 @@ export function summariseAttempts(rows: readonly AttemptRow[]): Record<string, C
     for (const row of rows) {
         if (!row || isProvisionalAttempt(row) || typeof row.case_id !== "string" || !row.case_id) continue;
         const score = typeof row.score === "number" && Number.isFinite(row.score) ? row.score : 0;
-        const at = Date.parse(row.created_at);
+        const at = timestamp(row.created_at);
         const seen = out[row.case_id];
         if (!seen) {
             out[row.case_id] = { attempts: 1, best: score, last: row.created_at };
         } else {
             seen.attempts++;
             seen.best = Math.max(seen.best, score);
-            if (!Number.isNaN(at) && (Number.isNaN(Date.parse(seen.last)) || at > Date.parse(seen.last))) seen.last = row.created_at;
+            if (!Number.isNaN(at) && (Number.isNaN(timestamp(seen.last)) || at > timestamp(seen.last))) seen.last = row.created_at;
         }
     }
     return out;
@@ -165,7 +167,7 @@ export function filterCases<T extends LibraryCase>(cases: readonly T[], f: Filte
  */
 export function isNewCase(c: LibraryCase, progress: ProgressMap = {}, now: number = Date.now(), days = 14): boolean {
     if (hasAttempts(progress, c.id)) return false;
-    const added = Date.parse(c.createdAt ?? "");
+    const added = timestamp(c.createdAt ?? "");
     if (Number.isNaN(added)) return false;
     const age = now - added;
     return age >= 0 && age < days * 86_400_000;
@@ -177,7 +179,7 @@ const titleOf = (c: LibraryCase): string => c.displayTitle || c.title;
 // The last tie-break is the id, so two cases with the same title never swap places when the input order changes.
 const byTitle = (a: LibraryCase, b: LibraryCase): number => titleOf(a).localeCompare(titleOf(b), "en", { numeric: true }) || a.id.localeCompare(b.id);
 const stamp = (c: LibraryCase): number => {
-    const t = Date.parse(c.updatedAt || c.createdAt || "");
+    const t = timestamp(c.updatedAt || c.createdAt || "");
     return Number.isNaN(t) ? 0 : t;
 };
 
@@ -204,7 +206,7 @@ export function sortCases<T extends LibraryCase>(cases: readonly T[], sort: Sort
                 // not tried yet: the easiest and shortest first
                 if (aNew) return level(a) - level(b) || a.estimatedTime - b.estimatedTime || byTitle(a, b);
                 // tried: the weakest first, then the one you left longest
-                return (pa?.best ?? 0) - (pb?.best ?? 0) || Date.parse(pa?.last ?? "") - Date.parse(pb?.last ?? "") || byTitle(a, b);
+                return (pa?.best ?? 0) - (pb?.best ?? 0) || timestamp(pa?.last ?? "") - timestamp(pb?.last ?? "") || byTitle(a, b);
             });
     }
 }
@@ -411,6 +413,9 @@ export interface DashboardStats {
     totalXP: number;
     casesSolved: number;
     streakDays: number;
+    /** Participation includes cases awaiting grading, even outside the 30-score chart. */
+    practiceWeek: boolean[];
+    pendingCaseIds: string[];
     /** The mean score over every attempt, or null before the first. */
     averageScore: number | null;
     attempts: number;
@@ -420,7 +425,7 @@ export interface DashboardStats {
     history: AttemptPoint[];
 }
 
-export const NO_STATS: DashboardStats = { totalXP: 0, casesSolved: 0, streakDays: 0, averageScore: null, attempts: 0, recentCases: [], history: [] };
+export const NO_STATS: DashboardStats = { totalXP: 0, casesSolved: 0, streakDays: 0, practiceWeek: Array(7).fill(false), pendingCaseIds: [], averageScore: null, attempts: 0, recentCases: [], history: [] };
 
 /** A row of the attempts table. */
 export interface AttemptRecord extends AttemptRow {
@@ -442,17 +447,22 @@ const num = (v: unknown): number => (typeof v === "number" && Number.isFinite(v)
  * The numbers on the dashboard, from the attempts table. `titleOf` names a case (the library knows), so a case
  * that is in the library but not the database still has a name. Order does not matter: it is sorted here.
  */
-export function buildDashboardStats(rows: readonly AttemptRecord[], titleOf: (caseId: string) => string | undefined, streakDays: number): DashboardStats {
+export function buildDashboardStats(rows: readonly AttemptRecord[], titleOf: (caseId: string) => string | undefined, streakDays: number, participation: readonly AttemptRecord[] = rows, now = new Date()): DashboardStats {
     const valid = rows.filter((r) => r && !isProvisionalAttempt(r) && typeof r.case_id === "string" && r.case_id);
-    if (valid.length === 0) return { ...NO_STATS, streakDays: Math.max(0, num(streakDays)) };
+    const activity = {
+        streakDays: Math.max(0, num(streakDays)),
+        practiceWeek: weekActivity(participation.map(r => r?.created_at).filter(Boolean), now),
+        pendingCaseIds: [...new Set(participation.filter(r => r?.case_id && (!Number.isFinite(r.score) || isProvisionalAttempt(r))).map(r => r.case_id))],
+    };
+    if (valid.length === 0) return { ...NO_STATS, ...activity };
 
-    const newestFirst = [...valid].sort((a, b) => (Date.parse(b.created_at) || 0) - (Date.parse(a.created_at) || 0));
+    const newestFirst = [...valid].sort((a, b) => (timestamp(b.created_at) || 0) - (timestamp(a.created_at) || 0));
     const totalScore = valid.reduce((n, r) => n + num(r.score), 0);
 
     return {
         totalXP: valid.reduce((n, r) => n + num(r.xp_earned), 0),
         casesSolved: new Set(valid.map((r) => r.case_id)).size,
-        streakDays: Math.max(0, num(streakDays)),
+        ...activity,
         averageScore: Math.round(totalScore / valid.length),
         attempts: valid.length,
         // One row a case: three attempts at the same case are one case done three times, not three cases.

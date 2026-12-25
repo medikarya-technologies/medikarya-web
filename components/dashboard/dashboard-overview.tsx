@@ -181,7 +181,8 @@ export function DashboardOverview({ initialStats, cases = [], progress = {}, use
   const plan = usePlan()
   const openToPlan = (c: LibraryCase) =>
     !plan || plan.admin || GUEST_CASE_IDS.includes(c.id) || !lockedFor(plan.plan, { live: !!c.live, difficulty: difficultyLevel(c.difficulty) }, plan.liveEver)
-  const next = suggestNext(cases.filter((c) => c.id !== resumeCase?.id && openToPlan(c)), progress)
+  const pending = new Set(stats.pendingCaseIds)
+  const next = suggestNext(cases.filter((c) => c.id !== resumeCase?.id && !pending.has(c.id) && openToPlan(c)), progress)
   const started = stats.recentCases.length > 0
 
   return (
@@ -222,14 +223,21 @@ export function DashboardOverview({ initialStats, cases = [], progress = {}, use
               </span>
             </Link>
           )}
-          {started ? <RecentAttempts attempts={stats.recentCases} byId={byId} /> : <FirstCase />}
+          {started ? <RecentAttempts attempts={stats.recentCases} byId={byId} /> : pending.size === 0 && <FirstCase />}
+          {pending.size > 0 && (
+            <Paper className="p-5 text-sm text-enc-ink-2">
+              {pending.size === 1 ? "One case is" : `${pending.size} cases are`} awaiting grading. Your practice counts towards your streak.
+            </Paper>
+          )}
         </div>
         <div className="space-y-6">
           <CertificateCard certificates={certificates} />
           <WhatsNew liveCount={cases.filter((c) => c.live).length} />
           <PlanCard cases={cases} />
           {resume && resumeCase && <ResumeCard one={resume} c={resumeCase} />}
-          <Suggested next={next} progress={progress} planLimited={cases.some((c) => !openToPlan(c))} />
+          {(next || (!pending.size && !resumeCase && cases.length > 0)) && (
+            <Suggested next={next} progress={progress} planLimited={cases.some((c) => !openToPlan(c))} />
+          )}
         </div>
       </div>
     </PageContainer>

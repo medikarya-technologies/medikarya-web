@@ -14,7 +14,7 @@
 // the case could pay. Every column is the way back into that case. Colour is used to say something: green
 // belongs to XP alone here, each other card has its own, and the bars mean how an attempt went.
 
-import { useEffect, useState, type ReactNode } from "react"
+import type { ReactNode } from "react"
 import Link from "next/link"
 import { ArrowRight, ClipboardCheck, Flame, Gauge, Zap, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -24,7 +24,6 @@ import {
   scoreTrend,
   sparkline,
   summarise,
-  weekActivity,
   xpLedger,
   type DashboardStats,
   type LedgerEntry,
@@ -106,12 +105,12 @@ function Segments({ done, total }: { done: number; total: number }) {
 }
 
 /** The last seven days, today on the right: a dot for each day you were here. */
-function Week({ days }: { days: boolean[] | null }) {
-  const done = days?.filter(Boolean).length ?? 0
+function Week({ days }: { days: boolean[] }) {
+  const done = days.filter(Boolean).length
   return (
-    <span className="flex w-full items-center justify-between" role="img" aria-label={days ? `Active on ${done} of the last 7 days` : "Last 7 days"}>
+    <span className="flex w-full items-center justify-between" role="img" aria-label={`Active on ${done} of the last 7 days`}>
       {Array.from({ length: 7 }, (_, i) => (
-        <span key={i} className={cn("h-2.5 w-2.5 rounded-full", days?.[i] ? "bg-enc-warn" : "bg-enc-line", i === 6 && "ring-2 ring-enc-warn/30 ring-offset-2 ring-offset-enc-sheet")} />
+        <span key={i} className={cn("h-2.5 w-2.5 rounded-full", days[i] ? "bg-enc-warn" : "bg-enc-line", i === 6 && "ring-2 ring-enc-warn/30 ring-offset-2 ring-offset-enc-sheet")} />
       ))}
     </span>
   )
@@ -224,9 +223,7 @@ export function TrainingPanel({ stats, cases, progress, className, action }: { s
   const waiting = Math.max(0, summary.total - summary.attempted)
   const latest = stats.history[stats.history.length - 1]
 
-  // "The last seven days" is the visitor's calendar, which the server cannot know: filled in after the page loads.
-  const [week, setWeek] = useState<boolean[] | null>(null)
-  useEffect(() => setWeek(weekActivity(stats.history.map((h) => h.at))), [stats.history])
+  const week = stats.practiceWeek
 
   return (
     <section aria-label="Your training" className={cn("@container", className)}>
@@ -234,7 +231,7 @@ export function TrainingPanel({ stats, cases, progress, className, action }: { s
         <h2 className="text-[15px] leading-tight font-semibold text-enc-ink">Your training</h2>
         <div className="flex items-baseline gap-4">
           <span className="font-mono text-[12px] text-enc-ink-3 tabular-nums">
-            {stats.attempts} {stats.attempts === 1 ? "attempt" : "attempts"}
+            {stats.attempts} graded {stats.attempts === 1 ? "attempt" : "attempts"}
           </span>
           {action}
         </div>
@@ -270,7 +267,7 @@ export function TrainingPanel({ stats, cases, progress, className, action }: { s
           value={String(stats.streakDays)}
           unit={stats.streakDays === 1 ? "day" : "days"}
           visual={<Week days={week} />}
-          note={week ? `${week.filter(Boolean).length} of the last 7 days` : "Last 7 days"}
+          note={`${week.filter(Boolean).length} of the last 7 days`}
         />
         <Card
           tone="score"

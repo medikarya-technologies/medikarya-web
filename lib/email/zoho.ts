@@ -1,4 +1,5 @@
 import "server-only"
+import { deliverWithRefresh } from "./delivery"
 
 const sender = "contact@medikarya.in"
 const api = "https://mail.zoho.in/api/accounts"
@@ -30,19 +31,13 @@ export async function mailSession() {
 }
 
 export async function deliver(mail: Awaited<ReturnType<typeof mailSession>>, toAddress: string, message: { subject: string; content: string }) {
-  try {
-    const response = await fetch(api + "/" + mail.account + "/messages", {
+  return deliverWithRefresh(mail, async current => {
+    const response = await fetch(api + "/" + current.account + "/messages", {
       method: "POST", signal: AbortSignal.timeout(9000), cache: "no-store",
-      headers: { Authorization: "Zoho-oauthtoken " + mail.token, "Content-Type": "application/json" },
+      headers: { Authorization: "Zoho-oauthtoken " + current.token, "Content-Type": "application/json" },
       body: JSON.stringify({ fromAddress: sender, toAddress, ...message, mailFormat: "html" }),
     })
-    if (response.status === 401) session = undefined
-    if (response.status >= 400 && response.status < 500) return "rejected"
-    const result = await response.json()
-    if (response.ok && result.data?.messageId) return "accepted"
-    if (result.status?.code >= 400 && result.status.code < 500) return "rejected"
-  } catch {
-    // Zoho might have accepted the message before the connection dropped.
-  }
-  return "uncertain"
+    if (response.status === 401 && session === current) session = undefined
+    return response
+  }, () => mailSession())
 }

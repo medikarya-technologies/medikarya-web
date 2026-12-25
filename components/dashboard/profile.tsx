@@ -122,6 +122,8 @@ export function Profile({ initialStats, cases = [], progress = {}, userName }: P
               <Figure label="Streak" value={`${stats.streakDays} ${stats.streakDays === 1 ? "day" : "days"}`} />
               <Figure label="Average score" value={stats.averageScore === null ? "—" : `${Math.round(stats.averageScore)}%`} />
             </dl>
+          ) : stats.pendingCaseIds.length ? (
+            <p className="mt-3 text-[13.5px] leading-relaxed text-enc-ink-2">Your practice is saved. Scores and XP will appear once grading is complete.</p>
           ) : (
             <p className="mt-3 text-[13.5px] leading-relaxed text-enc-ink-2">You have not finished a case yet. Your XP, streak and skills appear on the Progress page as you go.</p>
           )}

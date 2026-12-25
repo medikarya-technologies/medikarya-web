@@ -374,6 +374,35 @@ describe("record: the dashboard numbers", () => {
     const row = (id: number, case_id: string, score: number | null, xp: number | null, at: string, time: number | null = 600) => ({ id, case_id, score, xp_earned: xp, time_taken: time, created_at: at });
     const title = (id: string) => ({ chb: "Complete heart block", stemi: "Acute anterior STEMI" })[id as "chb" | "stemi"];
 
+    it("counts all seven practice days even when the last 30 grades are from today", () => {
+        const now = new Date("2026-09-07T12:00:00Z");
+        const rows = Array.from({ length: 6 }, (_, i) => row(i, "chb", 65, 32, `2026-09-0${i + 1}T10:00:00Z`));
+        rows.push(...Array.from({ length: 31 }, (_, i) => row(i + 6, "stemi", 80, 40, now.toISOString())));
+        const { stats } = practiceSummary(rows, LIBRARY, now);
+        assert.equal(stats.history.length, 30);
+        assert.equal(stats.streakDays, 7);
+        assert.deepEqual(stats.practiceWeek, Array(7).fill(true));
+    });
+
+    it("counts a pending case as activity without inventing a grade or including training", () => {
+        const now = new Date("2026-09-07T18:30:01Z");
+        const { stats } = practiceSummary([
+            { ...row(1, "chb", 95, 48, now.toISOString()), provisional: "true" },
+            row(2, "chb", null, null, now.toISOString()),
+            row(3, "nursing-1", 80, 40, "2026-09-07T18:29:59Z"),
+        ], LIBRARY, now);
+        assert.equal(stats.streakDays, 1);
+        assert.equal(stats.attempts, 0);
+        assert.deepEqual(stats.pendingCaseIds, ["chb"]);
+        assert.deepEqual(stats.practiceWeek, [false, false, false, false, false, false, true]);
+    });
+
+    it("orders offsetless UTC and explicit local times consistently in progress and recent cases", () => {
+        const rows = [row(1, "chb", 42, 21, "2026-09-01T12:00:00"), row(2, "chb", 70, 35, "2026-09-01T16:30:00+05:30")];
+        assert.equal(summariseAttempts(rows).chb.last, rows[0].created_at);
+        assert.equal(buildDashboardStats(rows, title, 0).recentCases[0].id, 1);
+    });
+
     it("matches admin and student summaries with retries, training and pending scores", () => {
         const practice = [
             row(1, "chb", 29, 15, "2026-09-01T10:00:00Z"),
@@ -461,7 +490,7 @@ describe("record: the dashboard numbers", () => {
 
     it("has a sensible empty state and copes with missing numbers", () => {
         const none = buildDashboardStats([], title, 4);
-        assert.deepEqual(none, { totalXP: 0, casesSolved: 0, streakDays: 4, averageScore: null, attempts: 0, recentCases: [], history: [] });
+        assert.deepEqual(none, { totalXP: 0, casesSolved: 0, streakDays: 4, practiceWeek: Array(7).fill(false), pendingCaseIds: [], averageScore: null, attempts: 0, recentCases: [], history: [] });
         const odd = buildDashboardStats([row(1, "chb", null, null, "bad date", null), null as never, row(2, "", 90, 45, "2026-09-01T00:00:00Z")], title, Number.NaN);
         assert.equal(odd.attempts, 1, "a row with no case id is not an attempt");
         assert.equal(odd.totalXP, 0);

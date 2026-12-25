@@ -12,9 +12,12 @@ export async function POST(request: Request) {
   if (error) return new Response(null, { status: 503 })
   if (!data) return new Response(null, { status: 401 })
 
-  const session = await mailSession()
+  const started = Date.now()
   let accepted = 0
   for (let i = 0; i < 2; i++) {
+    // Leave the next email unclaimed if a refresh used most of this run.
+    if (Date.now() - started > 15_000) break
+    const session = await mailSession()
     // Recheck activity and opt-outs just before claiming each delivery.
     const due = await db.rpc("student_mail_due")
     if (due.error) return new Response(null, { status: 503 })
