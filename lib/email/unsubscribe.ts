@@ -1,11 +1,9 @@
 import { createHmac, timingSafeEqual } from "node:crypto"
 
-// Unsubscribe links for the weekly case email. The link carries the account id and a signature of it, so nobody can
+// Unsubscribe links for student emails. The link carries the account id and a signature of it, so nobody can
 // unsubscribe someone else by changing the id, and the student needs no sign-in to stop the emails.
 //
-// The signature is keyed on the server's Supabase secret, which the sending script (run from the owner's laptop with
-// .env.local) and the site both have, so no new secret is needed. Rotating that key breaks old links; the page then
-// says to email privacy@ instead. marketing/outreach/weekly-case.mjs computes the same token: keep the two in step.
+// The signature is keyed on the server's Supabase secret. Keep the original purpose so older weekly links still work.
 
 const PURPOSE = "weekly-case-email:"
 

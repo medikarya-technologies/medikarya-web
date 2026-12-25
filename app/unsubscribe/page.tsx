@@ -5,12 +5,12 @@ import { MailCheck, MailX } from "lucide-react"
 import { isValidUnsubscribe } from "@/lib/email/unsubscribe"
 import { isOptedOut, optOut } from "@/lib/email/optout-server"
 
-// medikarya.in/unsubscribe?u=<account>&t=<signature>: the link at the foot of every weekly case email
-// (marketing/outreach/weekly-case.mjs). Opening it changes nothing: a button does, because mail scanners open links.
+// medikarya.in/unsubscribe?u=<account>&t=<signature>: the link at the foot of every student email.
+// Opening it changes nothing: a button does, because mail scanners open links.
 // No sign-in needed; the signature proves the link was made for that account.
 
 export const dynamic = "force-dynamic"
-export const metadata: Metadata = { title: "Weekly case email", robots: { index: false, follow: false } }
+export const metadata: Metadata = { title: "Practice emails", robots: { index: false, follow: false } }
 
 type Props = { searchParams: Promise<{ u?: string; t?: string; done?: string }> }
 
@@ -53,7 +53,7 @@ export default async function UnsubscribePage({ searchParams }: Props) {
           ) : already ? (
             <>
               <MailCheck className="h-7 w-7 text-brand-600" />
-              <h1 className="mt-4 text-xl font-semibold text-slate-900">Done. No more weekly case emails.</h1>
+              <h1 className="mt-4 text-xl font-semibold text-slate-900">Done. No more practice emails.</h1>
               <p className="mt-2 text-[15px] leading-relaxed text-slate-600">
                 Your account and your cases are untouched. A new patient is always waiting in the{" "}
                 <Link className="text-brand-700 underline" href="/dashboard/cases">case library</Link> when you want one.
@@ -62,10 +62,9 @@ export default async function UnsubscribePage({ searchParams }: Props) {
           ) : (
             <>
               <MailX className="h-7 w-7 text-slate-500" />
-              <h1 className="mt-4 text-xl font-semibold text-slate-900">Stop the weekly patient email?</h1>
+              <h1 className="mt-4 text-xl font-semibold text-slate-900">Stop practice emails?</h1>
               <p className="mt-2 text-[15px] leading-relaxed text-slate-600">
-                Once a week we send one patient to practise on. Stop them and you won&apos;t get them again. Your account
-                stays as it is.
+                This stops welcome emails, first-case reminders and weekly patients. Your account stays as it is.
               </p>
               <form action={stopEmails} className="mt-6">
                 <input type="hidden" name="u" value={u} />

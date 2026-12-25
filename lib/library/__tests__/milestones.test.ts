@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
-import { computeMilestones, newlyEarned, type AttemptLike, type CaseLike } from "../milestones";
+import { computeMilestones, groupMilestones, newlyEarned, type AttemptLike, type CaseLike } from "../milestones";
 
 const CASES: CaseLike[] = [
     { id: "c1", category: "Cardiology" },
@@ -205,5 +205,20 @@ describe("milestones: how far along, for a bar", () => {
             { id: "b", category: "Y" },
         ];
         assert.equal(by([attempt("a", 10)], cases).specialty_complete.fraction, undefined);
+    });
+});
+
+describe("milestone display order", () => {
+    it("keeps simultaneous unlocks together ahead of older badges and sorts goals by progress", () => {
+        const m = by([attempt("c1", 1), attempt("n1", 2, 96)]);
+        const input = Object.freeze([m.cases_10, m.first_case, m.score_80, m.cases_5, m.score_90]);
+        const { earned, goals } = groupMilestones(input);
+        assert.deepEqual(earned.map(b => b.id), ["score_80", "score_90", "first_case"]);
+        assert.deepEqual(goals.map(b => b.id), ["cases_5", "cases_10"]);
+    });
+
+    it("shows every goal before the first attempt", () => {
+        const milestones = computeMilestones({ attempts: [], cases: CASES });
+        assert.deepEqual(groupMilestones(milestones), { earned: [], goals: milestones });
     });
 });

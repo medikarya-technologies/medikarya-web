@@ -18,8 +18,8 @@ import { ArrowRight, Compass, LifeBuoy, TrendingDown, type LucideIcon } from "lu
 import { cn } from "@/lib/utils"
 import { scoreBand, type ScoreBand, type SpecialtyStrength } from "@/lib/library/case-library"
 import { specialtyHref } from "@/lib/library/library-url"
-import { MilestoneRow } from "./milestone-row"
-import type { Milestone } from "@/lib/library/milestones"
+import { MilestoneSections } from "./milestone-row"
+import { groupMilestones, type Milestone } from "@/lib/library/milestones"
 import type { SkillProfile } from "@/lib/library/skills"
 import { Eyebrow, Paper, PaperHeader } from "@/components/cases/encounter-ui"
 import { ScoreValue } from "./dashboard-ui"
@@ -218,23 +218,19 @@ export function MilestonesCard({ milestones }: { milestones: Milestone[] }) {
     if (window.location.hash === "#milestones") document.getElementById("milestones")?.scrollIntoView()
   }, [])
 
-  const reached = milestones.filter((m) => m.earned).length
+  const { earned, goals } = groupMilestones(milestones)
   return (
     <Paper id="milestones" className="scroll-mt-20 overflow-hidden">
       <PaperHeader
         title="Achievements"
         description={<Link href="/dashboard/achievements" className="inline-flex items-center gap-1 text-brand-700 hover:underline">View achievements <ArrowRight className="size-3.5" aria-hidden /></Link>}
         actions={
-          <span className="font-mono text-[12px] text-enc-ink-3 tabular-nums" aria-label={`${reached} of ${milestones.length} reached`}>
-            {reached} / {milestones.length}
+          <span className="font-mono text-[12px] text-enc-ink-3 tabular-nums" aria-label={`${earned.length} of ${milestones.length} reached`}>
+            {earned.length} / {milestones.length}
           </span>
         }
       />
-      <ul className="divide-y divide-enc-line">
-        {milestones.map((m) => (
-          <MilestoneRow key={m.id} m={m} />
-        ))}
-      </ul>
+      <MilestoneSections earned={earned} goals={goals} />
     </Paper>
   )
 }

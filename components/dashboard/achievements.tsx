@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { ArrowRight, Check, Trophy } from "lucide-react"
 import { formatDateIST } from "@/lib/date-time"
-import type { Milestone } from "@/lib/library/milestones"
+import { groupMilestones, type Milestone } from "@/lib/library/milestones"
 import { PageContainer, PageHeader } from "./dashboard-ui"
 import { AchievementMedal } from "./achievement-medal"
 import { MilestoneIcon } from "./milestone-icon"
@@ -41,10 +41,7 @@ function Goal({ goal }: { goal: Milestone }) {
 }
 
 export function Achievements({ milestones }: { milestones: Milestone[] }) {
-  const earned = milestones.filter(m => m.earned)
-    .sort((a, b) => Date.parse(b.earnedAt!) - Date.parse(a.earnedAt!))
-  const goals = milestones.filter(m => !m.earned)
-    .sort((a, b) => (b.fraction ?? 0) - (a.fraction ?? 0))
+  const { earned, goals } = groupMilestones(milestones)
   return (
     <PageContainer className="max-w-[1280px]">
       <PageHeader eyebrow="Practice" title="Achievements" actions={milestones.length > 0 && (

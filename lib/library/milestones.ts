@@ -182,6 +182,15 @@ function latest(times: readonly string[]): string {
     return [...times].sort((a, b) => Date.parse(b) - Date.parse(a))[0];
 }
 
+/** Newest unlocks first, then the closest goals. Ties keep their original order. */
+export function groupMilestones(milestones: readonly Milestone[]) {
+    const earned = milestones.filter(m => m.earned)
+        .sort((a, b) => (b.earnedAt ? Date.parse(b.earnedAt) : 0) - (a.earnedAt ? Date.parse(a.earnedAt) : 0));
+    const goals = milestones.filter(m => !m.earned)
+        .sort((a, b) => (b.fraction ?? 0) - (a.fraction ?? 0));
+    return { earned, goals };
+}
+
 /** The milestones `after` has and `before` did not: what one new attempt earned. */
 export function newlyEarned(before: readonly Milestone[], after: readonly Milestone[]): Milestone[] {
     const had = new Set(before.filter((m) => m.earned).map((m) => m.id));

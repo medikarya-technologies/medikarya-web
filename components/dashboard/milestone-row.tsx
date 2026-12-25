@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 import { AchievementMedal } from "./achievement-medal"
 import { MilestoneIcon } from "./milestone-icon"
 
-export function MilestoneRow({ m, showTimestamp = false }: { m: Milestone; showTimestamp?: boolean }) {
+function MilestoneRow({ m, showTimestamp = false }: { m: Milestone; showTimestamp?: boolean }) {
   const filled = m.fraction === undefined ? undefined : Math.round(Math.max(0, Math.min(1, m.fraction)) * 100)
   return (
     <li className="flex items-center gap-3 px-4 py-3">
@@ -38,5 +38,35 @@ export function MilestoneRow({ m, showTimestamp = false }: { m: Milestone; showT
         )}
       </div>
     </li>
+  )
+}
+
+export function MilestoneSections({ earned, goals, admin = false }: {
+  earned: Milestone[]
+  goals: Milestone[]
+  admin?: boolean
+}) {
+  const sections = [
+    { title: "Earned badges", items: earned },
+    { title: "In progress", items: goals },
+  ]
+
+  return (
+    <div className={admin ? "mt-3 space-y-3" : "divide-y divide-enc-line"}>
+      {sections.map(({ title, items }) => items.length > 0 && (
+        <section key={title}>
+          <h3 className={cn(
+            "flex items-center justify-between bg-enc-desk px-4 py-2 text-[13px] font-semibold text-enc-ink",
+            admin ? "rounded-lg" : "border-b border-enc-line"
+          )}>
+            {title}
+            <span className="text-xs font-medium tabular-nums text-enc-ink-3">{items.length}</span>
+          </h3>
+          <ul className={admin ? "grid gap-x-2 sm:grid-cols-2" : "divide-y divide-enc-line"}>
+            {items.map(m => <MilestoneRow key={m.id} m={m} showTimestamp={admin} />)}
+          </ul>
+        </section>
+      ))}
+    </div>
   )
 }
