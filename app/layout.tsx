@@ -7,7 +7,7 @@ import "./globals.css"
 import { LayoutClient } from "@/components/LayoutClient"
 import { Toaster } from "@/components/ui/toaster"
 import { ThemeController } from "@/components/theme-controller"
-import { themeInitScript } from "@/lib/theme"
+import { DESK_LIGHT, themeInitScript } from "@/lib/theme"
 import { CookieConsent } from "@/components/privacy/cookie-consent"
 import { GuestPlayClaim } from "@/components/library/guest-play-claim"
 import { organizationJsonLd, websiteJsonLd, OG_IMAGE } from "@/lib/seo/site"
@@ -83,7 +83,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport = {
-  themeColor: "#0f172a",
+  themeColor: DESK_LIGHT,
   minimumScale: 1,
   initialScale: 1,
   width: "device-width",

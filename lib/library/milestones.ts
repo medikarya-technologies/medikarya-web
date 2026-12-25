@@ -11,7 +11,7 @@
 // Pure: no React, no I/O, no `@/` imports.
 
 import { isProvisionalAttempt } from "./attempt-quality";
-import { indiaDay } from "../date-time";
+import { dateFrom, indiaDay } from "../date-time";
 
 export type MilestoneId =
     | "first_case" | "cases_5" | "cases_10" | "cases_25"
@@ -47,7 +47,8 @@ export interface Milestone {
 
 const DAY = 86_400_000;
 
-const valid = (a: AttemptLike): boolean => typeof a?.case_id === "string" && a.case_id !== "" && !Number.isNaN(Date.parse(a.created_at));
+const timestamp = (value: string) => dateFrom(value).getTime();
+const valid = (a: AttemptLike): boolean => typeof a?.case_id === "string" && a.case_id !== "" && !Number.isNaN(timestamp(a.created_at));
 const dayNumber = (iso: string): number => Date.parse(indiaDay(iso)) / DAY;
 
 /** A run is still current through the next Indian day. Record when each length was first reached. */
@@ -57,7 +58,7 @@ export function practiceStreak(attempts: readonly { created_at: string }[], toda
         const d = dayNumber(a.created_at);
         if (!Number.isFinite(d)) continue;
         const seen = firstOnDay.get(d);
-        if (seen === undefined || Date.parse(a.created_at) < Date.parse(seen)) firstOnDay.set(d, a.created_at);
+        if (seen === undefined || timestamp(a.created_at) < timestamp(seen)) firstOnDay.set(d, a.created_at);
     }
     const days = [...firstOnDay.keys()].sort((x, y) => x - y);
     let run = 0;
@@ -74,7 +75,7 @@ export function practiceStreak(attempts: readonly { created_at: string }[], toda
     return { current, best, lastDay, earned };
 }
 
-const earliest = (times: readonly string[]): string | undefined => (times.length ? [...times].sort((a, b) => Date.parse(a) - Date.parse(b))[0] : undefined);
+const earliest = (times: readonly string[]): string | undefined => (times.length ? [...times].sort((a, b) => timestamp(a) - timestamp(b))[0] : undefined);
 
 export function computeMilestones({ attempts: all, cases }: { attempts: readonly AttemptLike[]; cases: readonly CaseLike[] }): Milestone[] {
     const attempts = all.filter(a => valid(a) && !/^(nursing|assess)-/.test(a.case_id));
@@ -100,7 +101,7 @@ export function computeMilestones({ attempts: all, cases }: { attempts: readonly
 
     // Use the original crossing date even if an older attempt was claimed or regraded later.
     const graded = attempts.filter(a => Number.isFinite(a.score) && !isProvisionalAttempt(a))
-        .sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
+        .sort((a, b) => timestamp(a.created_at) - timestamp(b.created_at));
     const categories = new Map(cases.map(c => [c.id, c.category?.trim()]));
     const completed = new Map<string, string>();
     const explored = new Map<string, string>();
@@ -129,7 +130,7 @@ export function computeMilestones({ attempts: all, cases }: { attempts: readonly
     }
     addGoal("xp_250", "Dedicated Learner", "You earned 250 XP.", xp, 250, xpDate, `${xp} of 250 XP`);
     for (const [target, title] of [[80, "Sharp Clinician"], [90, "A score of 90+"]] as const) {
-        const progress = graded.length ? `Best so far: ${Math.round(bestScore)}${target === 80 ? " of 80" : ""}`
+        const progress = graded.length ? `Best so far: ${bestScore}${target === 80 ? " (goal 80)" : ""}`
             : attempts.length ? "Score pending review" : `Score ${target} or more on any case`;
         addGoal(`score_${target}`, title, `You scored ${target} or more on a case.`, bestScore, target,
             graded.find(a => (a.score ?? 0) >= target)?.created_at, progress);
@@ -139,7 +140,7 @@ export function computeMilestones({ attempts: all, cases }: { attempts: readonly
     const firstTried = new Map<string, string>();
     for (const a of attempts) {
         const seen = firstTried.get(a.case_id);
-        if (seen === undefined || Date.parse(a.created_at) < Date.parse(seen)) firstTried.set(a.case_id, a.created_at);
+        if (seen === undefined || timestamp(a.created_at) < timestamp(seen)) firstTried.set(a.case_id, a.created_at);
     }
     const bySpecialty = new Map<string, CaseLike[]>();
     for (const c of cases) bySpecialty.set(c.category || "Other", [...(bySpecialty.get(c.category || "Other") ?? []), c]);
@@ -179,13 +180,13 @@ export function computeMilestones({ attempts: all, cases }: { attempts: readonly
 }
 
 function latest(times: readonly string[]): string {
-    return [...times].sort((a, b) => Date.parse(b) - Date.parse(a))[0];
+    return [...times].sort((a, b) => timestamp(b) - timestamp(a))[0];
 }
 
 /** Newest unlocks first, then the closest goals. Ties keep their original order. */
 export function groupMilestones(milestones: readonly Milestone[]) {
     const earned = milestones.filter(m => m.earned)
-        .sort((a, b) => (b.earnedAt ? Date.parse(b.earnedAt) : 0) - (a.earnedAt ? Date.parse(a.earnedAt) : 0));
+        .sort((a, b) => (b.earnedAt ? timestamp(b.earnedAt) : 0) - (a.earnedAt ? timestamp(a.earnedAt) : 0));
     const goals = milestones.filter(m => !m.earned)
         .sort((a, b) => (b.fraction ?? 0) - (a.fraction ?? 0));
     return { earned, goals };

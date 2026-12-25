@@ -1,3 +1,4 @@
+import { DESK_LIGHT } from "../lib/theme"
 import { MetadataRoute } from 'next'
 
 export default function manifest(): MetadataRoute.Manifest {
@@ -10,8 +11,8 @@ export default function manifest(): MetadataRoute.Manifest {
         id: '/',
         start_url: '/dashboard',
         display: 'standalone',
-        background_color: '#0f172a',
-        theme_color: '#0f172a',
+        background_color: DESK_LIGHT,
+        theme_color: DESK_LIGHT,
         // Each size is a real file of that size: one 500px PNG listed as 192, 512 and 180 made browsers scale it themselves.
         icons: [
             { src: '/favicon.ico', sizes: '16x16 32x32 48x48', type: 'image/x-icon' },

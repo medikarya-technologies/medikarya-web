@@ -36,6 +36,16 @@ describe("milestones: the first case and a good score", () => {
         assert.equal(m.score_90.earnedAt, at(10));
     });
 
+    it("does not round a below-target score up to an unearned badge", () => {
+        assert.equal(by([attempt("c1", 10, 89.8)]).score_90.progress, "Best so far: 89.8");
+    });
+
+    it("orders mixed legacy UTC and explicit IST timestamps by actual time", () => {
+        const rows = ["2026-09-01T12:00:00", "2026-09-01T16:30:00+05:30"]
+            .map(created_at => ({ ...attempt("c1", 1, 95), created_at }));
+        assert.equal(by(rows).score_90.earnedAt, rows[1].created_at);
+    });
+
     it("counts a missing score as nothing", () => {
         assert.equal(by([attempt("c1", 10, null)]).score_90.earned, false);
     });

@@ -7,7 +7,7 @@ import { AchievementMedal } from "./achievement-medal"
 import { MilestoneIcon } from "./milestone-icon"
 
 function MilestoneRow({ m, showTimestamp = false }: { m: Milestone; showTimestamp?: boolean }) {
-  const filled = m.fraction === undefined ? undefined : Math.round(Math.max(0, Math.min(1, m.fraction)) * 100)
+  const filled = m.fraction === undefined ? undefined : Math.min(99, Math.round(Math.max(0, m.fraction) * 100))
   return (
     <li className="flex items-center gap-3 px-4 py-3">
       {m.earned ? (

@@ -1,7 +1,8 @@
 import { Webhook } from "svix"
 import { headers } from "next/headers"
 import { NextResponse } from "next/server"
-import { supabaseServer } from "@/lib/supabase/server"
+import { saveStudentProfile } from "@/lib/email/profile-server"
+import { optOut } from "@/lib/email/optout-server"
 
 // Add this route to the public whitelist in middleware.ts → isPublicRoute
 // Pattern: "/api/clerk-webhook(.*)"
@@ -42,81 +43,22 @@ export async function POST(req: Request) {
 
     const { type, data } = evt
 
-    if (type === "user.created" || type === "user.updated") {
-        const clerkUserId: string = data.id
-        const firstName: string = data.first_name || ""
-        const lastName: string = data.last_name || ""
-        const fullName = [firstName, lastName].filter(Boolean).join(" ") || null
-        const email: string | null =
-            data.email_addresses?.[0]?.email_address || null
-
-        if (type === "user.created") {
-            // Eagerly create the profile row so the user appears in admin from day 1
-            // If a row already exists (the dashboard made it first), leave it as it is. (This used to call
-            // .onConflict().ignore(), which supabase-js does not have, so it threw and no profile was ever made here.)
-            const { error } = await supabaseServer.from("user_profiles").upsert(
-                {
-                    clerk_user_id: clerkUserId,
-                    full_name: fullName,
-                    email: email,
-                    role: "student",
-                    current_streak: 0,
-                    longest_streak: 0,
-                },
-                { onConflict: "clerk_user_id", ignoreDuplicates: true }
-            )
-
-            if (error) {
-                console.error("Failed to create user profile on signup:", error)
-                return NextResponse.json({ error: "DB insert failed" }, { status: 500 })
-            }
-
-            console.log("Created user_profile for:", clerkUserId, email)
+    try {
+        if (type === "user.deleted" && data.id) {
+            // Keep account history, but never send another practice email after deletion.
+            await optOut(data.id)
+        } else if (type === "user.created" || type === "user.updated") {
+            const primary = data.email_addresses?.find((address: { id: string }) => address.id === data.primary_email_address_id)
+            await saveStudentProfile({
+                clerk_user_id: data.id,
+                full_name: [data.first_name, data.last_name].filter(Boolean).join(" ") || null,
+                email: primary?.verification?.status === "verified" ? primary.email_address : null,
+                createdAt: data.created_at,
+            }, type === "user.updated")
         }
-
-        if (type === "user.updated") {
-            // Update an existing profile without touching role or progress fields.
-            const { data: updatedProfile, error } = await supabaseServer
-                .from("user_profiles")
-                .update({
-                    full_name: fullName,
-                    email: email,
-                    updated_at: new Date().toISOString(),
-                })
-                .eq("clerk_user_id", clerkUserId)
-                .select("clerk_user_id")
-                .maybeSingle()
-
-            if (error) {
-                console.error("Failed to update user profile on user.updated:", error)
-                return NextResponse.json({ error: "DB update failed" }, { status: 500 })
-            }
-
-            // A user.updated event can arrive after a failed/missed user.created event.
-            // Create the missing row, while ignoreDuplicates protects against a concurrent insert.
-            if (!updatedProfile) {
-                const { error: insertError } = await supabaseServer.from("user_profiles").upsert(
-                    {
-                        clerk_user_id: clerkUserId,
-                        full_name: fullName,
-                        email: email,
-                        role: "student",
-                        current_streak: 0,
-                        longest_streak: 0,
-                    },
-                    { onConflict: "clerk_user_id", ignoreDuplicates: true }
-                )
-
-                if (insertError) {
-                    console.error("Failed to create missing user profile on user.updated:", insertError)
-                    return NextResponse.json({ error: "DB insert failed" }, { status: 500 })
-                }
-
-                console.log("Recovered missing user_profile on user.updated:", clerkUserId, email)
-            } else {
-                console.log("Updated user_profile for:", clerkUserId)
-            }
-        }
+    } catch {
+        console.error("Profile sync failed", type)
+        return NextResponse.json({ error: "Profile sync failed" }, { status: 500 })
     }
 
     return NextResponse.json({ received: true })

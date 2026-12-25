@@ -8,7 +8,7 @@
 
 import { useEffect, useSyncExternalStore } from "react"
 import { usePathname } from "next/navigation"
-import { THEME_KEY, parsePreference, wantsDark, type ThemePreference } from "@/lib/theme"
+import { DESK_DARK, DESK_LIGHT, THEME_KEY, parsePreference, wantsDark, type ThemePreference } from "@/lib/theme"
 
 const listeners = new Set<() => void>()
 // If the browser will not store it, the choice still lasts until the page is closed.
@@ -25,7 +25,10 @@ function readPreference(): ThemePreference {
 
 function apply() {
   const systemIsDark = window.matchMedia("(prefers-color-scheme: dark)").matches
-  document.documentElement.classList.toggle("dark", wantsDark(readPreference(), systemIsDark, window.location.pathname))
+  const dark = wantsDark(readPreference(), systemIsDark, window.location.pathname)
+  document.documentElement.classList.toggle("dark", dark)
+  const bar = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+  if (bar) bar.content = dark ? DESK_DARK : DESK_LIGHT
 }
 
 export function setThemePreference(preference: ThemePreference) {

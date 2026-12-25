@@ -13,6 +13,10 @@
 
 export type ThemePreference = "light" | "dark" | "system";
 
+// sRGB equivalents of the dashboard desk colours for the browser and installed app.
+export const DESK_LIGHT = "#f5f8fa";
+export const DESK_DARK = "#0f1318";
+
 export const THEME_KEY = "medikarya-theme";
 
 /** The parts of the site that have a dark theme. */
