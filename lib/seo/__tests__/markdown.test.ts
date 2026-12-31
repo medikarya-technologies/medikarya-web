@@ -56,8 +56,22 @@ describe("llms.txt", () => {
         for (const slug of Object.keys(ARTICLES)) assert.ok(txt.includes(`https://www.medikarya.in/blog/${slug}.md`), slug)
         assert.ok(!txt.includes("no-guide-case"))
     })
+    it("leads with the live emergencies and names the Indian guidelines", () => {
+        const summary = txt.split("\n")[2]
+        assert.ok(summary.includes("live emergencies: in 1 of its"))
+        for (const body of ["ICMR", "NCDC", "MoHFW", "FOGSI"]) assert.ok(summary.includes(body), body)
+        const facts = txt.split("Key facts:")[1]
+        assert.ok(facts.trimStart().startsWith("- Live emergencies: 1 of the"))
+    })
     it("states the library's real counts", () => {
         assert.ok(txt.includes(`${guidedIds.length + 1} published patients across 3 specialties; 1 are live emergencies`))
+    })
+})
+
+describe("case-studies.md", () => {
+    it("names the Indian guidelines the cases are checked against", () => {
+        const md = caseLibraryMarkdown(cases, CASE_GUIDES)
+        for (const body of ["ICMR", "NCDC", "MoHFW", "FOGSI"]) assert.ok(md.includes(body), body)
     })
 })
 

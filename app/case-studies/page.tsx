@@ -199,8 +199,10 @@ export default async function CaseStudiesPage() {
 
                 <section className="mb-16 rounded-2xl border border-enc-line bg-enc-sheet p-6 text-center sm:p-8">
                     <p className="mx-auto max-w-2xl text-[14px] leading-relaxed text-enc-ink-2">
-                        Cases contributed by medical students, from patients they have seen, are checked by a doctor before they are published. The rest are written by the
-                        MediKarya team from standard textbooks and current clinical guidelines.
+                        Every case is checked against current official guidelines, Indian ones first: ICMR standard treatment workflows, NCDC, MoHFW and its national
+                        programmes, and FOGSI for obstetrics. Where no Indian guideline covers a topic, we use current WHO or specialty-society guidance. Cases contributed
+                        by medical students, from patients they have seen, are checked by a doctor before they are published; the rest are written by the MediKarya team
+                        from standard textbooks and these guidelines.
                     </p>
                     <div className="mt-5 flex flex-col items-center justify-center gap-3 sm:flex-row">
                         <Link href="/try" className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-[15px] font-semibold text-white transition-colors hover:bg-brand-700">

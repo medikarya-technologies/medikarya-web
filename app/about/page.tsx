@@ -15,7 +15,7 @@ export const metadata: Metadata = pageMetadata({
     path: "/about",
     title: "About MediKarya",
     absoluteTitle: true,
-    description: "MediKarya is clinical case practice for medical students in India. Why we built it, what it is, and where it is today.",
+    description: "MediKarya is clinical case practice for MBBS students in India: live emergencies where the patient gets worse until you treat them, and cases checked against ICMR, NCDC, MoHFW and FOGSI guidelines.",
     socialTitle: "About MediKarya: Clinical Case Practice for Medical Students",
     socialDescription: "We're building the practice environment that medical education has always needed: realistic, affordable, and available before your first real patient.",
 })
@@ -47,7 +47,7 @@ const values = [
         iconBg: "bg-rose-50",
         iconColor: "text-rose-500",
         title: "Built for India",
-        desc: "Our cases are grounded in the Indian clinical context: the diseases, presentations, and resource constraints that matter for the students using this platform.",
+        desc: "Our cases are checked against Indian guidelines first (ICMR, NCDC, MoHFW and FOGSI) and grounded in the diseases, presentations and resource constraints that matter for the students using this platform.",
     },
 ]
 
@@ -89,7 +89,7 @@ export default async function AboutPage() {
                             </span>
                         </h1>
                         <p className="text-lg text-slate-600 leading-relaxed">
-                            Aviation has flight simulators. Surgery has procedure labs. But for most clinical reasoning decisions (the ones that determine diagnoses, investigations, and management) medical students have only textbooks and hope. MediKarya is trying to change that.
+                            Aviation has flight simulators. Surgery has procedure labs. But for most clinical reasoning decisions (the ones that determine diagnoses, investigations, and management) medical students have only textbooks and hope. MediKarya is trying to change that, with patients who get worse on screen until you work out what is wrong and treat them.
                         </p>
                     </div>
 
@@ -114,11 +114,19 @@ export default async function AboutPage() {
                     {/* What we're building */}
                     <section className="mb-20">
                         <h2 className="text-2xl font-bold text-slate-900 mb-3">What MediKarya is</h2>
-                        <p className="text-slate-600 leading-relaxed mb-8">
-                            MediKarya is an AI patient simulation platform. Students interact with a virtual patient presented with a chief complaint, working against a real bedside monitor with live vitals. They take a history, order investigations, interpret results, and rank a differential, a working diagnosis, a real alternative, and the one they can't afford to miss, before submitting a management plan. The AI evaluates their reasoning at each step, not just whether the final diagnosis was right, but whether the clinical thinking was sound. Then comes the part that makes it stick: a debrief that sets what they did well beside the consequences of what they missed, an expert walkthrough of the case, and five questions drawn from the gaps that attempt showed.
+                        <p className="text-slate-600 leading-relaxed mb-4">
+                            <strong className="font-semibold text-slate-900">Live emergencies come first.</strong>{" "}
+                            {library ? `In ${library.live} of our ${library.patients} cases` : "In our live cases"} the patient deteriorates in real time: the
+                            heart rate climbs on the bedside monitor, the blood pressure falls, the patient stops answering in full sentences. Give the
+                            right treatment and they recover. Wait too long, or miss a step, and they get worse. Heart attack, dengue shock, eclampsia,
+                            bleeding after childbirth, anaphylaxis, septic shock, snakebite: the emergencies you will one day face on a ward, met first
+                            where a mistake costs nothing. The debrief scores that bedside care alongside your reasoning.
+                        </p>
+                        <p className="text-slate-600 leading-relaxed mb-4">
+                            Every case, live or not, is an AI patient simulation. Students interact with a virtual patient presented with a chief complaint, working against a real bedside monitor with live vitals. They take a history, order investigations, interpret results, and rank a differential, a working diagnosis, a real alternative, and the one they can't afford to miss, before submitting a management plan. The AI evaluates their reasoning at each step, not just whether the final diagnosis was right, but whether the clinical thinking was sound. Then comes the part that makes it stick: a debrief that sets what they did well beside the consequences of what they missed, an expert walkthrough of the case, and five questions drawn from the gaps that attempt showed.
                         </p>
                         <p className="text-slate-600 leading-relaxed">
-                            Cases are built around real clinical presentations: the kinds seen at district hospitals and tertiary centres across India. Paediatrics, obstetrics, neurology, medicine. Each case comes with evidence-based learning objectives, structured differentials, and teaching points grounded in current guidelines. Cases contributed by medical students, from patients they have seen, are checked by a doctor before they are published; the rest are written by the MediKarya team from standard textbooks and current clinical guidelines.
+                            Cases are built around real clinical presentations: the kinds seen at district hospitals and tertiary centres across India. Every case is checked against current official guidelines, Indian ones first: ICMR standard treatment workflows, NCDC, MoHFW and its national programmes, and FOGSI for obstetrics. Where no Indian guideline covers a topic, we use current WHO or specialty-society guidance. Cases contributed by medical students, from patients they have seen, are checked by a doctor before they are published; the rest are written by the MediKarya team from standard textbooks and these guidelines.
                         </p>
                     </section>
 

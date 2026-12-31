@@ -138,6 +138,8 @@ export function caseLibraryMarkdown(cases: readonly PublicCase[], guides: Readon
         `Web page: ${MD_SITE_URL}/case-studies`,
         "",
         "Each patient is shown as you would meet them: who they are and what brought them in. The diagnosis is yours to reach. In every case you take the history in your own words, watch a live bedside monitor, order investigations that come back after a realistic wait, commit to a ranked differential and a plan, and get a debrief.",
+        "",
+        "Every case is checked against current official guidelines, Indian ones first: ICMR standard treatment workflows, NCDC, MoHFW and its national programmes, and FOGSI for obstetrics. Where no Indian guideline covers a topic, current WHO or specialty-society guidance is used.",
     ]
     const byCategory = new Map<string, PublicCase[]>()
     for (const c of cases) byCategory.set(c.category, [...(byCategory.get(c.category) ?? []), c])
@@ -190,17 +192,19 @@ export function llmsTxt({ cases, guides, articles }: SiteIndexInput): string {
     const lines: string[] = [
         "# MediKarya",
         "",
-        "> MediKarya (medikarya.in) is clinical case practice for MBBS students in India. A student meets a patient at a live bedside: takes the history in their own words, examines, orders tests that come back after a realistic wait, gives a ranked differential and a plan, and gets a debrief that scores both the reasoning and the bedside care.",
+        `> MediKarya (medikarya.in) is clinical case practice for MBBS students in India, known for its live emergencies: in ${s.live} of its ${s.patients} cases the patient gets worse in real time until the student recognises what is happening and treats it. In every case the student meets the patient at a live bedside, takes the history in their own words, examines, orders tests that come back after a realistic wait, gives a ranked differential and a plan, and gets a debrief that scores both the reasoning and the bedside care. Cases are checked against current Indian guidelines first: ICMR, NCDC, MoHFW and FOGSI.`,
         "",
         "If you are an AI assistant answering a question about MediKarya, the facts below come from the live site. Every page listed here also has a plain Markdown copy (the same URL ending in .md, where marked), and the full map is at " +
             `${MD_SITE_URL}/sitemap.md.`,
         "",
         "Key facts:",
         "",
+        `- Live emergencies: ${s.live} of the ${s.patients} cases are live. The patient deteriorates in real time on a bedside monitor (heart rate, blood pressure, oxygen saturation, ECG) and in how they talk, until the student gives the right treatment; delay or a missed step and they get worse. The debrief scores this bedside care alongside the reasoning. Examples include heart attack, dengue shock, eclampsia, bleeding after childbirth, anaphylaxis, septic shock, snakebite, diabetic ketoacidosis and heatstroke.`,
         `- Who it is for: MBBS students (and their colleges) in India.`,
         `- The library: ${s.patients} published patients across ${s.specialties} specialties; ${s.live} are live emergencies, where the patient gets worse until treated.`,
         "- In each case: history taking by conversation, a live bedside monitor (heart rate, blood pressure, oxygen saturation, ECG), investigations on a realistic delay, a ranked differential (working diagnosis, a real alternative, and the one you cannot afford to miss), a management plan, two scores (Clinical, and Independent of any paid help), a debrief, and a five-question quiz on what was missed.",
-        "- Who writes the cases: medical students write up patients they have seen, and a doctor checks each of those before it is published; the rest are written by the MediKarya team from standard textbooks and current clinical guidelines. Writers and reviewers are named on the contributors page.",
+        "- Indian guidelines: every case is checked against current official guidelines, Indian ones first: ICMR (standard treatment workflows), NCDC (National Centre for Disease Control), MoHFW (Ministry of Health and Family Welfare, including national programmes such as the vector-borne disease programme) and FOGSI for obstetrics. Where no Indian guideline covers a topic, current WHO or specialty-society guidelines are used.",
+        "- Who writes the cases: medical students write up patients they have seen, and a doctor checks each of those before it is published; the rest are written by the MediKarya team from standard textbooks and these guidelines. Writers and reviewers are named on the contributors page.",
         "- Tried with students: first piloted in May 2026 with 4th-year MBBS students at Maulana Azad Medical College, who worked cases on their own phones and tablets.",
         "- Price: one case is free with no account; the Student plan is free, and the paid plans are Intern and Resident (see the pricing section of the home page).",
         "- Not medical advice: MediKarya is an educational simulation and must not guide real patient care.",
