@@ -5,6 +5,7 @@ import { useParams, useRouter, useSearchParams } from "next/navigation"
 import { PatientCard } from "@/components/cases/patient-card"
 import { FirstCaseWelcomeDialog } from "@/components/cases/first-case-welcome"
 import { markWelcomed } from "@/lib/library/first-case"
+import { useHeardFromClear } from "@/lib/heard-from-gate"
 import { CaseInteraction } from "@/components/cases/case-interaction"
 import { CaseFeedback } from "@/components/cases/case-feedback"
 import { CasePageSkeleton } from "@/components/cases/case-page-skeleton"
@@ -90,13 +91,15 @@ export default function CasePage() {
 
   // A brand-new account's welcome, as a dialog over the briefing: once the case has loaded, and only if they have
   // not played it before. Closing it drops ?first=1 from the address, so a refresh or Back does not bring it back.
+  // It waits for "How did you hear about MediKarya?", which comes first (lib/heard-from-gate.ts).
+  const heardFromClear = useHeardFromClear()
   const [welcomeOpen, setWelcomeOpen] = useState(false)
   const [welcomeShown, setWelcomeShown] = useState(false)
   useEffect(() => {
-    if (!firstVisit || welcomeShown || loading || !caseData || attempts.length > 0) return
+    if (!firstVisit || welcomeShown || loading || !caseData || attempts.length > 0 || !heardFromClear) return
     setWelcomeOpen(true)
     setWelcomeShown(true)
-  }, [firstVisit, welcomeShown, loading, caseData, attempts.length])
+  }, [firstVisit, welcomeShown, loading, caseData, attempts.length, heardFromClear])
   const closeWelcome = () => {
     setWelcomeOpen(false)
     router.replace(`/dashboard/cases/${params.id}`, { scroll: false })

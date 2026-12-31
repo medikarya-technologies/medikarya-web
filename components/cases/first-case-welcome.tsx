@@ -2,7 +2,8 @@
 
 // The first thing a brand-new account sees, as a dialog over its first case's briefing (/dashboard/cases/<id>?first=1,
 // see lib/library/first-case.ts): what the next quarter of an hour looks like, and the first-case note about teaching
-// cases (components/cases/first-case-consent.tsx), so this is the only pop-up before the case. "See my patient" closes
+// cases (components/cases/first-case-consent.tsx), so this is the only pop-up before the case besides the one-time "How did you hear about MediKarya?",
+// which comes first (lib/heard-from-gate.ts). "See my patient" closes
 // it onto the briefing (the patient, why they came, their vitals) and counts as agreeing, so Start goes straight in.
 // Closing it any other way agrees to nothing: the usual note then comes when they press Start.
 

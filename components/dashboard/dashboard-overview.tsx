@@ -7,8 +7,7 @@
 //   3. what to do next: one suggested case, chosen by lib/library/case-library.ts;
 //   4. and your plan: what it opens, and how much of today's allowance is left (components/plans/plan-card.tsx).
 // A student who took part in a workshop also sees their certificate at the top of the side column, and everyone sees
-// what is new at the bedside until they dismiss it (whats-new.tsx). Above both, once per account, one question: how
-// they heard about MediKarya (heard-from-card.tsx).
+// what is new at the bedside until they dismiss it (whats-new.tsx).
 // A student with no attempts yet gets the four steps of a case in place of a table of nothing.
 
 import { formatDateIST, indiaHour } from "@/lib/date-time";
@@ -31,7 +30,6 @@ import { useDisplayName } from "./use-display-name"
 import { PlanCard } from "@/components/plans/plan-card"
 import { CertificateCard, type MyCertificate } from "./certificate-card"
 import { WhatsNew } from "./whats-new"
-import { HeardFromCard } from "./heard-from-card"
 import { usePlan } from "@/components/plans/use-plan"
 import { useUpgrade } from "@/components/plans/upgrade-dialog"
 import { GUEST_CASE_IDS, lockedFor } from "@/lib/plans/limits"
@@ -233,7 +231,6 @@ export function DashboardOverview({ initialStats, cases = [], progress = {}, use
           )}
         </div>
         <div className="space-y-6">
-          <HeardFromCard />
           <CertificateCard certificates={certificates} />
           <WhatsNew liveCount={cases.filter((c) => c.live).length} />
           <PlanCard cases={cases} />
