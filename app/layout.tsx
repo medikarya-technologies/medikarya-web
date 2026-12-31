@@ -11,6 +11,7 @@ import { DESK_LIGHT, themeInitScript } from "@/lib/theme"
 import { CookieConsent } from "@/components/privacy/cookie-consent"
 import { GuestPlayClaim } from "@/components/library/guest-play-claim"
 import { organizationJsonLd, websiteJsonLd, OG_IMAGE } from "@/lib/seo/site"
+import { Analytics } from "@vercel/analytics/next"
 
 const geistSans = Geist({
   subsets: ["latin"],
@@ -159,6 +160,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <CookieConsent />
           <GuestPlayClaim />
           <Toaster />
+          <Analytics />
         </body>
       </html>
     </ClerkProvider>
