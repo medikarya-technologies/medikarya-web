@@ -5,6 +5,7 @@ import { redirect } from "next/navigation"
 import { supabaseServer } from "@/lib/supabase/server"
 import { UpgradeProvider } from "@/components/plans/upgrade-dialog"
 import { AccountConsentCheck } from "@/components/privacy/account-consent-check"
+import { FirstVisitSync } from "@/components/privacy/first-visit-sync"
 
 // Always re-run server-side — never serve from Next.js router cache.
 // Without this, client-side navigations (e.g. post-Clerk sign-in) can hit a
@@ -51,11 +52,13 @@ export default async function DashboardRootLayout({
     after(() => ensureProfile(userId))
 
     // Every dashboard page (the library, a case, the home) can open the upgrade dialog without leaving it.
-    // Accounts made without the sign-up page are asked once for the agreement it collects.
+    // Accounts made without the sign-up page are asked once for the agreement it collects. FirstVisitSync saves where
+    // the account came from (lib/signup-source.ts).
     return (
         <UpgradeProvider>
             {children}
             <AccountConsentCheck />
+            <FirstVisitSync />
         </UpgradeProvider>
     )
 }
