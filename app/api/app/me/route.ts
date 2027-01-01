@@ -4,6 +4,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { PLAN_LIMITS, PLAN_NAME } from "@/lib/plans/limits";
 import { getPlanStatus } from "@/lib/plans/server";
 import { allow } from "@/lib/rate-limit";
+import { shouldAskHeardFrom } from "@/app/actions/signup-source";
 
 // The phone app (medikarya-app) calls this once each time it opens signed in. The app sends its Clerk session token
 // as "Authorization: Bearer", which auth() reads like the site's cookie. It answers with who the student is and
@@ -18,9 +19,12 @@ export async function POST(req: Request) {
   const short = (v: unknown) => (typeof v === "string" ? v.slice(0, 40) : null);
 
   try {
-    const [status, profile] = await Promise.all([
+    // askHeardFrom: the same "How did you find MediKarya?" the dashboard asks, once per account (students only). An
+    // answer given on the website counts here too, and the other way round.
+    const [status, profile, askHeardFrom] = await Promise.all([
       getPlanStatus(userId),
       supabaseServer.from("user_profiles").select("email, full_name").eq("clerk_user_id", userId).maybeSingle(),
+      shouldAskHeardFrom().catch(() => false),
     ]);
 
     // The Clerk webhook normally fills user_profiles; a brand-new account can get here first.
@@ -51,6 +55,7 @@ export async function POST(req: Request) {
       admin: status.admin,
       liveEver: status.liveEver,
       grantEnds: status.grant?.endsAt ?? null,
+      askHeardFrom,
       limits: { maxDifficulty: limits.maxDifficulty, casesPerDay: cap(limits.casesPerDay), livePerDay: cap(limits.livePerDay), liveEver: cap(limits.liveEver) },
     });
   } catch (error) {
