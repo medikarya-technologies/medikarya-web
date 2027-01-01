@@ -60,7 +60,7 @@ export default function OgCardPage() {
       {/* Logo */}
       <div className="relative z-10 flex items-center gap-2 px-14 pt-10">
         <div className="flex h-8 w-8 items-center justify-center">
-          <img src="/medikarya.svg" alt="" className="h-full w-full object-contain" />
+          <img src="/medikarya.svg" width={40} height={40} alt="" className="h-full w-full object-contain" />
         </div>
         <span className="text-lg font-semibold text-enc-ink">MediKarya</span>
       </div>

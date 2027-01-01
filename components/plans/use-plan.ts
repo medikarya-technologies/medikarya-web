@@ -8,7 +8,7 @@
 
 import { formatDateIST } from "@/lib/date-time";
 import { useEffect, useSyncExternalStore } from "react"
-import { useAuth } from "@clerk/nextjs"
+import { useAuthState } from "@/lib/auth-state"
 import type { Plan } from "@/lib/plans/limits"
 
 export interface PlanInfo {
@@ -68,7 +68,7 @@ function subscribe(listener: () => void) {
 }
 
 export function usePlan(): PlanInfo | null {
-  const { isLoaded, isSignedIn } = useAuth()
+  const { isLoaded, isSignedIn } = useAuthState()
   const info = useSyncExternalStore(subscribe, () => preview ?? current, () => null)
 
   useEffect(() => {

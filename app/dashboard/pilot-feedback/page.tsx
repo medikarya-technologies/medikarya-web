@@ -20,7 +20,7 @@ export default async function PilotFeedbackPage() {
         <Link href="/dashboard" className="text-sm font-semibold text-[#376c55] hover:underline">
           ← Dashboard
         </Link>
-        <p className="mt-8 text-[11px] font-bold uppercase tracking-[.16em] text-[#4b8f74]">MediKarya pilot{member ? ` · ${member.name}` : ""}</p>
+        <p className="mt-8 text-[11px] font-bold uppercase tracking-[.16em] text-[#376c55]">MediKarya pilot{member ? ` · ${member.name}` : ""}</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">How was it?</h1>
         <p className="mt-2 text-[15px] leading-relaxed text-slate-600">
           Two minutes. Only the first question is needed. Your college sees the answers together, without your name.

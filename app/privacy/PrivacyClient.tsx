@@ -11,7 +11,7 @@ export default function PrivacyClient() {
     return (
         <div className="min-h-screen bg-studio-50 font-sans text-slate-600 selection:bg-brand-100 selection:text-brand-900">
             <header className="sticky top-0 z-40 w-full border-b bg-white/80 backdrop-blur-xl"><div className="container mx-auto flex h-16 items-center justify-between px-4">
-                <Link href="/" className="flex items-center gap-2 text-lg font-bold text-slate-800"><img src="/medikarya.svg" alt="" className="h-8 w-8" />MediKarya</Link>
+                <Link href="/" className="flex items-center gap-2 text-lg font-bold text-slate-800"><img src="/medikarya.svg" width={32} height={32} alt="" className="h-8 w-8" />MediKarya</Link>
                 <Button asChild variant="ghost" size="sm"><Link href="/" className="flex items-center gap-2"><ArrowLeft className="h-4 w-4" />Back to Home</Link></Button>
             </div></header>
             <main className="container mx-auto max-w-4xl px-4 py-12">

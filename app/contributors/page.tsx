@@ -107,7 +107,7 @@ export default async function ContributorsPage() {
                     <div className="container mx-auto flex h-16 items-center justify-between px-4">
                         <Link href="/" className="flex items-center gap-2 text-lg font-bold text-slate-800">
                             <div className="flex h-8 w-8 items-center justify-center">
-                                <img src="https://www.medikarya.in/medikarya.svg" alt="MediKarya Logo" className="h-full w-full object-contain" />
+                                <img src="https://www.medikarya.in/medikarya.svg" width={40} height={40} alt="MediKarya Logo" className="h-full w-full object-contain" />
                             </div>
                             MediKarya
                         </Link>

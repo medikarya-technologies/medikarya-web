@@ -5,7 +5,7 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { ArrowRight, LayoutDashboard, Menu, X } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { useAuth, UserButton } from "@clerk/nextjs"
+import { useAuthState } from "@/lib/auth-state"
 
 // Brief: Logo + 4 links maximum + Log in + Try a case. No more About, Features, Blog, Contribute.
 // Full-width, sticky, edge-to-edge — same as before.
@@ -22,15 +22,19 @@ import { useAuth, UserButton } from "@clerk/nextjs"
 // toggle, `md:hidden`, opening a simple dropdown with the same links (plus Log in / Dashboard, whichever applies)
 // stacked — no new navigation model, just the existing links made reachable below the breakpoint that already
 // hides them.
+//
+// Since 2027-01 public pages no longer load Clerk (components/auth/clerk-area.tsx), so the signed-in fact here is the
+// cookie hint (lib/auth-state.tsx) and the avatar menu is gone: a signed-in visitor gets a Dashboard button, shown on
+// phones too now that it is the only account control, and signs out from the dashboard's own menu.
 export function Navbar() {
-  const { userId } = useAuth()
+  const { isSignedIn: signedIn } = useAuthState()
   const [open, setOpen] = useState(false)
   return (
     <header className="sticky top-0 z-50 border-b border-enc-line bg-enc-sheet/90 backdrop-blur-md">
       <nav className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6" aria-label="Primary">
         <div className="flex items-center gap-2">
           <div className="flex h-7 w-7 items-center justify-center">
-            <img src="/medikarya.svg" alt="MediKarya Logo" className="h-full w-full object-contain" />
+            <img src="/medikarya.svg" width={40} height={40} alt="MediKarya Logo" className="h-full w-full object-contain" />
           </div>
           <span className="font-semibold text-enc-ink">MediKarya</span>
         </div>
@@ -60,21 +64,18 @@ export function Navbar() {
         </ul>
 
         <div className="flex items-center gap-2">
-          {userId ? (
-            <div className="flex items-center gap-3">
-              <Button
-                asChild
-                variant="ghost"
-                size="sm"
-                className="hidden sm:flex rounded-full text-enc-ink-2 hover:text-enc-ink border border-enc-line-strong"
-              >
-                <Link href="/dashboard">
-                  <LayoutDashboard className="mr-2 h-4 w-4" />
-                  Dashboard
-                </Link>
-              </Button>
-              <UserButton afterSignOutUrl="/" />
-            </div>
+          {signedIn ? (
+            <Button
+              asChild
+              variant="ghost"
+              size="sm"
+              className="flex rounded-full text-enc-ink-2 hover:text-enc-ink border border-enc-line-strong"
+            >
+              <Link href="/dashboard">
+                <LayoutDashboard className="mr-2 h-4 w-4" />
+                Dashboard
+              </Link>
+            </Button>
           ) : (
             <div className="flex items-center gap-2">
               <Link href="/login" className="hidden text-sm text-enc-ink-2 transition-colors hover:text-enc-ink sm:block">
@@ -132,14 +133,14 @@ export function Navbar() {
                 Write or review cases
               </Link>
             </li>
-            {!userId && (
+            {!signedIn && (
               <li className="border-t border-enc-line pt-1">
                 <Link href="/login" onClick={() => setOpen(false)} className="block rounded-lg px-2 py-2.5 hover:bg-enc-desk hover:text-enc-ink">
                   Log in
                 </Link>
               </li>
             )}
-            {userId && (
+            {signedIn && (
               <li className="border-t border-enc-line pt-1">
                 <Link href="/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-2 py-2.5 hover:bg-enc-desk hover:text-enc-ink">
                   <LayoutDashboard className="h-4 w-4" />

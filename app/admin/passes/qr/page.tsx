@@ -41,7 +41,7 @@ export default async function JoinQrPage({ searchParams }: Props) {
     <main className="flex min-h-screen flex-col bg-white px-8 py-8 text-slate-900">
       <div className="flex items-start justify-between gap-6">
         <div className="flex items-center gap-3">
-          <img src="/medikarya.svg" alt="" className="h-11 w-11" />
+          <img src="/medikarya.svg" width={44} height={44} alt="" className="h-11 w-11" />
           <span className="text-3xl font-bold tracking-tight">MediKarya</span>
         </div>
         <Link href="/admin/passes" className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-[14px] text-slate-500 hover:text-slate-900">

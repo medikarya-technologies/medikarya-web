@@ -59,6 +59,12 @@ function ctaClass(highlight: boolean) {
   )
 }
 
+// The rupee sign is the only character on the home page outside Geist's basic Latin file, so drawing it in Geist made
+// every visitor download a second font file (latin-ext, about 17 KB) just for it. The system font has the sign.
+function Rupee() {
+  return <span className="font-[system-ui]">₹</span>
+}
+
 export default function PricingSection() {
   const { ref, isVisible } = useScrollAnimation(0.15)
   const [period, setPeriod] = useState<Period>("monthly")
@@ -146,12 +152,12 @@ export default function PricingSection() {
               <p className="mt-1 text-sm text-white/60">{tier.tagline}</p>
               <div className="mt-5 flex items-baseline gap-1">
                 <span className="text-3xl font-extrabold tracking-tight text-white">
-                  {price === 0 ? "Free" : `₹${price.toLocaleString("en-IN")}`}
+                  {price === 0 ? "Free" : <><Rupee />{price.toLocaleString("en-IN")}</>}
                 </span>
                 {price > 0 && <span className="text-sm text-white/45">{annual ? "/yr" : "/mo"}</span>}
               </div>
               <p className="mt-1 text-[12.5px] text-white/45">
-                {price === 0 ? "No payment required" : annual ? `~₹${Math.round(price / 12).toLocaleString("en-IN")}/mo, billed yearly` : "Billed monthly"}
+                {price === 0 ? "No payment required" : annual ? <>~<Rupee />{Math.round(price / 12).toLocaleString("en-IN")}/mo, billed yearly</> : "Billed monthly"}
               </p>
 
               <ul className="mt-6 flex-1 space-y-2.5">

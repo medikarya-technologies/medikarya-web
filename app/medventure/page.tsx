@@ -77,7 +77,7 @@ export default function MedventurePage() {
       <header className="border-b border-[#dce8df] bg-white/95 backdrop-blur">
         <nav className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 sm:px-8" aria-label="Event navigation">
           <Link href="/" className="flex items-center gap-2.5" aria-label="MediKarya home">
-            <img src="/medikarya.svg" alt="" className="h-8 w-8" />
+            <img src="/medikarya.svg" width={32} height={32} alt="" className="h-8 w-8" />
             <span className="text-[15px] font-bold tracking-[-0.02em] text-[#173c2d]">MedVenture × MediKarya</span>
           </Link>
           <a href="#challenge" className="rounded-full border border-[#c9ddd0] px-3.5 py-1.5 text-[12px] font-semibold text-[#376c55] transition-colors hover:border-[#4b8f74] hover:bg-[#eff6f1] sm:text-[13px]">

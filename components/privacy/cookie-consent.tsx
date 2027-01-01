@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
 import { SpeedInsights } from "@vercel/speed-insights/next"
-import { AnalyticsIdentity } from "@/components/privacy/analytics-identity"
 import { adSource, loadMetaPixel, noteVisit, trackMetaPageView, trafficType } from "@/lib/meta-pixel"
 
 // v2 added the Meta Pixel (advertising). A "yes" to v1 covered analytics only, so those visitors are asked again; a
@@ -13,6 +12,8 @@ const OLD_KEY = "medikarya-analytics-consent-v1"
 const SETTINGS_EVENT = "medikarya:cookie-settings"
 /** Sent when a case opens (components/cases/simulation-interaction.tsx); see hideCookieBannerForCase. */
 const CASE_OPEN_EVENT = "medikarya:case-open"
+/** Sent when the visitor answers the banner, so useAnalyticsConsent() elsewhere on the page hears it. */
+const CONSENT_EVENT = "medikarya:consent-changed"
 
 export function CookieConsent() {
     const [choice, setChoice] = useState<"accepted" | "rejected" | null>(null)
@@ -39,6 +40,7 @@ export function CookieConsent() {
     const save = (value: "accepted" | "rejected") => {
         const wasAccepted = choice === "accepted"
         localStorage.setItem(KEY, value)
+        window.dispatchEvent(new Event(CONSENT_EVENT))
         if (wasAccepted && value === "rejected") {
             window.location.reload()
             return
@@ -100,7 +102,9 @@ export function CookieConsent() {
     }, [show])
 
     return <>
-        {choice === "accepted" && <><SpeedInsights /><AnalyticsIdentity /></>}
+        {/* The account's analytics step (AnalyticsIdentity) needs Clerk, so it is drawn by the Clerk areas
+            (components/auth/clerk-area.tsx) after the same yes, not here on every page. */}
+        {choice === "accepted" && <SpeedInsights />}
         {show && <div ref={bannerRef} role="dialog" aria-label="Cookie preferences" aria-modal="false" className="fixed inset-x-3 bottom-3 z-[100] print:hidden mx-auto max-w-xl rounded-xl border border-slate-200 bg-white p-3 shadow-xl sm:inset-x-6 sm:bottom-5 sm:flex sm:items-center sm:gap-4 sm:p-3.5">
             <div className="min-w-0 flex-1">
                 <h2 className="text-sm font-bold text-slate-900">Optional analytics cookies</h2>
@@ -121,4 +125,16 @@ export function hideCookieBannerForCase() {
 
 export function openCookieSettings() {
     if (typeof window !== "undefined") window.dispatchEvent(new Event(SETTINGS_EVENT))
+}
+
+/** Whether the visitor said yes to the optional cookies; false until the browser has been read, and it follows changes. */
+export function useAnalyticsConsent(): boolean {
+    const [accepted, setAccepted] = useState(false)
+    useEffect(() => {
+        const read = () => setAccepted(localStorage.getItem(KEY) === "accepted")
+        read()
+        window.addEventListener(CONSENT_EVENT, read)
+        return () => window.removeEventListener(CONSENT_EVENT, read)
+    }, [])
+    return accepted
 }

@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react"
 import { usePathname, useRouter } from "next/navigation"
-import { useAuth } from "@clerk/nextjs"
+import { useAuthState } from "@/lib/auth-state"
 import { Button } from "@/components/ui/button"
 import { loginUrlFor } from "@/lib/auth-return"
 
@@ -19,7 +19,9 @@ interface SubscribeButtonProps {
 }
 
 export function SubscribeButton({ tier, period, className, children, onCheckoutNavigate }: SubscribeButtonProps) {
-  const { isLoaded, isSignedIn } = useAuth()
+  // Clerk's answer in the dashboard, the cookie hint on the home page's pricing. A stale hint only sends someone to
+  // checkout, which asks them to log in.
+  const { isLoaded, isSignedIn } = useAuthState()
   const router = useRouter()
   const pathname = usePathname()
 

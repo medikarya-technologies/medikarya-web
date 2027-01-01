@@ -19,9 +19,22 @@ import { useState } from "react"
 import Image from "next/image"
 import { Maximize2 } from "lucide-react"
 
-// The screenshots are served as they are (unoptimized): they are small PNGs full of small text, and resizing and
-// re-encoding them (AVIF, quality 90) blurred that text. width and height still reserve the space, so nothing jumps.
+// The screenshots are not passed through next/image's re-encoding (AVIF, quality 90), which blurred their small text.
+// Instead scripts/resize-screens.mjs makes lossless WebP copies 640 and 1280 wide (listed in lib/screens-sizes.json),
+// and the srcset lets the browser take the smallest one that is sharp on its screen: the frame is at most 640 wide,
+// so a 2x laptop takes the 1280 copy, not the 1800-wide original. The full-size view still opens the original.
+// width and height still reserve the space, so nothing jumps.
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
+import screenSizes from "@/lib/screens-sizes.json"
+
+const FRAME_SIZES = "(min-width: 768px) 640px, calc(100vw - 2rem)"
+
+function srcSetFor(src: string, width: number): string | undefined {
+  const copies = (screenSizes as Record<string, number[]>)[src] ?? []
+  if (!copies.length) return undefined
+  const base = src.replace(/\.png$/, "")
+  return [...copies.map((w) => `${base}-${w}.webp ${w}w`), `${src} ${width}w`].join(", ")
+}
 
 export function Screenshot({ src, alt, caption, width, height }: { src: string; alt: string; caption?: string; width: number; height: number }) {
   const [open, setOpen] = useState(false)
@@ -33,7 +46,8 @@ export function Screenshot({ src, alt, caption, width, height }: { src: string; 
         aria-label={`Enlarge: ${alt}`}
         className="group relative block w-full cursor-zoom-in overflow-hidden rounded-2xl border border-enc-line-strong bg-enc-sheet shadow-enc-lift outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2"
       >
-        <Image src={src} alt={alt} width={width} height={height} unoptimized loading="lazy" className="h-auto w-full" />
+        {/* eslint-disable-next-line @next/next/no-img-element -- srcset of our own lossless copies, see above */}
+        <img src={src} srcSet={srcSetFor(src, width)} sizes={FRAME_SIZES} alt={alt} width={width} height={height} loading="lazy" decoding="async" className="h-auto w-full" />
         <span className="absolute right-3 bottom-3 flex h-8 w-8 items-center justify-center rounded-full bg-enc-fill/75 text-white transition-opacity md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100" aria-hidden>
           <Maximize2 className="h-4 w-4" />
         </span>

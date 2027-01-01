@@ -27,7 +27,7 @@ export function Footer() {
           <div className="col-span-2 space-y-4 lg:col-span-1">
             <div className="flex items-center gap-2">
               <div className="flex h-8 w-8 items-center justify-center">
-                <img src="/medikarya.svg" alt="MediKarya Logo" className="h-full w-full object-contain" />
+                <img src="/medikarya.svg" width={40} height={40} alt="MediKarya Logo" className="h-full w-full object-contain" />
               </div>
               <span className="text-xl font-bold text-enc-ink">MediKarya</span>
             </div>
@@ -74,7 +74,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/how-it-works" className="text-enc-ink-2 hover:text-enc-ink transition-colors">
-                  How It Works
+                  How MediKarya works
                 </Link>
               </li>
               <li>

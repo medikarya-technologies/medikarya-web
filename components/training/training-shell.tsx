@@ -52,7 +52,7 @@ export function TrainingShell({ children, theme = "home", active, wide, tag }: {
         <header className={cn("sticky top-0 z-30 border-b backdrop-blur print:static", theme === "assess" ? "border-white/10 bg-enc-desk/80" : "border-enc-line bg-enc-sheet/80")}>
           <div className={cn("mx-auto flex h-14 items-center justify-between gap-3 px-4 sm:px-6", width)}>
             <Link href="/training" className="flex shrink-0 items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-brand-300">
-              <img src="/medikarya.svg" alt="" className="h-7 w-7" />
+              <img src="/medikarya.svg" width={28} height={28} alt="" className="h-7 w-7" />
               <span className="text-[16px] font-bold tracking-tight">MediKarya</span>
               {/* on a phone the lit menu pill already says where you are, so the tag gives its room to the menu */}
               <span className={cn("rounded-md px-1.5 py-0.5 text-[11px] leading-4 font-semibold tracking-[0.04em] uppercase", !bare && "hidden sm:inline", TAG[theme].className)}>{tag ?? TAG[theme].text}</span>

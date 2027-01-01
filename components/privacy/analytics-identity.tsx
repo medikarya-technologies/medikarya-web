@@ -1,6 +1,8 @@
 "use client"
 
-// Drawn by the cookie banner only after the visitor accepts. Two jobs that need the signed-in account:
+// Drawn in the Clerk areas (components/auth/clerk-area.tsx), only after the visitor accepts the cookie banner; it needs
+// Clerk, which public pages no longer load. Every sign-in and sign-up lands in an area, so nothing is missed, and the
+// admin mark is kept in the browser, so it still holds on public pages. Two jobs that need the signed-in account:
 // - An admin's browser is marked as ours (traffic_type=internal on every Meta event and Clarity session), checked once
 //   per browser session. Founders testing signed out, or on a phone, use ?mk_internal=1 (lib/traffic.ts).
 // - CompleteRegistration, sent once per account, when the account was created in the last hour. Clerk creates the
@@ -10,6 +12,7 @@
 import { useEffect, useState } from "react"
 import { useUser } from "@clerk/nextjs"
 import { loadMetaPixel, setInternalTraffic, trackMetaEvent, trafficType } from "@/lib/meta-pixel"
+import { useAnalyticsConsent } from "@/components/privacy/cookie-consent"
 
 const NEW_ACCOUNT_MS = 60 * 60 * 1000
 const ADMIN_CHECKED_KEY = "mk_admin_checked"
@@ -57,4 +60,9 @@ export function AnalyticsIdentity() {
   }, [identityKnown, isLoaded, isSignedIn, user])
 
   return null
+}
+
+/** AnalyticsIdentity once the cookie banner has a yes (and the moment it gets one). */
+export function ConsentedAnalyticsIdentity() {
+  return useAnalyticsConsent() ? <AnalyticsIdentity /> : null
 }

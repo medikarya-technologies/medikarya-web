@@ -22,7 +22,7 @@
 import Link from "next/link"
 import { useEffect, useState } from "react"
 import { ArrowRight, LayoutDashboard, Play } from "lucide-react"
-import { useAuth } from "@clerk/nextjs"
+import { useAuthState } from "@/lib/auth-state"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { PatientAvatar } from "@/components/cases/patient-avatar"
@@ -79,7 +79,8 @@ function Bubble({ from, text }: { from: "patient" | "student"; text: string }) {
 }
 
 export function Hero() {
-  const { isSignedIn } = useAuth()
+  // the cookie hint on this public page: it loads no Clerk (lib/auth-state.tsx)
+  const { isSignedIn } = useAuthState()
 
   return (
     <section className="relative overflow-hidden bg-enc-sheet px-4 py-16 sm:py-20 md:py-28 lg:py-32">

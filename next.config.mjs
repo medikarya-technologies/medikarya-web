@@ -20,6 +20,8 @@ const testLogin = process.env.NODE_ENV !== "production" && process.env.MEDIKARYA
 const nextConfig = {
   ...(testLogin && {
     distDir: ".next-test",
+    // lib/auth-state.tsx: on public pages (no Clerk), the dummy user's cookie stands in for Clerk's signed-in cookie.
+    env: { MEDIKARYA_TEST_LOGIN_CLIENT: "1" },
     turbopack: {
       resolveAlias: {
         "@clerk/nextjs": "./lib/dev/clerk-client-stub.tsx",

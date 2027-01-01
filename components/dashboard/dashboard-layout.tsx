@@ -59,7 +59,7 @@ const isCurrent = (current: string, href: string) => (href === "/dashboard" ? cu
 function Brand({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <Link href="/dashboard" onClick={onNavigate} className="flex items-center gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-brand-300">
-      <img src="/medikarya.svg" alt="" className="h-8 w-8 object-contain" />
+      <img src="/medikarya.svg" width={32} height={32} alt="" className="h-8 w-8 object-contain" />
       <span className="text-[16px] font-semibold tracking-[-0.01em] text-enc-ink">MediKarya</span>
     </Link>
   )

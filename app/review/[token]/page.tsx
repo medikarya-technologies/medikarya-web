@@ -18,7 +18,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     <main className="min-h-screen bg-slate-50">
       <header className="no-print border-b border-slate-200 bg-white">
         <div className="mx-auto flex h-14 max-w-3xl items-center gap-2 px-4">
-          <img src="/medikarya.svg" alt="" className="h-7 w-7" />
+          <img src="/medikarya.svg" width={28} height={28} alt="" className="h-7 w-7" />
           <span className="font-bold text-slate-900">MediKarya</span>
           <span className="text-slate-400">·</span>
           <span className="text-[14px] text-slate-600">Clinical review</span>

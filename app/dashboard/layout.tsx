@@ -8,6 +8,7 @@ import { AccountConsentCheck } from "@/components/privacy/account-consent-check"
 import { FirstVisitSync } from "@/components/privacy/first-visit-sync"
 import { HeardFromDialog } from "@/components/privacy/heard-from-dialog"
 import { Suspense } from "react"
+import { ClerkArea } from "@/components/auth/clerk-area"
 
 // Always re-run server-side — never serve from Next.js router cache.
 // Without this, client-side navigations (e.g. post-Clerk sign-in) can hit a
@@ -56,14 +57,17 @@ export default async function DashboardRootLayout({
     // Every dashboard page (the library, a case, the home) can open the upgrade dialog without leaving it.
     // Accounts made without the sign-up page are asked once for the agreement it collects. FirstVisitSync saves where
     // the account came from, and HeardFromDialog asks once how they heard of us (lib/signup-source.ts).
+    // The dashboard is a Clerk area: its pages read the account in the browser (components/auth/clerk-area.tsx).
     return (
-        <UpgradeProvider>
-            {children}
-            <AccountConsentCheck />
-            <FirstVisitSync />
-            <Suspense fallback={null}>
-                <HeardFromDialog />
-            </Suspense>
-        </UpgradeProvider>
+        <ClerkArea>
+            <UpgradeProvider>
+                {children}
+                <AccountConsentCheck />
+                <FirstVisitSync />
+                <Suspense fallback={null}>
+                    <HeardFromDialog />
+                </Suspense>
+            </UpgradeProvider>
+        </ClerkArea>
     )
 }

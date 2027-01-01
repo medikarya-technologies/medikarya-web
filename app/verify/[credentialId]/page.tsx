@@ -70,7 +70,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex h-14 max-w-2xl items-center gap-2 px-4">
           <Link href="/" className="flex items-center gap-2">
-            <img src="/medikarya.svg" alt="" className="h-7 w-7" />
+            <img src="/medikarya.svg" width={28} height={28} alt="" className="h-7 w-7" />
             <span className="font-bold text-slate-900">MediKarya</span>
           </Link>
           <span className="text-slate-400">·</span>

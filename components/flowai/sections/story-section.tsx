@@ -47,7 +47,7 @@ export default function StorySection() {
           reverse
           visible={isVisible}
           delay={120}
-          accentClassName="text-[#4b8f74]"
+          accentClassName="text-[#376c55]"
         >
           <Screenshot src="/screens/investigations-ordered.png" width={1800} height={804} alt="The investigations screen: three tests ordered from the full list, and their results back in the worklist, not yet interpreted" />
         </Moment>

@@ -66,7 +66,7 @@ export default function DebriefSection() {
           reverse
           visible={isVisible}
           delay={120}
-          accentClassName="text-[#4b8f74]"
+          accentClassName="text-[#376c55]"
         >
           <Screenshot src="/screens/reinforcement-quiz-real.png" width={900} height={1002} alt="Real reinforcement question generated from a missed investigation, with the answer revealed and explained" caption="A real question from the same case, drawn from what an attempt missed." />
         </Moment>

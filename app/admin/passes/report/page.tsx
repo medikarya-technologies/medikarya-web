@@ -101,7 +101,7 @@ async function Report({ batch, college }: { batch: PassBatch; college: string })
           <div className="flex items-center gap-3">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/medikarya.svg" alt="" className="h-8 w-8" />
+              <img src="/medikarya.svg" width={32} height={32} alt="" className="h-8 w-8" />
             </span>
             <span className="text-[19px] font-bold tracking-tight">MediKarya</span>
           </div>

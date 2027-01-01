@@ -14,8 +14,9 @@ const isAuthRoute = createRouteMatcher([
     "/signup(.*)"
 ]);
 
-// Pages anyone can read that never ask the server who is signed in (the navbar and hero read it in the browser with
-// useAuth). Loading one of these does not go through Clerk at all. Clerk's middleware otherwise "handshakes" a
+// Pages anyone can read that never ask the server who is signed in (the navbar and hero read a signed-in hint from a
+// cookie in the browser, lib/auth-state.tsx; these pages load no Clerk script either). Loading one of these does not go
+// through Clerk at all. Clerk's middleware otherwise "handshakes" a
 // returning visitor whose minute-long session token has lapsed: it bounces every page load, the home page included,
 // through clerk.medikarya.in/v1/client/handshake and back before showing anything. Only GET and HEAD skip it: a
 // server action on these pages (the /try case saving an attempt, say) is a POST and still gets Clerk's auth.

@@ -2,14 +2,12 @@ import type React from "react"
 import type { Metadata } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
 import { cn } from "@/lib/utils"
-import { ClerkProvider } from "@clerk/nextjs"
 import "./globals.css"
 import { LayoutClient } from "@/components/LayoutClient"
 import { Toaster } from "@/components/ui/toaster"
 import { ThemeController } from "@/components/theme-controller"
 import { DESK_LIGHT, themeInitScript } from "@/lib/theme"
 import { CookieConsent } from "@/components/privacy/cookie-consent"
-import { GuestPlayClaim } from "@/components/library/guest-play-claim"
 import { organizationJsonLd, websiteJsonLd, OG_IMAGE } from "@/lib/seo/site"
 import { Analytics } from "@vercel/analytics/next"
 
@@ -92,77 +90,72 @@ export const viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <ClerkProvider>
-      <html lang="en-IN" className="scroll-smooth" suppressHydrationWarning>
-        <head>
-          {/* Puts the dark theme on before the first paint, for someone who chose it (lib/theme.ts) */}
-          <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-          {/* Preconnect hints — warm up TCP/TLS before JS requests these origins */}
-          <link rel="preconnect" href="https://clerk.medikarya.in" />
-          <link rel="dns-prefetch" href="https://clerk.medikarya.in" />
-        </head>
-        <body
-          className={cn(geistSans.variable, geistMono.variable, geistSans.className)}
-          suppressHydrationWarning={true}
-        >
-          <ThemeController />
-          {/* Organization + WebSite JSON-LD. A plain script, so it is in the HTML the server sends: next/script put it
-              in only after hydration, which crawlers that do not run JavaScript never saw. */}
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify([organizationJsonLd(), websiteJsonLd()]) }}
-          />
-          {/* Script to clean up browser extension attributes */}
-          <script
-            dangerouslySetInnerHTML={{
-              __html: `
-                (function() {
-                  // Clean up attributes added by browser extensions
-                  function cleanupAttributes() {
-                    const body = document.body;
-                    const html = document.documentElement;
+    // No ClerkProvider here: Clerk's script loads only in the pages that need it (components/auth/clerk-area.tsx).
+    <html lang="en-IN" className="scroll-smooth" suppressHydrationWarning>
+      <head>
+        {/* Puts the dark theme on before the first paint, for someone who chose it (lib/theme.ts) */}
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body
+        className={cn(geistSans.variable, geistMono.variable, geistSans.className)}
+        suppressHydrationWarning={true}
+      >
+        <ThemeController />
+        {/* Organization + WebSite JSON-LD. A plain script, so it is in the HTML the server sends: next/script put it
+            in only after hydration, which crawlers that do not run JavaScript never saw. */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify([organizationJsonLd(), websiteJsonLd()]) }}
+        />
+        {/* Script to clean up browser extension attributes */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                // Clean up attributes added by browser extensions
+                function cleanupAttributes() {
+                  const body = document.body;
+                  const html = document.documentElement;
 
-                    // Remove common extension attributes
-                    const extensionAttrs = [
-                      'cz-shortcut-listen',
-                      'data-cursor',
-                      'data-codeium',
-                      'data-tabnine'
-                    ];
+                  // Remove common extension attributes
+                  const extensionAttrs = [
+                    'cz-shortcut-listen',
+                    'data-cursor',
+                    'data-codeium',
+                    'data-tabnine'
+                  ];
 
-                    extensionAttrs.forEach(attr => {
-                      body.removeAttribute(attr);
-                      html.removeAttribute(attr);
-                    });
-                  }
-
-                  // Clean up immediately
-                  cleanupAttributes();
-
-                  // Clean up after DOM is ready
-                  if (document.readyState === 'loading') {
-                    document.addEventListener('DOMContentLoaded', cleanupAttributes);
-                  } else {
-                    cleanupAttributes();
-                  }
-
-                  // Clean up after React hydration
-                  document.addEventListener('DOMContentLoaded', function() {
-                    setTimeout(cleanupAttributes, 100);
+                  extensionAttrs.forEach(attr => {
+                    body.removeAttribute(attr);
+                    html.removeAttribute(attr);
                   });
-                })();
-              `
-            }}
-          />
-          <LayoutClient>
-            {children}
-          </LayoutClient>
-          <CookieConsent />
-          <GuestPlayClaim />
-          <Toaster />
-          <Analytics />
-        </body>
-      </html>
-    </ClerkProvider>
+                }
+
+                // Clean up immediately
+                cleanupAttributes();
+
+                // Clean up after DOM is ready
+                if (document.readyState === 'loading') {
+                  document.addEventListener('DOMContentLoaded', cleanupAttributes);
+                } else {
+                  cleanupAttributes();
+                }
+
+                // Clean up after React hydration
+                document.addEventListener('DOMContentLoaded', function() {
+                  setTimeout(cleanupAttributes, 100);
+                });
+              })();
+            `
+          }}
+        />
+        <LayoutClient>
+          {children}
+        </LayoutClient>
+        <CookieConsent />
+        <Toaster />
+        <Analytics />
+      </body>
+    </html>
   )
 }
