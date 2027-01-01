@@ -15,7 +15,7 @@ function Bar({ className }: { className?: string }) {
 }
 
 const Busy = ({ children, label = "Loading" }: { children: ReactNode; label?: string }) => (
-  <div aria-busy aria-label={label}>
+  <div role="status" aria-busy aria-label={label}>
     {children}
   </div>
 )
@@ -234,7 +234,7 @@ export function ReportSkeleton() {
  */
 export function BedsideSkeleton() {
   return (
-    <div className="flex min-h-screen flex-col bg-enc-desk" aria-busy aria-label="Opening the bedside">
+    <div className="flex min-h-screen flex-col bg-enc-desk" role="status" aria-busy aria-label="Opening the bedside">
       <div className="flex h-14 shrink-0 items-center gap-3 border-b border-enc-line bg-enc-sheet px-4">
         <div className="h-9 w-9 animate-pulse rounded-full bg-enc-console" />
         <div className="space-y-1.5">

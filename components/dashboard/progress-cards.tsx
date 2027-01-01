@@ -225,8 +225,10 @@ export function MilestonesCard({ milestones }: { milestones: Milestone[] }) {
         title="Achievements"
         description={<Link href="/dashboard/achievements" className="inline-flex items-center gap-1 text-brand-700 hover:underline">View achievements <ArrowRight className="size-3.5" aria-hidden /></Link>}
         actions={
-          <span className="font-mono text-[12px] text-enc-ink-3 tabular-nums" aria-label={`${earned.length} of ${milestones.length} reached`}>
-            {earned.length} / {milestones.length}
+          <span className="font-mono text-[12px] text-enc-ink-3 tabular-nums">
+            {/* a plain span may not carry aria-label, so the spoken version sits beside the visible one */}
+            <span aria-hidden>{earned.length} / {milestones.length}</span>
+            <span className="sr-only">{earned.length} of {milestones.length} reached</span>
           </span>
         }
       />

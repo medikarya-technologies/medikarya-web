@@ -60,7 +60,7 @@ export function Footer() {
 
           {/* Quick Links */}
           <div className="space-y-4">
-            <h3 className="text-sm font-semibold text-enc-ink">Platform</h3>
+            <h2 className="text-sm font-semibold text-enc-ink">Platform</h2>
             <ul className="space-y-2 text-sm">
               <li>
                 <Link href="/about" className="text-enc-ink-2 hover:text-enc-ink transition-colors">
@@ -102,7 +102,7 @@ export function Footer() {
 
           {/* Resources */}
           <div className="space-y-4">
-            <h3 className="text-sm font-semibold text-enc-ink">Resources</h3>
+            <h2 className="text-sm font-semibold text-enc-ink">Resources</h2>
             <ul className="space-y-2 text-sm">
               <li>
                 <Link href="/blog" className="text-enc-ink-2 hover:text-enc-ink transition-colors">
@@ -129,7 +129,7 @@ export function Footer() {
 
           {/* Contact */}
           <div className="col-span-2 space-y-4 lg:col-span-1">
-            <h3 className="text-sm font-semibold text-enc-ink">Get in touch</h3>
+            <h2 className="text-sm font-semibold text-enc-ink">Get in touch</h2>
             <div className="space-y-2">
               <a href="mailto:contact@medikarya.in" className="flex items-center gap-2 text-sm text-enc-ink-2 hover:text-enc-ink transition-colors">
                 <Mail className="h-4 w-4" />

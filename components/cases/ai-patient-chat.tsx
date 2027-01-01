@@ -500,7 +500,7 @@ function BedsideChatView({
           {isLoading && (
             <div className="flex items-end gap-2.5">
               {avatar}
-              <div className="rounded-2xl rounded-bl-md border border-enc-line bg-enc-sheet px-4 py-3 shadow-enc-sheet" aria-label="The patient is answering">
+              <div className="rounded-2xl rounded-bl-md border border-enc-line bg-enc-sheet px-4 py-3 shadow-enc-sheet" role="status" aria-label="The patient is answering">
                 <span className="flex items-center gap-1">
                   <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-enc-ink-3" style={{ animationDelay: "0ms" }} />
                   <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-enc-ink-3" style={{ animationDelay: "150ms" }} />

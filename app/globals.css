@@ -269,7 +269,7 @@
 
   --color-enc-ink: oklch(0.25 0.02 255);
   --color-enc-ink-2: oklch(0.45 0.02 255);
-  --color-enc-ink-3: oklch(0.54 0.016 255); /* 4.5:1 or better on sheet and desk (WCAG 1.4.3); 0.58 was 4.3 and 4.0 */
+  --color-enc-ink-3: oklch(0.51 0.016 255); /* 4.5:1 or better on sheet, desk, console and its hover (WCAG 1.4.3); 0.54 was 4.35 on console */
   /* a strong fill that carries white text (a badge, an active chip), and the scrim behind a drawer or a spinner */
   --color-enc-fill: oklch(0.25 0.02 255);
   --color-enc-scrim: oklch(0.25 0.02 255);
