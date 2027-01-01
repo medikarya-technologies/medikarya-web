@@ -19,8 +19,9 @@ export const DESK_DARK = "#0f1318";
 
 export const THEME_KEY = "medikarya-theme";
 
-/** The parts of the site that have a dark theme. */
-export const THEMED_PATH = /^\/(dashboard|try|sim-preview)(\/|$)/;
+/** The parts of the site that have a dark theme. Checkout too: it opens from the dashboard's upgrade dialog, so a
+ * student in dark mode would otherwise step from a dark dialog onto a light page. */
+export const THEMED_PATH = /^\/(dashboard|try|sim-preview|checkout)(\/|$)/;
 
 export const isThemedPath = (pathname: string): boolean => THEMED_PATH.test(pathname);
 

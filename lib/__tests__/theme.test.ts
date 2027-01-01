@@ -5,10 +5,10 @@ import { isThemedPath, parsePreference, themeInitScript, THEME_KEY, wantsDark, t
 
 describe("theme: which pages have a dark version", () => {
     it("is the app, not the marketing site", () => {
-        for (const path of ["/dashboard", "/dashboard/cases", "/dashboard/cases/viral-gastroenteritis", "/dashboard/profile", "/dashboard/progress", "/try", "/try/", "/sim-preview", "/sim-preview/library", "/sim-preview/progress"]) {
+        for (const path of ["/dashboard", "/dashboard/cases", "/dashboard/cases/viral-gastroenteritis", "/dashboard/profile", "/dashboard/progress", "/try", "/try/", "/sim-preview", "/sim-preview/library", "/sim-preview/progress", "/checkout"]) {
             assert.equal(isThemedPath(path), true, path);
         }
-        for (const path of ["/", "/blog", "/blog/some-post", "/about", "/login", "/signup", "/dashboards", "/tryout", "/sim-previews", "/api/cases"]) {
+        for (const path of ["/", "/blog", "/blog/some-post", "/about", "/login", "/signup", "/dashboards", "/tryout", "/sim-previews", "/checkouts", "/api/cases"]) {
             assert.equal(isThemedPath(path), false, path);
         }
     });

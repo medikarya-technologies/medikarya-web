@@ -17,3 +17,24 @@ export const clerkFillElements = {
   // into two cramped columns. Full width, centred, and wrapping as a whole line if it ever has to.
   footerAction: { paddingLeft: 0, paddingRight: 0, flexWrap: "wrap", justifyContent: "center", columnGap: "0.25rem" },
 }
+
+// The site's own look for the fields, button and links inside Clerk's sign-in and sign-up boxes, shared so the two
+// pages cannot drift apart. The solid brand button matches every other main button (checkout, pricing, dashboard);
+// it was a blue-to-teal gradient here only. The colour itself comes from clerkVariables: Clerk's own styles beat a
+// background class on its button.
+export const clerkFormElements = {
+  formButtonPrimary: "w-full rounded-lg py-3 text-sm font-semibold",
+  formFieldInput: "rounded-lg border-enc-line-strong bg-enc-sheet text-enc-ink focus:border-brand-500 text-sm sm:text-base",
+  formFieldLabel: "text-sm font-medium text-enc-ink",
+  socialButtons: "block",
+  dividerLine: "block",
+  dividerText: "block",
+  footerActionText: "text-sm text-enc-ink-2",
+  footerActionLink: "font-medium",
+}
+
+// Clerk colours its main button and its links from colorPrimary, and needs a plain colour it can work out lighter and
+// darker shades from: this is --brand-600 (oklch(0.50 0.18 240) in app/globals.css) as hex.
+export const clerkVariables = {
+  colorPrimary: "#0069bd",
+}
