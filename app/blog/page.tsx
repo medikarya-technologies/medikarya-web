@@ -25,6 +25,16 @@ const featured = {
 // Remaining articles shown in the grid
 const articles = [
     {
+        slug: "how-to-improve-clinical-reasoning-mbbs",
+        title: "How to Improve Your Clinical Reasoning as an MBBS Student",
+        excerpt: "Three patients worked through step by step, the habits that turn facts into reasoning, and a 30-minute daily routine that fits around classes and postings.",
+        category: "Study Tips",
+        categoryColor: "bg-emerald-50 text-emerald-700 border-emerald-100",
+        author: "MediKarya Team",
+        date: "January 2027",
+        readTime: "7 min read",
+    },
+    {
         slug: "feynman-technique-clinical-reasoning",
         title: "The Feynman Technique for Clinical Reasoning",
         excerpt: "If you can't explain a diagnosis simply, you probably don't understand it yet. A ten-minute end-of-day routine that shows you where your understanding has gaps.",

@@ -160,7 +160,7 @@ export function Hero() {
               <PatientAvatar age={FREE_CASE.age} gender={FREE_CASE.gender} seed={FREE_CASE.id} className="h-8 w-8" />
               <div className="min-w-0">
                 <p className="text-[12.5px] font-semibold text-enc-ink leading-none">{FREE_CASE.label}</p>
-                <p className="mt-0.5 text-[11px] text-enc-ink-3">Chief complaint: vomiting and loose stools</p>
+                <p className="mt-0.5 text-[11px] text-enc-ink-2">Chief complaint: vomiting and loose stools</p>
               </div>
               {/* the free case, which is a bedside case: "Live" is kept for the emergencies whose patient changes */}
               <span className="ml-auto shrink-0 rounded-md bg-brand-50 px-1.5 py-0.5 text-[10px] font-bold tracking-widest text-brand-700 uppercase">Free case</span>

@@ -47,7 +47,7 @@ export function Moment({
         <p className={cn("text-[12.5px] font-bold tracking-widest uppercase", accentClassName)}>
           {n} · {label}
         </p>
-        <h3 className="mt-3 text-3xl font-bold tracking-tight text-enc-ink sm:text-4xl">{title}</h3>
+        <h2 className="mt-3 text-3xl font-bold tracking-tight text-enc-ink sm:text-4xl">{title}</h2>
         <p className="mt-4 max-w-sm text-[15.5px] leading-relaxed text-enc-ink-2">{text}</p>
       </div>
       <div className={cn("mx-auto flex w-full justify-center", reverse ? "md:order-1 md:justify-start" : "md:justify-end")}>{children}</div>

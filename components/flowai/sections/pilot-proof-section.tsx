@@ -55,7 +55,7 @@ const REVIEWS = [
 
 function Stars({ count }: { count: number }) {
   return (
-    <div className="flex shrink-0 gap-0.5" aria-label={`${count} of 5 stars`}>
+    <div className="flex shrink-0 gap-0.5" role="img" aria-label={`${count} of 5 stars`}>
       {Array.from({ length: 5 }).map((_, i) =>
         i < count ? (
           <Star key={i} className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden />
