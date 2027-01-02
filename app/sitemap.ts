@@ -17,6 +17,7 @@ const staticRoutes: { path: string; lastModified: string; priority: number }[] =
     { path: '/terms',        lastModified: '2025-12-01', priority: 0.3 },
     { path: '/refund-policy', lastModified: '2026-09-27', priority: 0.3 },
     { path: '/cookies',      lastModified: '2025-12-01', priority: 0.3 },
+    { path: '/delete-account', lastModified: '2027-01-02', priority: 0.2 },
     { path: '/tutorials',    lastModified: '2026-10-31', priority: 0.8 },
     { path: '/case-studies', lastModified: '2026-10-31', priority: 0.9 },
     { path: '/contribute',   lastModified: '2026-10-31', priority: 0.7 },
