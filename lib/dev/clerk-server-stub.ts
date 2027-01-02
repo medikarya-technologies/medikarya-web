@@ -34,6 +34,9 @@ export async function clerkClient() {
         if (!user || user.clerkId !== id) throw new Error("Test mode: no such dummy user")
         return asClerkUser(user)
       },
+      deleteUser: async () => {
+        throw new Error("Test mode: a dummy user cannot be deleted")
+      },
     },
   }
 }

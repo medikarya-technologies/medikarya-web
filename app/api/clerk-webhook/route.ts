@@ -2,7 +2,7 @@ import { Webhook } from "svix"
 import { headers } from "next/headers"
 import { NextResponse } from "next/server"
 import { saveStudentProfile } from "@/lib/email/profile-server"
-import { optOut } from "@/lib/email/optout-server"
+import { cancelSubscriptions, deleteStudentRecords } from "@/lib/account/delete-account"
 
 // Add this route to the public whitelist in middleware.ts → isPublicRoute
 // Pattern: "/api/clerk-webhook(.*)"
@@ -45,8 +45,11 @@ export async function POST(req: Request) {
 
     try {
         if (type === "user.deleted" && data.id) {
-            // Keep account history, but never send another practice email after deletion.
-            await optOut(data.id)
+            // The account was deleted in Clerk (the website's account settings, or the app's route, which has already
+            // done this and finds nothing left): stop any subscription and remove the student's data, as
+            // lib/account/deletion-plan.ts lists. A failure answers 500, so Clerk sends the event again.
+            await cancelSubscriptions(data.id)
+            await deleteStudentRecords(data.id)
         } else if (type === "user.created" || type === "user.updated") {
             const primary = data.email_addresses?.find((address: { id: string }) => address.id === data.primary_email_address_id)
             await saveStudentProfile({
@@ -56,8 +59,8 @@ export async function POST(req: Request) {
                 createdAt: data.created_at,
             }, type === "user.updated")
         }
-    } catch {
-        console.error("Profile sync failed", type)
+    } catch (error) {
+        console.error("Profile sync failed", type, error)
         return NextResponse.json({ error: "Profile sync failed" }, { status: 500 })
     }
 
