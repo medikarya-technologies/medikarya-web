@@ -8,7 +8,7 @@ import { isAdminUser } from "./actions"
 import { RoleToggleButton } from "./role-toggle"
 import {
     ShieldCheck, Users, Crown, GraduationCap,
-    AlertCircle, Activity, BriefcaseMedical, Clock, FileText, ScrollText, Stethoscope, Ticket, Trophy, Zap, CreditCard, Filter, Compass
+    AlertCircle, Activity, BriefcaseMedical, Clock, FileText, ScrollText, Stethoscope, Ticket, Trophy, Zap, CreditCard, Filter, Compass, LifeBuoy
 } from "lucide-react"
 
 export const dynamic = "force-dynamic"
@@ -79,6 +79,11 @@ export default async function AdminPage() {
                             className="bg-white border border-slate-200 text-slate-700 font-semibold px-4 py-2 rounded-xl text-sm shadow-sm hover:shadow-md hover:bg-slate-50 transition-all flex items-center gap-2">
                             <Activity className="w-4 h-4 text-sky-500" />
                             User Activity
+                        </a>
+                        <a href="/admin/support"
+                            className="bg-white border border-slate-200 text-slate-700 font-semibold px-4 py-2 rounded-xl text-sm shadow-sm hover:shadow-md hover:bg-slate-50 transition-all flex items-center gap-2">
+                            <LifeBuoy className="w-4 h-4 text-rose-500" />
+                            Support
                         </a>
                         <a href="/admin/payments"
                             className="bg-white border border-slate-200 text-slate-700 font-semibold px-4 py-2 rounded-xl text-sm shadow-sm hover:shadow-md hover:bg-slate-50 transition-all flex items-center gap-2">

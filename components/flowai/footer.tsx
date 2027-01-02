@@ -147,6 +147,9 @@ export function Footer() {
             <Link href="/contact" className="inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:text-brand-800 transition-colors">
               Send us a message →
             </Link>
+            <Link href="/support" className="mt-2 flex items-center gap-1 text-sm font-medium text-brand-700 hover:text-brand-800 transition-colors">
+              Help and support →
+            </Link>
           </div>
         </div>
 

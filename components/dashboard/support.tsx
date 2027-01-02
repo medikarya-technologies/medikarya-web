@@ -1,11 +1,12 @@
 "use client"
 
-// Help. Answers to what students actually ask, each one true of how the app works today, and the two
-// ways to reach a person. (This page used to carry a contact form that went nowhere and resource cards
-// for videos and live sessions that did not exist; nothing here promises what the app does not do.)
+// Help. A form that reaches us (components/support/support-form.tsx: it is stored and emailed to the team, and we
+// reply by email), answers to what students actually ask, each one true of how the app works today, and the two
+// other ways to reach a person. Nothing here promises what the app does not do.
 
 import { ChevronDown, Mail, Phone } from "lucide-react"
 import { Paper, PaperHeader } from "@/components/cases/encounter-ui"
+import { SupportForm } from "@/components/support/support-form"
 import { PageContainer, PageHeader } from "./dashboard-ui"
 
 const FAQ: Array<{ q: string; a: string }> = [
@@ -38,9 +39,16 @@ const FAQ: Array<{ q: string; a: string }> = [
 export function Support() {
   return (
     <PageContainer>
-      <PageHeader eyebrow="Help" title="Support" description="Answers to common questions, and how to reach us." />
+      <PageHeader eyebrow="Help" title="Support" description="Write to us about anything, or find a quick answer below." />
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0 space-y-6">
+        <Paper>
+          <PaperHeader title="Send us a message" description="For a problem inside one case, use Report a problem in the case itself: it tells us where you were." />
+          <div className="px-4 pb-5 sm:px-5">
+            <SupportForm signedIn />
+          </div>
+        </Paper>
         <Paper className="overflow-hidden">
           <PaperHeader title="Common questions" />
           <div>
@@ -55,9 +63,10 @@ export function Support() {
             ))}
           </div>
         </Paper>
+        </div>
 
         <Paper className="h-fit">
-          <PaperHeader title="Talk to us" description="If something is wrong, tell us the case and what you were doing." />
+          <PaperHeader title="Other ways to reach us" />
           <ul className="divide-y divide-enc-line">
             <li>
               <a href="mailto:support@medikarya.in" className="flex items-center gap-3.5 px-4 py-3.5 outline-none transition-colors hover:bg-enc-desk focus-visible:bg-enc-desk focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-inset sm:px-5">

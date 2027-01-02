@@ -37,6 +37,7 @@ const isPublicPage = createRouteMatcher([
     "/terms(.*)",
     "/cookies(.*)",
     "/delete-account(.*)",
+    "/support(.*)",
     "/refund-policy(.*)",
     "/verify(.*)",
     "/unsubscribe(.*)",

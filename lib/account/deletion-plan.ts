@@ -2,7 +2,8 @@
 // list is tested (./__tests__/deletion-plan.test.ts) and a new table that holds a student's data is added here once.
 //
 // Removed: everything the student made or that is kept about them: attempts, case starts, profile, app sign-ins,
-// assessment and event entries, pass-code joins, checkout attempts, the mail log, and free time granted to their email.
+// assessment and event entries, pass-code joins, checkout attempts, the mail log, support requests, and free time
+// granted to their email.
 // Kept: payment records (subscriptions), which the law requires a business to keep for years (tax and accounting).
 // Their reports of problems with a case stay, with their name taken off (user_id cleared), since the case fix needs them.
 // Their id is added to email_optout, so nothing is ever mailed to it again.
@@ -23,6 +24,7 @@ export const DELETION_PLAN: readonly DeletionStep[] = [
   { table: "event_prizes", column: "clerk_user_id", by: "userId", action: "delete" },
   { table: "subscription_checkout_attempts", column: "clerk_user_id", by: "userId", action: "delete" },
   { table: "student_mail_log", column: "student", by: "userId", action: "delete" },
+  { table: "support_requests", column: "user_id", by: "userId", action: "delete" },
   { table: "plan_grants", column: "email", by: "email", action: "delete" },
   { table: "case_reports", column: "user_id", by: "userId", action: "anonymise" },
   // last, so a deletion that stops halfway can still find the email for plan_grants when it is tried again
